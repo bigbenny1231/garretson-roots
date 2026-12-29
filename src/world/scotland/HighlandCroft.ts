@@ -460,6 +460,76 @@ export class HighlandCroft {
       }
     }
 
+    // Period-authentic 1841 Argyll Highland blackhouse furniture (replaces anachronistic Gothic chair):
+    // 1. Two three-legged Highland creepie stools by the peat hearth
+    const addCreepieStool = (sx: number, sz: number, rotY: number) => {
+      const stool = new THREE.Group();
+      stool.position.set(sx, 0.06, sz);
+      stool.rotation.y = rotY;
+      const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.23, 0.055, 12), woodMat);
+      seat.scale.set(1.15, 1.0, 0.88);
+      seat.position.y = 0.40;
+      seat.castShadow = true;
+      seat.receiveShadow = true;
+      stool.add(seat);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + 0.35;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.42, 6), woodMat);
+        leg.position.set(Math.cos(a) * 0.14, 0.20, Math.sin(a) * 0.12);
+        leg.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18);
+        leg.castShadow = true;
+        stool.add(leg);
+      }
+      this.interiorGroup.add(stool);
+    };
+    addCreepieStool(1.25, -0.58, 0.4);
+    addCreepieStool(0.62, -1.42, -0.7);
+
+    // 2. Low rustic plank settle bench along the hearthside stone wall
+    const settle = new THREE.Group();
+    settle.position.set(1.85, 0.06, -1.85);
+    settle.rotation.y = -0.35;
+    const settleSeat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.065, 0.46), woodMat);
+    settleSeat.position.y = 0.42;
+    settleSeat.castShadow = true;
+    settleSeat.receiveShadow = true;
+    settle.add(settleSeat);
+    const settleBack = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.62, 0.055), woodMat);
+    settleBack.position.set(0, 0.72, -0.20);
+    settleBack.rotation.x = -0.08;
+    settleBack.castShadow = true;
+    settle.add(settleBack);
+    for (const lx of [-0.62, 0.62]) {
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.64, 0.44), woodMat);
+      side.position.set(lx, 0.32, 0);
+      side.castShadow = true;
+      settle.add(side);
+    }
+    this.interiorGroup.add(settle);
+
+    // 3. Highland oak blanket kist (chest) with forged iron straps & hasp against the back wall
+    const kist = new THREE.Group();
+    kist.position.set(-1.35, 0.06, -2.05);
+    kist.rotation.y = 0.04;
+    const kistBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.54, 0.56), woodMat);
+    kistBody.position.y = 0.31;
+    kistBody.castShadow = true;
+    kistBody.receiveShadow = true;
+    kist.add(kistBody);
+    const kistLid = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.065, 0.60), woodMat);
+    kistLid.position.y = 0.61;
+    kistLid.castShadow = true;
+    kist.add(kistLid);
+    for (const sx of [-0.46, 0.46]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.58), darkIronMat);
+      strap.position.set(sx, 0.32, 0);
+      kist.add(strap);
+    }
+    const hasp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.03), darkIronMat);
+    hasp.position.set(0, 0.52, 0.30);
+    kist.add(hasp);
+    this.interiorGroup.add(kist);
+
     const dresser = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.55, 2.1), woodMat);
     dresser.position.set(-4.15, 0.82, -0.5);
     dresser.castShadow = true;
@@ -512,24 +582,6 @@ export class HighlandCroft {
         }
       });
       this.interiorGroup.add(root);
-    } catch { /* non-fatal */ }
-
-    try {
-      const ch = await gltf.loadAsync("media/props/WoodenChair_01/WoodenChair_01_1k.gltf");
-      const c1 = ch.scene;
-      c1.position.set(1.55, 0.06, -0.75);
-      c1.rotation.y = 1.35;
-      c1.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) {
-          o.castShadow = true;
-          o.receiveShadow = true;
-        }
-      });
-      this.interiorGroup.add(c1);
-      const c2 = c1.clone(true);
-      c2.position.set(0.55, 0.06, -1.35);
-      c2.rotation.y = -0.65;
-      this.interiorGroup.add(c2);
     } catch { /* non-fatal */ }
 
     try {

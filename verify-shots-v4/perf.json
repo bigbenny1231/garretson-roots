@@ -1,0 +1,13 @@
+{
+  "medium": {
+    "avgMs": 1.9,
+    "calls": 1,
+    "triangles": 1
+  },
+  "low": {
+    "avgMs": 281.2,
+    "calls": 40,
+    "triangles": 1289217
+  },
+  "errors": []
+}

@@ -131,7 +131,7 @@ export class KilmartinTerrain {
       if (d < this.pad.radiusBlend) {
         const t = Math.max(0, Math.min(1, (d - this.pad.radiusFlat) / (this.pad.radiusBlend - this.pad.radiusFlat)));
         const smooth = t * t * (3 - 2 * t);
-        h = this.pad.targetY + (h - this.pad.targetY) * smooth;
+        h = this.pad.targetY * (1 - smooth) + h * smooth;
       }
     }
     return h;
@@ -148,24 +148,38 @@ export class KilmartinTerrain {
     return this.getHeightAt(x, z) < this.meta.seaLevel - 0.35;
   }
 
-  public isOnFootpath(x: number, z: number): boolean {
-    const dMain = Math.abs(x - Math.sin(z * 0.14) * 1.1);
-    if (z >= -11 && z <= 14 && dMain < 1.35) return true;
-    // Path from SE hillside spawn (11, -3) to croft front (0, -9)
+  /** Continuous footpath weight [0..1] for narrow weathered Highland sheep-tracks. */
+  public getFootpathWeight(x: number, z: number): number {
+    let w = 0;
+    const wobble = Math.sin(x * 0.65 + z * 0.48) * 0.18;
+    const dMain = Math.abs(x - Math.sin(z * 0.14) * 1.1) + wobble;
+    if (z >= -11 && z <= 14) {
+      w = Math.max(w, 1.0 - Math.max(0, Math.min(1, (dMain - 0.22) / 0.48)));
+    }
+    // Narrow track from SE hillside spawn (11, -3) to croft front (0, -9)
     const ts = Math.max(0, Math.min(1, ((x - 11) * -11 + (z + 3) * -6) / (11 * 11 + 6 * 6)));
     const sx = 11 - 11 * ts;
     const sz = -3 - 6 * ts;
-    if (Math.hypot(x - sx, z - sz) < 1.15) return true;
-    // Path to standing stones
+    const ds = Math.hypot(x - sx, z - sz) + wobble;
+    w = Math.max(w, 1.0 - Math.max(0, Math.min(1, (ds - 0.18) / 0.46)));
+
+    // Track to standing stones
     const t = Math.max(0, Math.min(1, ((-x) * 26 + (-z - 2) * 30) / (26 * 26 + 30 * 30)));
     const px = -26 * t;
     const pz = -2 - 30 * t;
-    if (Math.hypot(x - px, z - pz) < 1.25) return true;
-    // Path down to sea loch
+    const dp = Math.hypot(x - px, z - pz) + wobble;
+    w = Math.max(w, 1.0 - Math.max(0, Math.min(1, (dp - 0.20) / 0.48)));
+
+    // Track down to sea loch
     const tw = Math.max(0, Math.min(1, (-x) / 115));
     const wz = 4 * (1 - tw) + Math.sin(tw * Math.PI * 2) * 4.5;
-    if (Math.hypot(x - -115 * tw, z - wz) < 1.4) return true;
-    return false;
+    const dw = Math.hypot(x - -115 * tw, z - wz) + wobble;
+    w = Math.max(w, 1.0 - Math.max(0, Math.min(1, (dw - 0.24) / 0.55)));
+    return Math.max(0, Math.min(1, w));
+  }
+
+  public isOnFootpath(x: number, z: number): boolean {
+    return this.getFootpathWeight(x, z) > 0.55;
   }
 
   private loadTiledTex(loader: THREE.TextureLoader, url: string, srgb: boolean, maxAniso: number): THREE.Texture {
@@ -179,87 +193,175 @@ export class KilmartinTerrain {
 
   private async buildTerrainMeshes(segments: number, maxAniso: number) {
     const loader = new THREE.TextureLoader();
+    // Poly Haven CC0 PBR texture sets: diffuse + normal + roughness
     const texGrass = this.loadTiledTex(loader, "media/textures/aerial_grass_rock_diff.jpg", true, maxAniso);
     const texGrassNor = this.loadTiledTex(loader, "media/textures/aerial_grass_rock_nor.jpg", false, maxAniso);
     const texHeather = this.loadTiledTex(loader, "media/textures/forest_ground_04_diff.jpg", true, maxAniso);
+    const texHeatherNor = this.loadTiledTex(loader, "media/textures/forest_ground_04_nor.jpg", false, maxAniso);
     const texRock = this.loadTiledTex(loader, "media/textures/cliff_side_diff.jpg", true, maxAniso);
+    const texRockNor = this.loadTiledTex(loader, "media/textures/cliff_side_nor.jpg", false, maxAniso);
     const texMud = this.loadTiledTex(loader, "media/textures/brown_mud_rocks_01_diff.jpg", true, maxAniso);
+    const texMudNor = this.loadTiledTex(loader, "media/textures/brown_mud_rocks_01_nor.jpg", false, maxAniso);
     const texShingle = this.loadTiledTex(loader, "media/textures/dry_river_pebbles_diff.jpg", true, maxAniso);
 
     const terrainMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.94,
+      roughness: 0.92,
       metalness: 0.02,
-      normalMap: texGrassNor,
-      normalScale: new THREE.Vector2(0.95, 0.95),
       vertexColors: true,
     });
 
     const seaLevel = this.meta.seaLevel;
     terrainMat.onBeforeCompile = (shader) => {
       shader.uniforms.uGrass = { value: texGrass };
+      shader.uniforms.uGrassNor = { value: texGrassNor };
       shader.uniforms.uHeather = { value: texHeather };
+      shader.uniforms.uHeatherNor = { value: texHeatherNor };
       shader.uniforms.uRock = { value: texRock };
+      shader.uniforms.uRockNor = { value: texRockNor };
       shader.uniforms.uMud = { value: texMud };
+      shader.uniforms.uMudNor = { value: texMudNor };
       shader.uniforms.uShingle = { value: texShingle };
       shader.uniforms.uSeaLevel = { value: seaLevel };
+      shader.uniforms.uMistColor = { value: new THREE.Color("#8a959e") };
+      shader.uniforms.uSunDir = { value: new THREE.Vector3(-0.68, 0.22, -0.69).normalize() };
 
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", [
           "#include <common>",
           "varying vec3 vWorldPos;",
           "varying vec3 vWorldNorm;",
-          "varying float vPathWeight;"
+          "varying float vPathWeight;",
         ].join("\n"))
         .replace("#include <begin_vertex>", [
           "#include <begin_vertex>",
           "vec4 wp = modelMatrix * vec4(transformed, 1.0);",
           "vWorldPos = wp.xyz;",
           "vWorldNorm = normalize(mat3(modelMatrix) * objectNormal);",
-          "vPathWeight = color.r;"
+          "vPathWeight = color.r;",
         ].join("\n"));
 
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", [
           "#include <common>",
           "uniform sampler2D uGrass;",
+          "uniform sampler2D uGrassNor;",
           "uniform sampler2D uHeather;",
+          "uniform sampler2D uHeatherNor;",
           "uniform sampler2D uRock;",
+          "uniform sampler2D uRockNor;",
           "uniform sampler2D uMud;",
+          "uniform sampler2D uMudNor;",
           "uniform sampler2D uShingle;",
           "uniform float uSeaLevel;",
+          "uniform vec3 uMistColor;",
+          "uniform vec3 uSunDir;",
           "varying vec3 vWorldPos;",
           "varying vec3 vWorldNorm;",
           "varying float vPathWeight;",
           "float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }",
-          "float vnoise(vec2 p){ vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y); }"
+          "float vnoise(vec2 p){ vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y); }",
+          "vec3 sampleTriplanar(sampler2D tex, vec3 wp, vec3 wn, float scale) {",
+          "  vec3 w = abs(wn);",
+          "  w = pow(w, vec3(4.0));",
+          "  w /= max(0.0001, w.x + w.y + w.z);",
+          "  vec3 cx = texture2D(tex, wp.zy * scale).rgb;",
+          "  vec3 cy = texture2D(tex, wp.xz * scale).rgb;",
+          "  vec3 cz = texture2D(tex, wp.xy * scale).rgb;",
+          "  return cx * w.x + cy * w.y + cz * w.z;",
+          "}",
         ].join("\n"))
         .replace("#include <color_fragment>", [
-          "vec2 uvNear = vWorldPos.xz * 0.14;",
-          "vec2 uvFar = vWorldPos.xz * 0.032;",
-          "float nMacro = vnoise(vWorldPos.xz * 0.022) * 0.65 + vnoise(vWorldPos.xz * 0.07) * 0.35;",
-          "float nDetail = vnoise(vWorldPos.xz * 0.25);",
-          "// Rich moody Scottish Highland olive-russet turf & deep moorland heather",
-          "vec3 colGrass = mix(texture2D(uGrass, uvNear).rgb, texture2D(uGrass, uvFar).rgb, 0.35) * vec3(0.56, 0.58, 0.38) * (0.80 + nMacro * 0.34);",
-          "vec3 colHeather = texture2D(uHeather, uvNear * 1.1).rgb * (0.82 + nMacro * 0.28);",
-          "vec3 heatherTint = mix(vec3(0.50, 0.38, 0.26), vec3(0.42, 0.27, 0.34), smoothstep(0.42, 0.80, nMacro));",
-          "colHeather *= heatherTint;",
-          "vec3 colRock = texture2D(uRock, uvNear * 0.85).rgb * vec3(0.52, 0.54, 0.52);",
-          "vec3 colMud = texture2D(uMud, uvNear * 1.2).rgb * vec3(0.48, 0.41, 0.33);",
-          "vec3 colShingle = texture2D(uShingle, uvNear * 1.3).rgb * vec3(0.50, 0.49, 0.45);",
+          "// Multi-scale world UVs: crisp close-up detail + macro anti-tiling",
+          "vec2 uvNear = vWorldPos.xz * 0.34;",
+          "vec2 uvMid  = vWorldPos.xz * 0.095;",
+          "vec2 uvFar  = vWorldPos.xz * 0.024;",
+          "float camDist = length(cameraPosition - vWorldPos);",
+          "float nearFade = 1.0 - smoothstep(18.0, 95.0, camDist);",
+          "float nMacro  = vnoise(vWorldPos.xz * 0.018) * 0.62 + vnoise(vWorldPos.xz * 0.055) * 0.38;",
+          "float nPatch  = vnoise(vWorldPos.xz * 0.14);",
+          "float nDetail = vnoise(vWorldPos.xz * 0.42);",
+          "",
+          "// 1. Highland moorland sedge & golden-olive turf (matching scene_scotland.jpg)",
+          "vec3 gNear = texture2D(uGrass, uvNear).rgb;",
+          "vec3 gMid  = texture2D(uGrass, uvMid).rgb;",
+          "vec3 gFar  = texture2D(uGrass, uvFar).rgb;",
+          "vec3 colGrass = mix(mix(gFar, gMid, 0.55), gNear, nearFade * 0.68);",
+          "vec3 turfTint = mix(vec3(0.54, 0.52, 0.32), vec3(0.76, 0.64, 0.38), smoothstep(0.28, 0.78, nMacro));",
+          "colGrass *= turfTint * (0.76 + nPatch * 0.38);",
+          "",
+          "// 2. Peat-dark soil & dusty-purple heather moorland",
+          "vec3 hNear = texture2D(uHeather, uvNear * 1.15).rgb;",
+          "vec3 hMid  = texture2D(uHeather, uvMid * 1.2).rgb;",
+          "vec3 colHeather = mix(hMid, hNear, nearFade * 0.7);",
+          "vec3 heatherTint = mix(vec3(0.36, 0.28, 0.22), vec3(0.52, 0.34, 0.44), smoothstep(0.35, 0.76, nPatch * 0.65 + nMacro * 0.35));",
+          "colHeather *= heatherTint * (0.82 + nDetail * 0.32);",
+          "",
+          "// 3. Triplanar mossy Highland crag / slate rock on steep slopes",
+          "vec3 colRock = sampleTriplanar(uRock, vWorldPos, vWorldNorm, 0.22) * vec3(0.56, 0.58, 0.57);",
+          "colRock = mix(colRock, colRock * vec3(0.72, 0.78, 0.62), smoothstep(0.35, 0.8, nPatch) * 0.4);",
+          "",
+          "// 4. Worn peat-mud & gravel footpath + shore shingle",
+          "vec3 colMud = mix(texture2D(uMud, uvMid * 1.5).rgb, texture2D(uMud, uvNear * 1.25).rgb, nearFade * 0.72) * vec3(0.46, 0.39, 0.31);",
+          "vec3 colShingle = texture2D(uShingle, uvNear * 1.15).rgb * vec3(0.54, 0.53, 0.50);",
+          "",
           "float h = vWorldPos.y;",
           "float slope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);",
-          "float heatherW = smoothstep(8.0, 32.0, h + (nMacro - 0.5) * 16.0) * 0.72 + smoothstep(0.52, 0.84, nMacro) * 0.36;",
-          "vec3 surf = mix(colGrass, colHeather, clamp(heatherW, 0.0, 0.88));",
-          "float rockW = smoothstep(0.18, 0.42, slope + (nDetail - 0.5) * 0.08);",
+          "float heatherW = clamp(smoothstep(4.0, 26.0, h + (nMacro - 0.5) * 14.0) * 0.62 + smoothstep(0.44, 0.80, nMacro) * 0.42, 0.0, 0.86);",
+          "vec3 surf = mix(colGrass, colHeather, heatherW);",
+          "float rockW = smoothstep(0.16, 0.38, slope + (nDetail - 0.5) * 0.10);",
           "surf = mix(surf, colRock, rockW);",
-          "float shoreW = 1.0 - smoothstep(uSeaLevel + 0.2, uSeaLevel + 2.1, h);",
+          "float shoreW = 1.0 - smoothstep(uSeaLevel + 0.15, uSeaLevel + 2.0, h);",
           "surf = mix(surf, colShingle, shoreW);",
-          "float wetBand = 1.0 - smoothstep(uSeaLevel - 0.2, uSeaLevel + 0.9, h);",
-          "surf *= mix(1.0, 0.48, wetBand);",
-          "float pathW = clamp(vPathWeight * (0.72 + nDetail * 0.30), 0.0, 0.85);",
+          "float wetBand = 1.0 - smoothstep(uSeaLevel - 0.2, uSeaLevel + 0.85, h);",
+          "surf *= mix(1.0, 0.46, wetBand);",
+          "float pathW = clamp(vPathWeight * (0.58 + nDetail * 0.36), 0.0, 0.78);",
           "surf = mix(surf, colMud, pathW);",
-          "diffuseColor.rgb = surf;"
+          "// Subtle peat-dark micro-crevice AO",
+          "surf *= (0.86 + 0.24 * nDetail);",
+          "diffuseColor.rgb = surf;",
+        ].join("\n"))
+        .replace("#include <roughnessmap_fragment>", [
+          "#include <roughnessmap_fragment>",
+          "// Wet shoreline is glossy, mud paths slightly damp, heather/turf matte",
+          "float rSlope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);",
+          "float rWet = 1.0 - smoothstep(uSeaLevel - 0.1, uSeaLevel + 0.9, vWorldPos.y);",
+          "float rRock = smoothstep(0.16, 0.38, rSlope);",
+          "roughnessFactor = mix(0.95, 0.78, clamp(vPathWeight, 0.0, 1.0));",
+          "roughnessFactor = mix(roughnessFactor, 0.84, rRock);",
+          "roughnessFactor = mix(roughnessFactor, 0.24, rWet);",
+        ].join("\n"))
+        .replace("#include <normal_fragment_maps>", [
+          "#include <normal_fragment_maps>",
+          "// World-space blended CC0 normal detail (eliminates smooth plastic ground!)",
+          "vec2 nUv = vWorldPos.xz * 0.34;",
+          "float nDistFade = 1.0 - smoothstep(14.0, 80.0, length(cameraPosition - vWorldPos));",
+          "if (nDistFade > 0.01) {",
+          "  vec3 nG = texture2D(uGrassNor, nUv).xyz * 2.0 - 1.0;",
+          "  vec3 nH = texture2D(uHeatherNor, nUv * 1.15).xyz * 2.0 - 1.0;",
+          "  vec3 nR = texture2D(uRockNor, nUv * 0.65).xyz * 2.0 - 1.0;",
+          "  vec3 nM = texture2D(uMudNor, nUv * 1.25).xyz * 2.0 - 1.0;",
+          "  float nSlope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);",
+          "  vec3 nBlend = mix(nG, nH, 0.45);",
+          "  nBlend = mix(nBlend, nR, smoothstep(0.16, 0.38, nSlope));",
+          "  nBlend = mix(nBlend, nM, clamp(vPathWeight * 0.8, 0.0, 0.8));",
+          "  vec3 perturb = normalize(vec3(nBlend.x * 1.15, nBlend.y * 1.15, 1.0));",
+          "  vec3 worldPerturb = normalize(vec3(perturb.x, perturb.z, perturb.y));",
+          "  vec3 viewPerturb = normalize((viewMatrix * vec4(worldPerturb, 0.0)).xyz);",
+          "  normal = normalize(mix(normal, normalize(normal + viewPerturb * 0.65), nDistFade * 0.72));",
+          "}",
+        ].join("\n"))
+        .replace("#include <fog_fragment>", [
+          "// Layered Highland height + distance atmospheric haze (matches moody valley mist in scene_scotland.jpg)",
+          "float fDist = length(cameraPosition - vWorldPos);",
+          "float heightFactor = exp(-max(0.0, vWorldPos.y - uSeaLevel) * 0.022);",
+          "float valleyMist = (1.0 - exp(-fDist * 0.0022)) * (0.45 + 0.55 * heightFactor);",
+          "float distHaze = 1.0 - exp(-pow(fDist * 0.00145, 1.65));",
+          "float totalFog = clamp(max(valleyMist * 0.72, distHaze), 0.0, 0.96);",
+          "vec3 viewDirW = normalize(vWorldPos - cameraPosition);",
+          "float sunScatter = pow(max(dot(viewDirW, uSunDir), 0.0), 4.0) * 0.28;",
+          "vec3 fogCol = mix(uMistColor, vec3(0.92, 0.84, 0.70), sunScatter * totalFog);",
+          "gl_FragColor.rgb = mix(gl_FragColor.rgb, fogCol, totalFog);",
         ].join("\n"));
     };
 
@@ -272,9 +374,10 @@ export class KilmartinTerrain {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       pos.setY(i, this.getHeightAt(x, z));
-      let pathW = this.isOnFootpath(x, z) ? 1.0 : 0.0;
-      const distCroft = Math.hypot(x, z + 14);
-      if (distCroft < 9.0) pathW = Math.max(pathW, 1.0 - Math.max(0, (distCroft - 5.2) / 3.8));
+      let pathW = this.getFootpathWeight(x, z);
+      // Only a tight worn threshold right in front of the croft doorway (not a giant 18m mud pit!)
+      const distDoor = Math.hypot(x - 0.3, z + 10.2);
+      if (distDoor < 3.4) pathW = Math.max(pathW, 1.0 - Math.max(0, (distDoor - 1.2) / 2.2));
       colors[i * 3] = pathW;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -314,12 +417,13 @@ export class KilmartinTerrain {
       depthWrite: false,
       uniforms: {
         uTime: { value: 0 },
-        uSunDir: { value: new THREE.Vector3(-0.68, 0.24, -0.69).normalize() },
-        uSkyColor: { value: new THREE.Color("#88939a") },
-        uDeepColor: { value: new THREE.Color("#0c1820") },
-        uShallowColor: { value: new THREE.Color("#1d313a") },
-        uFogColor: { value: new THREE.Color("#7a858d") },
-        uFogDensity: { value: 0.0021 },
+        uSunDir: { value: new THREE.Vector3(-0.68, 0.22, -0.69).normalize() },
+        uSkyDark: { value: new THREE.Color("#3a4652") },
+        uSkyLight: { value: new THREE.Color("#a8b4bc") },
+        uSunGlow: { value: new THREE.Color("#ffe1ad") },
+        uDeepColor: { value: new THREE.Color("#0b1822") },
+        uShallowColor: { value: new THREE.Color("#1c323d") },
+        uFogColor: { value: new THREE.Color("#8a959e") },
       },
       vertexShader: [
         "uniform float uTime;",
@@ -327,44 +431,56 @@ export class KilmartinTerrain {
         "varying float vWave;",
         "void main() {",
         "  vec4 wp = modelMatrix * vec4(position, 1.0);",
-        "  float w1 = sin(wp.x * 0.14 + uTime * 1.15 + wp.z * 0.06) * 0.08;",
-        "  float w2 = cos(wp.z * 0.19 - uTime * 0.90 + wp.x * 0.08) * 0.06;",
-        "  float w3 = sin((wp.x - wp.z) * 0.36 + uTime * 1.6) * 0.025;",
+        "  float w1 = sin(wp.x * 0.14 + uTime * 1.10 + wp.z * 0.06) * 0.07;",
+        "  float w2 = cos(wp.z * 0.19 - uTime * 0.85 + wp.x * 0.08) * 0.05;",
+        "  float w3 = sin((wp.x - wp.z) * 0.36 + uTime * 1.55) * 0.025;",
         "  wp.y += w1 + w2 + w3;",
         "  vWave = w1 + w2 + w3;",
         "  vWorldPos = wp.xyz;",
         "  gl_Position = projectionMatrix * viewMatrix * wp;",
-        "}"
+        "}",
       ].join("\n"),
       fragmentShader: [
         "uniform float uTime;",
         "uniform vec3 uSunDir;",
-        "uniform vec3 uSkyColor;",
+        "uniform vec3 uSkyDark;",
+        "uniform vec3 uSkyLight;",
+        "uniform vec3 uSunGlow;",
         "uniform vec3 uDeepColor;",
         "uniform vec3 uShallowColor;",
         "uniform vec3 uFogColor;",
-        "uniform float uFogDensity;",
         "varying vec3 vWorldPos;",
         "varying float vWave;",
         "void main() {",
         "  vec2 p = vWorldPos.xz;",
-        "  float nx = cos(p.x * 0.45 + uTime * 1.2) * 0.11 + sin(p.y * 0.9 - uTime * 1.7 + p.x * 0.3) * 0.05;",
-        "  float nz = sin(p.y * 0.52 - uTime * 1.0) * 0.11 + cos(p.x * 0.85 + uTime * 1.5) * 0.05;",
+        "  // 4-octave wind-driven Loch Craignish wave & capillary normals",
+        "  float nx = cos(p.x * 0.42 + uTime * 1.15) * 0.085 + sin(p.y * 0.92 - uTime * 1.65 + p.x * 0.32) * 0.048 + cos((p.x + p.y) * 2.1 + uTime * 2.4) * 0.022;",
+        "  float nz = sin(p.y * 0.48 - uTime * 0.95) * 0.085 + cos(p.x * 0.85 + uTime * 1.45) * 0.048 + sin((p.x - p.y) * 2.3 - uTime * 2.2) * 0.022;",
         "  vec3 N = normalize(vec3(nx, 1.0, nz));",
         "  vec3 V = normalize(cameraPosition - vWorldPos);",
-        "  float fresnel = clamp(0.16 + pow(1.0 - max(dot(N, V), 0.0), 3.4) * 0.78, 0.0, 0.92);",
+        "  vec3 R = reflect(-V, N);",
+        "  // Procedural overcast sky + warm low sun-break reflection",
+        "  float rElev = clamp(R.y, 0.0, 1.0);",
+        "  vec3 skyRefl = mix(uFogColor, mix(uSkyLight, uSkyDark, smoothstep(0.06, 0.55, rElev)), smoothstep(0.0, 0.18, rElev));",
+        "  float sunRefl = pow(max(dot(R, uSunDir), 0.0), 8.0);",
+        "  skyRefl += uSunGlow * sunRefl * 0.55;",
+        "  float fresnel = clamp(0.08 + pow(1.0 - max(dot(N, V), 0.0), 4.0) * 0.86, 0.0, 0.94);",
         "  vec3 H = normalize(uSunDir + V);",
-        "  float spec = pow(max(dot(N, H), 0.0), 84.0) * 1.25 + pow(max(dot(N, H), 0.0), 14.0) * 0.24;",
-        "  vec3 waterCol = mix(uDeepColor, uShallowColor, clamp(0.45 + vWave * 2.2, 0.0, 1.0));",
-        "  vec3 col = mix(waterCol, uSkyColor * (0.88 + vWave * 0.5), fresnel) + vec3(1.0, 0.90, 0.72) * spec;",
-        "  col = mix(col, vec3(0.76, 0.80, 0.84), smoothstep(0.11, 0.17, vWave) * 0.16);",
+        "  float spec = pow(max(dot(N, H), 0.0), 140.0) * 1.65 + pow(max(dot(N, H), 0.0), 22.0) * 0.28;",
+        "  vec3 waterCol = mix(uDeepColor, uShallowColor, clamp(0.45 + vWave * 2.5, 0.0, 1.0));",
+        "  vec3 col = mix(waterCol, skyRefl, fresnel) + uSunGlow * spec;",
+        "  // Subtle wind-chop crest highlights",
+        "  col = mix(col, vec3(0.80, 0.84, 0.88), smoothstep(0.09, 0.15, vWave) * 0.14);",
+        "  // Height + distance mist matching the terrain and sky",
         "  float dist = length(cameraPosition - vWorldPos);",
-        "  float fogFactor = 1.0 - exp(-pow(dist * uFogDensity, 2.0));",
-        "  col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));",
-        "  gl_FragColor = vec4(col, 0.94);",
+        "  float distFog = 1.0 - exp(-pow(dist * 0.00165, 1.65));",
+        "  float sunScatter = pow(max(dot(-V, uSunDir), 0.0), 4.0) * 0.28;",
+        "  vec3 fogCol = mix(uFogColor, vec3(0.92, 0.84, 0.70), sunScatter * distFog);",
+        "  col = mix(col, fogCol, clamp(distFog, 0.0, 0.96));",
+        "  gl_FragColor = vec4(col, 0.95);",
         "  #include <tonemapping_fragment>",
         "  #include <colorspace_fragment>",
-        "}"
+        "}",
       ].join("\n"),
     });
 

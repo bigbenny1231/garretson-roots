@@ -9,6 +9,7 @@ export interface QualityTierSpec {
   terrainSegments: number;
   grassCount: number;
   grassRadius: number;
+  heatherCount: number;
   usePostProcessing: boolean;
   useBloom: boolean;
   mistCount: number;
@@ -23,11 +24,12 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTierSpec> = {
     shadowMapSize: 512,
     shadowsEnabled: true,
     terrainSegments: 104,
-    grassCount: 3600,
-    grassRadius: 30,
+    grassCount: 4200,
+    grassRadius: 24,
+    heatherCount: 650,
     usePostProcessing: false,
     useBloom: false,
-    mistCount: 8,
+    mistCount: 10,
     smokeCount: 10,
   },
   medium: {
@@ -37,11 +39,12 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTierSpec> = {
     shadowMapSize: 1024,
     shadowsEnabled: true,
     terrainSegments: 144,
-    grassCount: 9500,
-    grassRadius: 42,
+    grassCount: 8500,
+    grassRadius: 34,
+    heatherCount: 1300,
     usePostProcessing: true,
     useBloom: false,
-    mistCount: 14,
+    mistCount: 16,
     smokeCount: 16,
   },
   high: {
@@ -51,11 +54,12 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTierSpec> = {
     shadowMapSize: 2048,
     shadowsEnabled: true,
     terrainSegments: 184,
-    grassCount: 16500,
-    grassRadius: 52,
+    grassCount: 14000,
+    grassRadius: 44,
+    heatherCount: 2000,
     usePostProcessing: true,
     useBloom: true,
-    mistCount: 20,
+    mistCount: 22,
     smokeCount: 22,
   },
 };

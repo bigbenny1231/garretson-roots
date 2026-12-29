@@ -126,8 +126,8 @@ export class PhotorealScotlandWorld {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.qualitySpec.maxDpr));
     this.renderer.setSize(container.clientWidth || 390, container.clientHeight || 844);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.94;
+    this.renderer.toneMapping = THREE.AgXToneMapping;
+    this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = this.qualitySpec.shadowsEnabled;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = "block";
@@ -145,8 +145,8 @@ export class PhotorealScotlandWorld {
     container.appendChild(this.fadeOverlay);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color("#7a858d");
-    this.scene.fog = new THREE.FogExp2("#7a858d", 0.0021);
+    this.scene.background = new THREE.Color("#8a959e");
+    this.scene.fog = new THREE.FogExp2("#8a959e", 0.0024);
 
     this.camera = new THREE.PerspectiveCamera(
       56,
@@ -175,12 +175,12 @@ export class PhotorealScotlandWorld {
   }
 
   private setupLightingAndSky() {
-    // Moody overcast Scottish Highland ambient + low warm sun break matching quality_bar_scene_scotland.jpg
-    const hemi = new THREE.HemisphereLight("#96a4ae", "#332c22", 0.88);
+    // Moody overcast Scottish Highland ambient + low warm sun break matching scene_scotland.jpg
+    const hemi = new THREE.HemisphereLight("#9fb0bc", "#31291f", 0.92);
     this.scene.add(hemi);
 
-    this.sunLight = new THREE.DirectionalLight("#ffdca8", 2.15);
-    this.sunLight.position.set(-68, 28, -69);
+    this.sunLight = new THREE.DirectionalLight("#ffd9a0", 2.35);
+    this.sunLight.position.set(-68, 25, -69);
     this.sunLight.castShadow = this.qualitySpec.shadowsEnabled;
     this.sunLight.shadow.mapSize.set(this.qualitySpec.shadowMapSize, this.qualitySpec.shadowMapSize);
     this.sunLight.shadow.camera.near = 5;
@@ -194,29 +194,31 @@ export class PhotorealScotlandWorld {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Custom moody overcast Highland sky dome with drifting storm clouds & warm low sun break
+    // Layered Highland overcast storm-cloud sky dome with directional cloud self-shadowing & warm silver-gold sun break
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
         uTime: { value: 0 },
-        uSunDir: { value: new THREE.Vector3(-0.68, 0.24, -0.69).normalize() },
-        uHorizonColor: { value: new THREE.Color("#7a858d") },
-        uCloudLight: { value: new THREE.Color("#b4bcc0") },
-        uCloudDark: { value: new THREE.Color("#3b434b") },
-        uSunGlow: { value: new THREE.Color("#ffe0ad") },
+        uSunDir: { value: new THREE.Vector3(-0.68, 0.22, -0.69).normalize() },
+        uHorizonColor: { value: new THREE.Color("#8a959e") },
+        uZenithColor: { value: new THREE.Color("#2c3742") },
+        uCloudLight: { value: new THREE.Color("#c8cfd4") },
+        uCloudDark: { value: new THREE.Color("#2b333c") },
+        uSunGlow: { value: new THREE.Color("#ffe0a6") },
       },
       vertexShader: [
         "varying vec3 vWorldDir;",
         "void main() {",
         "  vWorldDir = normalize(position);",
         "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
-        "}"
+        "}",
       ].join("\n"),
       fragmentShader: [
         "uniform float uTime;",
         "uniform vec3 uSunDir;",
         "uniform vec3 uHorizonColor;",
+        "uniform vec3 uZenithColor;",
         "uniform vec3 uCloudLight;",
         "uniform vec3 uCloudDark;",
         "uniform vec3 uSunGlow;",
@@ -228,31 +230,42 @@ export class PhotorealScotlandWorld {
         "  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);",
         "}",
         "float fbm(vec2 p){",
-        "  float v = 0.0; float a = 0.5;",
-        "  for(int i=0;i<5;i++){ v += a * noise(p); p *= 2.04; a *= 0.5; }",
+        "  float v = 0.0; float a = 0.52;",
+        "  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);",
+        "  for(int i=0;i<5;i++){ v += a * noise(p); p = m * p; a *= 0.48; }",
         "  return v;",
         "}",
         "void main() {",
         "  vec3 dir = normalize(vWorldDir);",
         "  float elev = clamp(dir.y, 0.0, 1.0);",
-        "  vec2 skyUv = dir.xz / (elev + 0.18) * 1.15 + vec2(uTime * 0.008, uTime * 0.004);",
-        "  float c1 = fbm(skyUv);",
-        "  float c2 = fbm(skyUv * 2.1 - vec2(uTime * 0.012, 0.0));",
-        "  float cloud = clamp(c1 * 0.68 + c2 * 0.32, 0.0, 1.0);",
-        "  // Brooding overcast cloud deck with bright silver breaks",
-        "  vec3 col = mix(uCloudDark, uCloudLight, smoothstep(0.28, 0.82, cloud));",
-        "  // Warm low sun breaking through clouds over the sea loch",
+        "  // Rayleigh-like moody Highland sky gradient",
+        "  vec3 skyBase = mix(uHorizonColor, uZenithColor, pow(elev, 0.62));",
+        "  // Projected high & low cloud decks with directional self-shadowing toward the sun",
+        "  vec2 skyUv = dir.xz / (elev + 0.14) * 0.85 + vec2(uTime * 0.006, uTime * 0.003);",
+        "  float cBase = fbm(skyUv);",
+        "  float cDetail = fbm(skyUv * 2.35 - vec2(uTime * 0.009, 0.0));",
+        "  float cloudDensity = smoothstep(0.32, 0.86, cBase * 0.72 + cDetail * 0.28);",
+        "  // Sample slightly toward sun direction for silver-gold cloud rim & dark brooding bellies",
+        "  vec2 sunStep = normalize(uSunDir.xz) * 0.16;",
+        "  float cShadow = fbm(skyUv + sunStep);",
+        "  float edgeLight = clamp((cBase - cShadow) * 2.4 + 0.5, 0.0, 1.0);",
+        "  vec3 cloudCol = mix(uCloudDark, uCloudLight, edgeLight);",
+        "  vec3 col = mix(skyBase, cloudCol, cloudDensity * (0.94 - 0.18 * elev));",
+        "  // Dramatic low silver-gold sun breaking through storm clouds over Loch Craignish",
         "  float sunAmt = max(dot(dir, uSunDir), 0.0);",
-        "  float sunBreak = pow(sunAmt, 5.0) * (0.45 + 0.55 * smoothstep(0.35, 0.8, cloud));",
-        "  float sunCore = pow(sunAmt, 42.0) * 0.85;",
-        "  col += uSunGlow * (sunBreak * 0.65 + sunCore);",
-        "  // Blend smoothly into Highland horizon mist",
-        "  float mistBand = 1.0 - smoothstep(0.0, 0.24, elev);",
-        "  col = mix(col, uHorizonColor, mistBand * 0.92);",
+        "  float breakMask = 1.0 - smoothstep(0.45, 0.88, cloudDensity);",
+        "  float silverLining = pow(sunAmt, 4.0) * (0.35 + 0.85 * edgeLight);",
+        "  float sunHalo = pow(sunAmt, 14.0) * (0.45 + 0.65 * breakMask);",
+        "  float sunCore = pow(sunAmt, 96.0) * (0.55 + 0.85 * breakMask);",
+        "  col += uSunGlow * (silverLining * 0.36 + sunHalo * 0.55 + sunCore * 0.95);",
+        "  // Smooth valley mist band blending sky into distant misty Highland ridges",
+        "  float mistBand = 1.0 - smoothstep(0.0, 0.22, elev);",
+        "  vec3 mistCol = mix(uHorizonColor, vec3(0.92, 0.84, 0.70), pow(sunAmt, 4.0) * 0.32);",
+        "  col = mix(col, mistCol, mistBand * 0.94);",
         "  gl_FragColor = vec4(col, 1.0);",
         "  #include <tonemapping_fragment>",
         "  #include <colorspace_fragment>",
-        "}"
+        "}",
       ].join("\n"),
     });
     const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 20), this.skyMat);
@@ -296,6 +309,42 @@ export class PhotorealScotlandWorld {
       composer.addPass(bloom);
     }
 
+    // Single-pass moody Highland filmic color grade + subtle vignette (tuned to scene_scotland.jpg)
+    const highlandGrade = new ShaderPass({
+      uniforms: {
+        tDiffuse: { value: null },
+      },
+      vertexShader: [
+        "varying vec2 vUv;",
+        "void main() {",
+        "  vUv = uv;",
+        "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+        "}",
+      ].join("\n"),
+      fragmentShader: [
+        "uniform sampler2D tDiffuse;",
+        "varying vec2 vUv;",
+        "void main() {",
+        "  vec4 tex = texture2D(tDiffuse, vUv);",
+        "  vec3 col = tex.rgb;",
+        "  // Cool slate-blue shadows, warm amber-ochre highlights (split-tone matching main menu)",
+        "  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));",
+        "  vec3 shadowTint = vec3(0.93, 0.97, 1.05);",
+        "  vec3 highTint   = vec3(1.05, 1.01, 0.93);",
+        "  col *= mix(shadowTint, highTint, smoothstep(0.12, 0.78, lum));",
+        "  // Gentle filmic S-curve contrast & controlled saturation",
+        "  col = mix(vec3(lum), col, 1.08);",
+        "  col = col * 1.03 - 0.012;",
+        "  // Subtle atmospheric edge vignette",
+        "  vec2 d = vUv - 0.5;",
+        "  float vig = 1.0 - dot(d, d) * 0.42;",
+        "  col *= clamp(vig, 0.68, 1.0);",
+        "  gl_FragColor = vec4(max(col, 0.0), tex.a);",
+        "}",
+      ].join("\n"),
+    });
+    composer.addPass(highlandGrade);
+
     const fxaa = new ShaderPass(FXAAShader);
     fxaa.material.uniforms["resolution"].value.set(1 / (w * pr), 1 / (h * pr));
     composer.addPass(fxaa);
@@ -322,7 +371,8 @@ export class PhotorealScotlandWorld {
       this.terrain,
       this.qualitySpec.grassCount,
       this.qualitySpec.grassRadius,
-      maxAniso
+      maxAniso,
+      this.qualitySpec.heatherCount
     );
     this.scene.add(this.veg.group);
 
@@ -918,6 +968,7 @@ export class PhotorealScotlandWorld {
       this.sunLight.position.set(this.playerPos.x - 68, this.playerPos.y + 28, this.playerPos.z - 69);
     }
 
+    if (!this.ready) return;
     if (this.composer) {
       this.composer.render();
     } else {
