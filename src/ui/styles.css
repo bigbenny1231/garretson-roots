@@ -908,3 +908,48 @@ html, body, #app {
   opacity: 0.55;
   animation: none;
 }
+
+
+/* ---- Camera look settings ---- */
+.touch-action-btn.small {
+  min-width: 46px;
+  width: 46px;
+  height: 46px;
+  font-size: 16px;
+  align-self: flex-end;
+}
+.look-settings {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.look-settings-card {
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 200, 105, 0.5);
+  background: rgba(10, 19, 21, 0.96);
+  color: #f6efdc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.look-settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.look-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 8px;
+}
+.look-row.check { justify-content: flex-start; align-items: center; }
+#look-sens { width: 100%; touch-action: manipulation; }

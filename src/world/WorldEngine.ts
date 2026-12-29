@@ -820,20 +820,36 @@ export class WorldEngine {
     // Touch / mouse look and taps are routed by TwinStickControls (pointerId-tracked twin-stick).
   }
 
-  /** Right-thumb / mouse look. */
-  public applyLookDelta(dx: number, dy: number, source: "touch" | "mouse") {
-    const yawSens = source === "touch" ? 0.0058 : 0.0048;
-    const pitchSens = source === "touch" ? 0.0044 : 0.0038;
-    this.targetYaw -= dx * yawSens;
-    this.targetPitch = Math.max(-0.55, Math.min(0.32, this.targetPitch - dy * pitchSens));
+  /**
+   * Look input. yawRad > 0 turns the view right; pitchRad > 0 looks downward.
+   * Applied straight to the camera angles (no target/lerp), so the view follows the finger 1:1.
+   */
+  public applyLookDelta(yawRad: number, pitchRad: number, _source: "touch" | "mouse") {
+    this.yaw -= yawRad;
+    if (this.yaw > Math.PI) this.yaw -= Math.PI * 2;
+    else if (this.yaw < -Math.PI) this.yaw += Math.PI * 2;
+    this.targetYaw = this.yaw;
+    if (this.cameraMode === "third") {
+      // Orbit camera: positive pitch raises the camera and looks down, same as Scotland third person.
+      this.pitch = Math.max(-0.1, Math.min(0.75, this.pitch + pitchRad));
+    } else {
+      // First person: positive pitch looks up here, so downward input subtracts.
+      this.pitch = Math.max(-0.55, Math.min(0.32, this.pitch - pitchRad));
+    }
+    this.targetPitch = this.pitch;
   }
 
   public setCameraMode(mode: "first" | "third") {
+    if (mode !== this.cameraMode) {
+      // First person: +pitch looks up. Third person orbit: +pitch raises the camera (looks down). Convert.
+      this.pitch = -this.pitch;
+      this.targetPitch = this.pitch;
+    }
     this.cameraMode = mode;
   }
 
   public toggleCameraMode(): "first" | "third" {
-    this.cameraMode = this.cameraMode === "first" ? "third" : "first";
+    this.setCameraMode(this.cameraMode === "first" ? "third" : "first");
     return this.cameraMode;
   }
 
@@ -898,9 +914,7 @@ export class WorldEngine {
     const t = this.clock.elapsedTime;
 
     if (this.currentWorld) {
-      const k = 1 - Math.exp(-dt * 18);
-      this.yaw += (this.targetYaw - this.yaw) * k;
-      this.pitch += (this.targetPitch - this.pitch) * k;
+      // Look is applied directly in applyLookDelta (raw, no smoothing).
       this.updateMovement(dt);
       this.updateCamera();
       this.updateEnvironment(dt, t);

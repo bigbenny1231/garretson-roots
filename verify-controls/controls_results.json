@@ -1,197 +1,319 @@
 {
+  "rad_per_px_default_390_short_side": 0.0179,
+  "deg_per_px_default": 1.0256,
+  "deg_per_short_side_swipe": 400,
   "scotland_world_math": {
     "a_left_push_forward": {
       "moved_m": 6.2568,
       "alignment_with_camera_forward": 1,
-      "yaw_before": 0.6,
-      "yaw_after": 0.6,
       "yaw_change": 0,
-      "pitch_change": 0,
-      "joystick_after_release": [
-        0,
-        0
-      ],
-      "pass": true
-    },
-    "a2_left_push_strafe_right": {
-      "moved_m": 6.2568,
-      "alignment_with_camera_right": 1,
-      "yaw_change": 0,
-      "pass": true
-    },
-    "a3_left_half_never_looks": {
-      "yaw_change": 0,
-      "pitch_change": 0,
       "pass": true
     },
     "b_right_drag_look": {
-      "yaw_before": 0.6,
-      "yaw_after": 0.1968,
-      "yaw_change": -0.4032,
-      "pitch_before": 0.05,
-      "pitch_after": -0.1084,
-      "pitch_change": -0.1584,
+      "drag_px": [
+        80,
+        -40
+      ],
+      "yaw_change_rad": -1.4321,
+      "yaw_change_deg": -82.0513,
+      "expected_yaw_change_rad": -1.4321,
+      "pitch_change_rad": -0.716,
       "moved_m": 0,
       "taps_fired": 0,
+      "applied_before_any_frame": true,
+      "pass": true
+    },
+    "b2_same_drag_any_fps": {
+      "15fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": 24.6154
+      },
+      "30fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": 24.6154
+      },
+      "60fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": 24.6154
+      },
+      "120fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": 24.6154
+      },
+      "pass": true
+    },
+    "b3_no_lag_tracks_finger_exactly": {
+      "max_error_rad": 1.9984014443252818e-15,
+      "pass": true
+    },
+    "b4_coalesced_equals_separate": {
+      "coalesced_yaw_change": -1.074,
+      "separate_yaw_change": -1.074,
+      "pass": true
+    },
+    "b5_slop_distance_recovered": {
+      "rotation_inside_slop_rad": 0,
+      "rotation_after_crossing_rad": -0.2148,
+      "expected_rad": -0.2148,
       "pass": true
     },
     "c_both_thumbs_simultaneously": {
-      "moved_m": 4.0415,
-      "yaw_change_while_both_held": -0.3528,
-      "joystick_while_both_held": [
-        0,
-        -1
-      ],
-      "joystick_after_right_thumb_lifted": [
-        0,
-        -1
-      ],
+      "moved_m": 3.9513,
+      "yaw_change_deg": -71.7949,
       "moved_after_right_lift_m": 3,
-      "joystick_after_left_lift": [
-        0,
-        0
-      ],
       "taps_fired": 0,
       "pass": true
     },
-    "c2_left_lift_first": {
-      "moved_after_left_lift_m": 0,
-      "yaw_change_after_left_lift": -0.224,
-      "pass": true
-    },
     "d_short_right_tap": {
-      "taps_before": 0,
-      "taps_after": 1,
-      "tap_at": [
-        303,
-        562
+      "taps_added": 1,
+      "yaw_change": 0,
+      "pass": true
+    },
+    "d2_no_tap_after_drag": {
+      "taps_added": 0,
+      "pass": true
+    },
+    "e_pointercancel_recovery": {
+      "tracked_after_cancel": [],
+      "look_id_after_cancel": null,
+      "yaw_change_after_new_drag_deg": -41.0256,
+      "pass": true
+    },
+    "e2_silently_dropped_look_pointer_recovery": {
+      "yaw_change_deg": -51.2821,
+      "tracked_after": [],
+      "pass": true
+    },
+    "e3_silently_dropped_joystick_recovery": {
+      "joy_while_held": [
+        0,
+        -1
       ],
-      "yaw_change": 0,
-      "moved_m": 0,
+      "joy_after_new_left_down": [
+        0,
+        0
+      ],
+      "joy_after_move": [
+        0,
+        -0.9177
+      ],
+      "joy_after_cancel": [
+        0,
+        0
+      ],
       "pass": true
     },
-    "d2_short_left_tap_no_interact": {
-      "taps_added": 0,
+    "e4_lostpointercapture_release": {
+      "tracked_after": [],
       "pass": true
     },
-    "d3_ui_button_touch_ignored": {
-      "yaw_change": 0,
-      "taps_added": 0,
+    "f_sensitivity_and_invert": {
+      "yaw_deg_at_2x": -102.5641,
+      "yaw_deg_at_1x": -51.2821,
+      "ratio": 2,
+      "pitch_change_drag_up_normal": -0.716,
+      "pitch_change_drag_up_inverted": 0.716,
+      "saved_in_localStorage": {
+        "sensitivity": 1,
+        "invertY": false
+      },
+      "pass": true
+    },
+    "g_screen_normalisation": {
+      "deg_per_short_side_swipe_390": 400,
+      "deg_per_short_side_swipe_800": 400,
+      "pass": true
+    },
+    "h_look_still_vs_moving": {
+      "still_yaw_deg": -92.3077,
+      "moving_yaw_deg": -92.3077,
+      "still_pitch_deg": -30.7692,
+      "moving_pitch_deg": -30.7692,
+      "still_moved_m": 0,
+      "moving_moved_m": 0.8847,
+      "pass": true
+    },
+    "i_look_starting_on_npc_label": {
+      "yaw_change_deg": -65.641,
+      "canvas_taps_from_label_tap": 0,
+      "pass": true
+    },
+    "j_sensitivity_vs_shipped": {
+      "shipped_deg_per_px": 0.3209,
+      "new_deg_per_px": 1.0256,
+      "ratio": 3.1964,
+      "shipped_deg_for_120px_slide": 38.5028,
+      "new_deg_for_120px_slide": 123.072,
+      "shipped_deg_for_120px_slide_minus_12px_slop": 34.6525,
       "pass": true
     },
     "third_person_strafe_facing": {
-      "facing_before": 2.9856,
-      "facing_after": 1.1908,
-      "movement_dir": 1.1908,
       "facing_error_rad": 0,
       "camera_yaw_change": 0,
       "pass": true
-    },
-    "joystick_visual": {
-      "zone_left": "41px",
-      "zone_top": "661px",
-      "active": true,
-      "pointer_events": "none"
     }
   },
   "v1_worldengine_math": {
     "a_left_push_forward": {
       "moved_m": 6.2568,
       "alignment_with_camera_forward": 1,
-      "yaw_before": 0.6,
-      "yaw_after": 0.6,
       "yaw_change": 0,
-      "pitch_change": 0,
-      "joystick_after_release": [
-        0,
-        0
-      ],
-      "pass": true
-    },
-    "a2_left_push_strafe_right": {
-      "moved_m": 6.2568,
-      "alignment_with_camera_right": 1,
-      "yaw_change": 0,
-      "pass": true
-    },
-    "a3_left_half_never_looks": {
-      "yaw_change": 0,
-      "pitch_change": 0,
       "pass": true
     },
     "b_right_drag_look": {
-      "yaw_before": 0.6,
-      "yaw_after": 0.1824,
-      "yaw_change": -0.4176,
-      "pitch_before": 0.05,
-      "pitch_after": 0.2084,
-      "pitch_change": 0.1584,
+      "drag_px": [
+        80,
+        -40
+      ],
+      "yaw_change_rad": -1.4321,
+      "yaw_change_deg": -82.0513,
+      "expected_yaw_change_rad": -1.4321,
+      "pitch_change_rad": 0.716,
       "moved_m": 0,
       "taps_fired": 0,
+      "applied_before_any_frame": true,
+      "pass": true
+    },
+    "b2_same_drag_any_fps": {
+      "15fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": -24.6154
+      },
+      "30fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": -24.6154
+      },
+      "60fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": -24.6154
+      },
+      "120fps": {
+        "yaw_change_deg": -73.8462,
+        "pitch_change_deg": -24.6154
+      },
+      "pass": true
+    },
+    "b3_no_lag_tracks_finger_exactly": {
+      "max_error_rad": 1.9984014443252818e-15,
+      "pass": true
+    },
+    "b4_coalesced_equals_separate": {
+      "coalesced_yaw_change": -1.074,
+      "separate_yaw_change": -1.074,
+      "pass": true
+    },
+    "b5_slop_distance_recovered": {
+      "rotation_inside_slop_rad": 0,
+      "rotation_after_crossing_rad": -0.2148,
+      "expected_rad": -0.2148,
       "pass": true
     },
     "c_both_thumbs_simultaneously": {
-      "moved_m": 4.0404,
-      "yaw_change_while_both_held": -0.3654,
-      "joystick_while_both_held": [
-        0,
-        -1
-      ],
-      "joystick_after_right_thumb_lifted": [
-        0,
-        -1
-      ],
+      "moved_m": 3.9513,
+      "yaw_change_deg": -71.7949,
       "moved_after_right_lift_m": 3,
-      "joystick_after_left_lift": [
-        0,
-        0
-      ],
       "taps_fired": 0,
       "pass": true
     },
-    "c2_left_lift_first": {
-      "moved_after_left_lift_m": 0,
-      "yaw_change_after_left_lift": -0.232,
-      "pass": true
-    },
     "d_short_right_tap": {
-      "taps_before": 0,
-      "taps_after": 1,
-      "tap_at": [
-        303,
-        562
+      "taps_added": 1,
+      "yaw_change": 0,
+      "pass": true
+    },
+    "d2_no_tap_after_drag": {
+      "taps_added": 0,
+      "pass": true
+    },
+    "e_pointercancel_recovery": {
+      "tracked_after_cancel": [],
+      "look_id_after_cancel": null,
+      "yaw_change_after_new_drag_deg": -41.0256,
+      "pass": true
+    },
+    "e2_silently_dropped_look_pointer_recovery": {
+      "yaw_change_deg": -51.2821,
+      "tracked_after": [],
+      "pass": true
+    },
+    "e3_silently_dropped_joystick_recovery": {
+      "joy_while_held": [
+        0,
+        -1
       ],
-      "yaw_change": 0,
-      "moved_m": 0,
+      "joy_after_new_left_down": [
+        0,
+        0
+      ],
+      "joy_after_move": [
+        0,
+        -0.9177
+      ],
+      "joy_after_cancel": [
+        0,
+        0
+      ],
       "pass": true
     },
-    "d2_short_left_tap_no_interact": {
-      "taps_added": 0,
+    "e4_lostpointercapture_release": {
+      "tracked_after": [],
       "pass": true
     },
-    "d3_ui_button_touch_ignored": {
-      "yaw_change": 0,
-      "taps_added": 0,
+    "f_sensitivity_and_invert": {
+      "yaw_deg_at_2x": -102.5641,
+      "yaw_deg_at_1x": -51.2821,
+      "ratio": 2,
+      "pitch_change_drag_up_normal": 0.716,
+      "pitch_change_drag_up_inverted": -0.716,
+      "saved_in_localStorage": {
+        "sensitivity": 1,
+        "invertY": false
+      },
+      "pass": true
+    },
+    "g_screen_normalisation": {
+      "deg_per_short_side_swipe_390": 400,
+      "deg_per_short_side_swipe_800": 400,
+      "pass": true
+    },
+    "h_look_still_vs_moving": {
+      "still_yaw_deg": -92.3077,
+      "moving_yaw_deg": -92.3077,
+      "still_pitch_deg": 30.7692,
+      "moving_pitch_deg": 30.7692,
+      "still_moved_m": 0,
+      "moving_moved_m": 0.8847,
+      "pass": true
+    },
+    "i_look_starting_on_npc_label": {
+      "yaw_change_deg": -65.641,
+      "canvas_taps_from_label_tap": 0,
+      "pass": true
+    },
+    "j_sensitivity_vs_shipped": {
+      "shipped_deg_per_px": 0.3209,
+      "new_deg_per_px": 1.0256,
+      "ratio": 3.1964,
+      "shipped_deg_for_120px_slide": 38.5028,
+      "new_deg_for_120px_slide": 123.072,
+      "shipped_deg_for_120px_slide_minus_12px_slop": 34.6525,
       "pass": true
     },
     "third_person_strafe_facing": {
-      "facing_before": 2.9586,
-      "facing_after": 1.1558,
-      "movement_dir": 1.1558,
       "facing_error_rad": 0,
       "camera_yaw_change": 0,
       "pass": true
-    },
-    "joystick_visual": {
-      "zone_left": "41px",
-      "zone_top": "661px",
-      "active": true,
-      "pointer_events": "none"
     }
   },
+  "source_checks": {
+    "scotland_has_look_lerp": false,
+    "v1_has_look_lerp": false,
+    "scotland_apply_direct": true,
+    "v1_apply_direct": true,
+    "pass": true
+  },
   "summary": {
-    "checks": 20,
-    "passed": 20,
+    "checks": 39,
+    "passed": 39,
     "failed": []
   }
 }

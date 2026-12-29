@@ -121,6 +121,18 @@
       <div id="touch-actions" class="touch-actions hidden">
         <button id="btn-interact" class="touch-action-btn interact hidden" aria-label="Interact">✋<span id="interact-label">Talk</span></button>
         <button id="btn-camera-mode" class="touch-action-btn" aria-label="Switch first or third person view">🎥<span id="camera-mode-label">3rd Person</span></button>
+        <button id="btn-look-settings" class="touch-action-btn small" aria-label="Camera look settings">⚙️<span>Look</span></button>
+      </div>
+
+      <!-- Camera look settings: sensitivity + invert Y (saved in localStorage) -->
+      <div id="look-settings" class="look-settings hidden" role="dialog" aria-label="Camera look settings">
+        <div class="look-settings-card">
+          <div class="look-settings-head"><strong>Camera look</strong><button id="btn-look-close" class="mini-btn" aria-label="Close">✕</button></div>
+          <label class="look-row" for="look-sens">Look sensitivity <output id="look-sens-val">1.0×</output></label>
+          <input id="look-sens" type="range" min="0.3" max="2.5" step="0.05" value="1" />
+          <label class="look-row check" for="look-invert"><input id="look-invert" type="checkbox" /> Invert vertical look (drag up = look down)</label>
+          <button id="btn-look-reset" class="mini-btn">Reset to default</button>
+        </div>
       </div>
 
       <!-- NPC Live Dialogue Card (non-obstructive bottom drawer) -->

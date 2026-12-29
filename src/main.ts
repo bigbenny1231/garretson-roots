@@ -10,7 +10,7 @@ import { STORY_VIDEOS, WORLDS, type WorldDef, type WorldNode } from "./data/worl
 import { GlobeEngine } from "./globe/GlobeEngine";
 import { PhotorealScotlandWorld } from "./world/PhotorealScotlandWorld";
 import { WorldEngine } from "./world/WorldEngine";
-import { TwinStickControls } from "./world/TwinStickControls";
+import { TwinStickControls, DEFAULT_LOOK_SETTINGS } from "./world/TwinStickControls";
 
 const ANCESTOR_MAP = new Map<string, Ancestor>(ANCESTORS.map((a) => [a.id, a]));
 
@@ -757,3 +757,36 @@ if ("serviceWorker" in navigator) {
     if (hit) scotlandEngine?.activateNpc(hit.def);
   },
 };
+
+
+// Camera look settings panel (sensitivity slider + invert Y), persisted in localStorage by TwinStickControls.
+{
+  const panel = document.getElementById("look-settings")!;
+  const sens = document.getElementById("look-sens") as HTMLInputElement;
+  const sensVal = document.getElementById("look-sens-val")!;
+  const invert = document.getElementById("look-invert") as HTMLInputElement;
+  const sync = () => {
+    sens.value = String(controls.settings.sensitivity);
+    sensVal.textContent = controls.settings.sensitivity.toFixed(2) + "×";
+    invert.checked = controls.settings.invertY;
+  };
+  sync();
+  document.getElementById("btn-look-settings")!.addEventListener("click", () => {
+    sync();
+    panel.classList.remove("hidden");
+  });
+  const close = () => panel.classList.add("hidden");
+  document.getElementById("btn-look-close")!.addEventListener("click", close);
+  panel.addEventListener("pointerdown", (e) => {
+    if (e.target === panel) close();
+  });
+  sens.addEventListener("input", () => {
+    controls.setSettings({ sensitivity: Number(sens.value) });
+    sensVal.textContent = controls.settings.sensitivity.toFixed(2) + "×";
+  });
+  invert.addEventListener("change", () => controls.setSettings({ invertY: invert.checked }));
+  document.getElementById("btn-look-reset")!.addEventListener("click", () => {
+    controls.setSettings({ ...DEFAULT_LOOK_SETTINGS });
+    sync();
+  });
+}

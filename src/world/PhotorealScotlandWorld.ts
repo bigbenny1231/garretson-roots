@@ -454,15 +454,22 @@ export class PhotorealScotlandWorld {
     });
   }
 
-  /** Right-thumb / mouse look. dx, dy are CSS pixels since the last move. */
-  public applyLookDelta(dx: number, dy: number, source: "touch" | "mouse") {
+  /**
+   * Look input. yawRad > 0 turns the view right; pitchRad > 0 looks downward.
+   * Applied straight to the camera angles (no target/lerp), so the view follows the finger 1:1 with no lag.
+   */
+  public applyLookDelta(yawRad: number, pitchRad: number, _source: "touch" | "mouse") {
     if (!this.active) return;
-    const yawSens = source === "touch" ? 0.0056 : 0.0046;
-    const pitchSens = source === "touch" ? 0.0044 : 0.0038;
-    this.targetCamYaw -= dx * yawSens;
+    this.camYaw -= yawRad;
+    // Keep yaw bounded so float precision never degrades after many turns.
+    if (this.camYaw > Math.PI) this.camYaw -= Math.PI * 2;
+    else if (this.camYaw < -Math.PI) this.camYaw += Math.PI * 2;
+    this.targetCamYaw = this.camYaw;
     const minPitch = this.cameraMode === "first" ? -0.55 : -0.22;
     const maxPitch = this.cameraMode === "first" ? 0.7 : 0.95;
-    this.targetCamPitch = Math.max(minPitch, Math.min(maxPitch, this.targetCamPitch + dy * pitchSens));
+    // In Scotland positive pitch looks down (first person) / raises the orbit camera (third person).
+    this.camPitch = Math.max(minPitch, Math.min(maxPitch, this.camPitch + pitchRad));
+    this.targetCamPitch = this.camPitch;
     this.ensureMediaUnlocked();
   }
 
@@ -926,9 +933,9 @@ export class PhotorealScotlandWorld {
   };
 
   private updatePlayerAndCamera(dt: number, elapsed: number) {
-    const lookLerp = 1 - Math.exp(-dt * 18);
-    this.camYaw += (this.targetCamYaw - this.camYaw) * lookLerp;
-    this.camPitch += (this.targetCamPitch - this.camPitch) * lookLerp;
+    // Look is applied directly in applyLookDelta (raw, no smoothing). Keep targets in sync for scripted moves.
+    this.targetCamYaw = this.camYaw;
+    this.targetCamPitch = this.camPitch;
 
     let inX = this.joyX;
     let inY = this.joyY;
