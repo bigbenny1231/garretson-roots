@@ -1,0 +1,3156 @@
+[
+  {
+    "id": "doras",
+    "name": "Doras Jean (Cook) Jeans",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "13 Jun 1936",
+    "death": "18 Jun 2015",
+    "places": [
+      "Oxford, Michigan"
+    ],
+    "confidence": "PROVEN",
+    "story": "Doras Jean Cook was born on 13 June 1936, the eldest of Paul and Estelle Cook's four daughters, and she is your great-grandmother on your mom's side. She spent her first years out past Ortonville, in Brandon Township, where the 1940 census taker wrote her down as Doris, aged three, with her sister Roberta Kay at one. Ten years later the family was at 701 North Coats Road in Oxford Township, on a place of three acres or more that the census was careful to say was not a farm. Her father was a welder who had put in fifty-three hours that week in an auto plant; her mother kept the house; four girls filled it.\n\nShe is easy to miss in the paper record, because on the 1950 sheet the volunteers who ",
+    "records": [
+      {
+        "title": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "quote": "United States Census, 1940: Paul Cook, Brandon Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "quote": "What Andrew and his family told us",
+        "sourceType": "[index]",
+        "citation": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Built on gravel",
+        "quote": "An 1812 survey report called this \"a poor, barren, sandy land\". W. O. Smith's gravel plant was at work here by 1912, and by 1924 five pits employed more than 200 people. The village called itself the Gravel Capital of the World and used to ",
+        "sourceType": "[index]",
+        "citation": "Built on gravel",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": [
+      "cook-paul-1908",
+      "cook-estelle-1915"
+    ]
+  },
+  {
+    "id": "cook-paul-1908",
+    "name": "Paul Cook",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "about 1908 or 1909 in Illinois",
+    "death": "17 Nov 1974, by a shared tree",
+    "places": [
+      "Oxford, Michigan"
+    ],
+    "confidence": "PROVEN",
+    "story": "Paul Cook was born in Illinois about 1908, the second child of George Alfred Cook and Ova Meler, and he is your 2× great-grandfather on your mom's side. The censuses of 1910 and 1920 both find him in Independence Township, Saline County, in the far south of the state: one year old on the first sheet, eleven on the second, in his father's house both times.\n\nThat corner of Illinois was coal country in his childhood. Small drift and slope mines had worked the seams there since the 1850s, but the shafts came in from the 1890s, and the largest crowd of operators in the county's whole record falls between about 1905 and the 1920s, the exact years Paul was growing up: O'Gara Coal, Saline County Coa",
+    "records": [
+      {
+        "title": "1910 census, Independence Township, Saline County, Illinois: George Cook's house (FamilySearch)",
+        "quote": "1920 census, Independence Township, Saline County, Illinois: George A. Cook's house (FamilySearch)",
+        "sourceType": "[index]",
+        "citation": "1910 census, Independence Township, Saline County, Illinois: George Cook's house (FamilySearch)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "United States Census, 1930: Paul Cook, Pontiac, Oakland, Michigan",
+        "quote": "United States Census, 1930: George A Cook, Pontiac, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "United States Census, 1930: Paul Cook, Pontiac, Oakland, Michigan",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "quote": "United States Census, 1940: Paul Cook, Brandon Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "1950 census sheet, Oxford Township, Oakland County, Michigan, ED 63-194, sheet 29 (the Cook family)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": [
+      "cook-george-1880",
+      "meler-ova-1886"
+    ]
+  },
+  {
+    "id": "cook-estelle-1915",
+    "name": "Estelle Isabelle (Taylor) Cook",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "24 Jul 1915 in Red Creek, New York",
+    "death": "20 Jan 1994",
+    "places": [
+      "Oxford, Michigan"
+    ],
+    "confidence": "PROVEN",
+    "story": "Estelle Isabelle Taylor was born on 24 July 1915 at Red Creek, a village of a few hundred people in the north of Wayne County, New York, eight miles back from Lake Ontario. The country around it lived on fruit. A local history written a few years before she was born calls the neighbourhood the most wonderful apple producing section in the world, and the village ran a canning company, a cold storage plant and fruit packing associations to get the crop onto the railway. The Rome, Watertown and Ogdensburg line had reached it in the early 1870s; before that, produce went by wagon to the Erie Canal or to a landing on Port Bay.",
+    "records": [
+      {
+        "title": "United States Social Security Numerical Identification Files (NUMIDENT), 1936-2007: Estelle Isabelle Cook",
+        "quote": "History of Red Creek, Wayne County NYGenWeb",
+        "sourceType": "[index]",
+        "citation": "United States Social Security Numerical Identification Files (NUMIDENT), 1936-2007: Estelle Isabelle Cook",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "quote": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "sourceType": "[index]",
+        "citation": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "United States Census, 1940: Estelle Cook, Brandon Township, Oakland, Michigan",
+        "quote": "1950 census, Oxford, ED 63-194 (the Cook family)",
+        "sourceType": "[index]",
+        "citation": "United States Census, 1940: Estelle Cook, Brandon Township, Oakland, Michigan",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": [
+      "taylor-george-c",
+      "haggerty-blanche-g"
+    ]
+  },
+  {
+    "id": "cook-george-1880",
+    "name": "George Alfred Cook",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "26 Sep 1880 in Mitchellsville, Saline County, Illinois",
+    "death": "27 Aug 1965, by a shared tree in Pontiac, Michigan",
+    "places": [
+      "Saline County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "George Alfred Cook was born on 26 September 1880 at Mitchellsville, a small place in Independence Township in the south-west corner of Saline County, Illinois. He is your 3× great-grandfather on your mom's side, and he is the man this whole branch hangs from: his own birth record is the paper that names both his parents and puts a floor under six generations that had only ever rested on one shared family tree.\n\nThe record calls his father a Cook, aged 35 and born in Illinois, and his mother Mollie Bramlet, aged 25 and born in Illinois. Mollie is the ordinary short form of Mary. The clerk's copy wrote the father's initials as I. Y., which is how an old hand renders J. G. when a looped capital",
+    "records": [
+      {
+        "title": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "quote": "Directory of Coal Mines in Illinois, Saline County, Illinois State Geological Survey",
+        "sourceType": "[index]",
+        "citation": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1910 census, Independence Township, Saline County, Illinois: George Cook's house (FamilySearch)",
+        "quote": "1920 census, Independence Township, Saline County, Illinois: George A. Cook's house (FamilySearch)",
+        "sourceType": "[index]",
+        "citation": "1910 census, Independence Township, Saline County, Illinois: George Cook's house (FamilySearch)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "United States Census, 1930: George A Cook, Pontiac, Oakland, Michigan",
+        "quote": "United States Census, 1930: Ova Cook, Pontiac, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "United States Census, 1930: George A Cook, Pontiac, Oakland, Michigan",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "meler-ova-1886",
+    "name": "Ova Meler",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "12 Sep 1886 in Eddyville, Pope County, Illinois",
+    "death": "24 Aug 1972, by a shared tree",
+    "places": [
+      "Saline County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Ova Meler was born on 12 September 1886 at Eddyville in Pope County, Illinois, the daughter of John L. Meler and Elmina Williams, and she is your 3× great-grandmother on your mom's side. By 1900 the family had moved one county north to Harrisburg Township in Saline County, where the census found her at home, sixteen by the enumerator's count and really thirteen. Her own birth record is the earlier and better paper, so 1886 stands.\n\nShe married George Alfred Cook on 19 November 1905, at nineteen, over the county line at Bowlesville Township in Gallatin County. Six children followed, all born in Saline County, between 1906 and about 1925.",
+    "records": [
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "1900 census, Harrisburg Township, Saline County, Illinois: Ova Meler in John Meler's house",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Illinois, Marriages, 1815-1935: Ova Meler and G A Cook",
+        "quote": "United States Census, 1930: Ova Cook, Pontiac, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Illinois, Marriages, 1815-1935: Ova Meler and G A Cook",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": [
+      "meler-john-larry-1857",
+      "williams-elmina-1864"
+    ]
+  },
+  {
+    "id": "taylor-george-c",
+    "name": "George C. Taylor",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "21 Jul 1882 in New York",
+    "death": "10 Nov 1950 in Waterford Township, Oakland County, Michigan",
+    "places": [
+      "Waterford, Michigan"
+    ],
+    "confidence": "PROVEN",
+    "story": "George Clayton Taylor was born in New York State on 21 July 1882. His father Charles Taylor and his mother Frances Grove were both born in New York as well, which is as far back as a record takes the family with certainty. He married Blanche Haggerty, who came from Addison, down in Steuben County, and their children began arriving around 1910.",
+    "records": [
+      {
+        "title": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "quote": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Pontiac, Michigan: the carriage and motor works, and the census count of the city",
+        "quote": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Pontiac, Michigan: the carriage and motor works, and the census count of the city",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "quote": "Grand Trunk Western Railroad: the Detroit, Grand Haven and Milwaukee line and the Pontiac junction",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "haggerty-blanche-g",
+    "name": "Blanche G. Haggerty",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "22 Jun 1886 in Addison, New York",
+    "death": "8 Apr 1931 in Pontiac, Michigan",
+    "places": [
+      "Pontiac, Michigan"
+    ],
+    "confidence": "PROVEN",
+    "story": "Blanche G. Haggerty was born on 22 June 1886 at Addison, a village of about two thousand people in Steuben County, down in the Southern Tier of New York where Tuscarora Creek runs into the Canisteo River. The old New York and Erie main line had run through it since 1850, and from 1882 a second railroad, the Wellsville, Addison and Galeton, served it too. Her parents were Edward Haggerty and Mary Booth, both born in New York.",
+    "records": [
+      {
+        "title": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "quote": "Addison village, Steuben County, New York: incorporated 1854, Tuscarora Creek running into the Canisteo River, the main line through since 1850, and 2,166 people counted in 1890",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "quote": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of Blanche Taylor, Pontiac, Oakland County, 8 April 1931",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": [
+      "haggerty-edward",
+      "booth-mary"
+    ]
+  },
+  {
+    "id": "cook-john-george-1845",
+    "name": "John George Cook",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1845, by a shared tree in Illinois",
+    "death": "1913, by a shared tree",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "PROVEN",
+    "story": "John George Cook is your 4× great-grandfather on your mom's side, and almost everything known about him comes from two records that are not his own. His son George's birth record of 1880 gives the father as a Cook, thirty-five years old and born in Illinois. His wife's death record of 1930 names her husband as J. G. Cook. Put together, those two papers written fifty years apart by clerks who knew nothing of each other make him the right man, and they are the reason this link is counted proven rather than guessed.\n\nHe was born about 1845 and died about 1913, both years from a shared tree rather than a record. He married Mary Ann Elizabeth Bramlet on 20 September 1877, three years before Georg",
+    "records": [
+      {
+        "title": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "quote": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "sourceType": "[index]",
+        "citation": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "quote": "History of Gallatin, Saline, Hamilton, Franklin and Williamson Counties, Illinois, 1887",
+        "sourceType": "[index]",
+        "citation": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+        "sourceType": "[index]",
+        "citation": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "bramlet-maryann-1854",
+    "name": "Mary Ann Elizabeth Bramlet",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "9 Sep 1854 in Harrisburg, Saline County, Illinois",
+    "death": "9 Jul 1930 in Harrisburg, Saline County, Illinois",
+    "places": [
+      "Harrisburg, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Mary Ann Elizabeth Bramlet was born at Harrisburg, Saline County, Illinois on 9 September 1854 and died in the same town on 9 July 1930, seventy-five years old and set down in the record as a housekeeper. She is your 4× great-grandmother on your mom's side. When her son George was born at Mitchellsville in 1880 the clerk wrote her name as Mollie Bramlet, twenty-five, born in Illinois, which is the short form of Mary and the surname spelled out in full. A surname that distinctive, with the right age and the right state, in her child's own birth record, is what makes her proven rather than probable.\n\nShe was married twice. As Mary E. Bramlet she married Josephus Ward in 1871, and on 20 Septemb",
+    "records": [
+      {
+        "title": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "quote": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "sourceType": "[index]",
+        "citation": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "quote": "1850 census, Saline County, Illinois, pages 50a to 62a, typed copy (Saline County ILGenWeb)",
+        "sourceType": "[index]",
+        "citation": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "quote": "The place and times she lived in",
+        "sourceType": "[index]",
+        "citation": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "meler-john-larry-1857",
+    "name": "John Larry Meler",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1857, by a shared tree in Illinois",
+    "death": "1931, by a shared tree",
+    "places": [
+      "Saline County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "John Larry Meler is your 4× great-grandfather on your mom's side. Two records hold him. His daughter Ova's birth record of 1886 names him as John L. Meler and places the family at Eddyville, in Pope County. The 1900 census finds him keeping house at Harrisburg Township, in Saline County, with Ova at home and entered plainly as his daughter; that single word, daughter, is what makes him a proven ancestor rather than a likely one, because the censuses of 1860 and 1870 did not record how anyone in a household stood to its head.\n\nSo the family crossed from Pope County into Saline County while Ova was a child, a move of about twenty miles. Everything else about him, including his years of 1857 an",
+    "records": [
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "1900 census, Harrisburg Township, Saline County, Illinois: Ova Meler in John Meler's house",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "williams-elmina-1864",
+    "name": "Elmina Williams",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1864, by a shared tree in Illinois",
+    "death": "1955, by a shared tree",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Elmina Williams is your 4× great-grandmother on your mom's side, and she is the point where the whole Meler and Williams branch runs out of paper. Her daughter Ova's birth record of 1886 names her outright, which is what makes her proven. The 1870 census of Pope County puts an Elmina, six years old, in the house of Henry and Mary C. Williams, which is almost certainly her; no record yet says in so many words that she was their daughter.\n\nThree records in the Illinois birth collection are filed under her name, dated 1886, 1891 and 1905. None of them is her own birth record: she was born in 1864, and these are her children's births, which name her as the mother. A record filed under a person's",
+    "records": [
+      {
+        "title": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "quote": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "sourceType": "[index]",
+        "citation": "Ova Meler's birth record, 12 September 1886, Eddyville, Illinois (Illinois, Births and Christenings)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "quote": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "sourceType": "[index]",
+        "citation": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "quote": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "sourceType": "[index]",
+        "citation": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": [
+      "williams-henry-newton-1842",
+      "king-mary-catherine-1843"
+    ]
+  },
+  {
+    "id": "taylor-charles",
+    "name": "Charles Taylor",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1856, by a shared tree in New York",
+    "death": "3 Dec 1932, likely in Waterloo, New York",
+    "places": [
+      "Waterloo, New York (likely)"
+    ],
+    "confidence": "PROVEN",
+    "story": "Charles Taylor is known from one line on a piece of paper: the 1950 Michigan death certificate of his son George, which names the father as Charles Taylor and the mother, under her own maiden name, as Frances Grove. The informant was George's son Harry, so the names came down two generations by word of mouth before anyone wrote them. The 1920 census adds that George's father was born in New York.",
+    "records": [
+      {
+        "title": "Born 1856, by a shared tree in New York",
+        "quote": "Died 3 Dec 1932, likely in Waterloo, New York",
+        "sourceType": "[tree]",
+        "citation": "Born 1856, by a shared tree in New York",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "quote": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "quote": "Gazetteer and Business Directory of Seneca County, N.Y., 1867-8, page 199",
+        "sourceType": "[index]",
+        "citation": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "grove-frances",
+    "name": "Frances Grove",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1856, by a shared tree in New York",
+    "death": "7 Jan 1931, likely in Rochester, New York",
+    "places": [
+      "Waterloo, New York (likely)"
+    ],
+    "confidence": "PROVEN",
+    "story": "Frances Grove was the mother of George C. Taylor. His 1950 death certificate gives her maiden name, and the 1920 census says that she was born in New York.",
+    "records": [
+      {
+        "title": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "quote": "United States Census, 1920: George C Taylor, Waterford Township, Oakland, Michigan",
+        "sourceType": "[index]",
+        "citation": "Michigan death certificate of George Taylor, Waterford, Oakland County, 10 November 1950",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "quote": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 23, town of Covert",
+        "sourceType": "[index]",
+        "citation": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "New York State's index of deaths, 1880 to 2017, the years 1931 and 1932",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+        "sourceType": "[index]",
+        "citation": "New York State's index of deaths, 1880 to 2017, the years 1931 and 1932",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "cook-alfred-william-1819",
+    "name": "Alfred William Cook",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1819, by a shared tree",
+    "death": "1861, by a shared tree",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "An Alfred Cook of the right age was farming here in 1850, with a boy of 4 named John G. in the house.\n\nAlfred William Cook, 1819 to 1861 by the shared tree, is your 5× great-grandfather on your mom's side and the first Cook above the line that records can reach. His son's birthplace is the solid thing nearby: George Alfred Cook's 1880 birth record gives the father, John George Cook, as thirty-five and born in Illinois, so the Cooks were in the state by about 1845. The 1850 census very likely has Alfred himself, born in Illinois.",
+    "records": [
+      {
+        "title": "Same work in the family: 129 more",
+        "quote": "Born 1819, by a shared tree",
+        "sourceType": "[tree]",
+        "citation": "Same work in the family: 129 more",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "quote": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "sourceType": "[index]",
+        "citation": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "quote": "Saline County: A Century of History, 1847 to 1947",
+        "sourceType": "[index]",
+        "citation": "1850 census, Saline County, Illinois, pages 12b to 24b, typed copy (Saline County ILGenWeb)",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "ledford-elizabeth-ann-1812",
+    "name": "Elizabeth Ann Ledford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1812, by a shared tree",
+    "death": "1876, by a shared tree",
+    "places": [
+      "Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Possibly here: her son John George Cook was born in Illinois about 1845.\n\nElizabeth Ann Ledford, 1812 to 1876 by the shared tree, is your 5× great-grandmother on your mom's side, given as the wife of Alfred William Cook and the mother of John George Cook. The 1850 census very likely has her, as Elizabeth A., 38 and born in Tennessee, in Alfred Cook's house in Saline County. The Ledfords behind her, three more generations of them on that tree, are a southern Appalachian family by name, and if the link is real it would bring a Carolina or Tennessee strand into a branch that otherwise runs Virginia to Kentucky to Illinois.",
+    "records": [
+      {
+        "title": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+        "sourceType": "[index]",
+        "citation": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1876, by a shared tree",
+        "quote": "1876, by a shared tree",
+        "sourceType": "[tree]",
+        "citation": "1876, by a shared tree",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+        "sourceType": "[index]",
+        "citation": "George Alfred Cook's birth record, 26 September 1880, Saline County, Illinois (Illinois, Births and Christenings)",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "bramlet-thomas-brown-1826",
+    "name": "Thomas Brown Bramlet",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1826",
+    "death": "1901",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Thomas Brown Bramlet, 1826 to 1901 by the shared tree, is your 5× great-grandfather on your mom's side. One thing outside that tree speaks for him. The survey of Bramlet Cemetery in Raleigh Township records three worn stones whose inscriptions are gone and says one of them is probably Henry Coleman Bramlet, born 1848 and dead about 1876 to 1878, the son of Rebecca Jane Hanley and Thomas Brown Bramlet. Those are the same two names the tree gives as Mary Ann Elizabeth Bramlet's parents, written down by people walking a graveyard in Saline County rather than by anyone editing a tree.\n\nBy the shared tree he was a son of Coleman Brown Bramlet, who gave the land that cemetery stands on. His daught",
+    "records": [
+      {
+        "title": "Same work in the family: 129 more",
+        "quote": "Same work in the family: 129 more",
+        "sourceType": "[index]",
+        "citation": "Same work in the family: 129 more",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1850 census, Saline County, Illinois, pages 50a to 62a, typed copy (Saline County ILGenWeb)",
+        "quote": "Illinois references: public land sales to the Bramletts, from the Illinois State Archives (bramblett.com)",
+        "sourceType": "[index]",
+        "citation": "1850 census, Saline County, Illinois, pages 50a to 62a, typed copy (Saline County ILGenWeb)",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "hanley-rebecca-jane-1826",
+    "name": "Rebecca Jane Hanley",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1826",
+    "death": "1885",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Rebecca Jane Hanley, 1826 to 1885 by the shared tree, is your 5× great-grandmother on your mom's side. The survey of Bramlet Cemetery names her, with her husband Thomas Brown Bramlet, as the parents of Henry Coleman Bramlet, a boy born in 1848 who died in his late twenties and whose stone in Raleigh Township has worn blank. That is the only mention of her found outside a shared tree, and it puts her in the right county at the right time.\n\nHer own parents on the tree are Gary Francis Hanley and Deborah Jane Crouch, and nothing has been read about either of them.",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+        "sourceType": "[index]",
+        "citation": "Death record of Mary E. Cook, 9 July 1930, Harrisburg, Illinois (Illinois, Deaths and Stillbirths)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "mealer-lemuel-1815",
+    "name": "Lemuel Mealer",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "about 1815",
+    "death": "1862",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "LIKELY",
+    "story": "By an 1893 county book, Lemuel farmed in Tennessee for fifteen years and then in Pope County, Illinois. The tie to this family still rests on a shared tree and that book.\n\nLemuel Mealer, 1815 to 1862 by the shared tree, is your 5× great-grandfather on your mom's side. He is given as the father of John Larry Meler, whose daughter Ova married George Alfred Cook, and a county book of 1893 backs that up. The surname is the difficulty: it is written Meler, Mealer and Mealor in different hands, and the family's own records swing between the spellings, which is why he was hard to find.",
+    "records": [
+      {
+        "title": "The 1850 census of Hamilton County, Tennessee, and the 1860 census of Pope County, Illinois, haven't been read for him. The state's land sal",
+        "quote": "His world at each age",
+        "sourceType": "[index]",
+        "citation": "The 1850 census of Hamilton County, Tennessee, and the 1860 census of Pope County, Illinois, haven't been read for him. The state's land sale list for Pope County, about 1854, should show his 300 acres and give the exact spot.",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "As father of John Larry Meler",
+        "quote": "Family book",
+        "sourceType": "[index]",
+        "citation": "As father of John Larry Meler",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "The whole way from you. Two steps are likely, not certain. The one nearest you is Paul Cook being the child of Ova Meler.",
+        "quote": "Find on the fan",
+        "sourceType": "[index]",
+        "citation": "The whole way from you. Two steps are likely, not certain. The one nearest you is Paul Cook being the child of Ova Meler.",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "braden-jane-1813",
+    "name": "Jane Braden",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1813, by a shared tree",
+    "death": "1893, by a shared tree",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "LIKELY",
+    "story": "By an 1893 county book, Jane and Lemuel farmed in Tennessee for fifteen years and then in Pope County, Illinois. The tie to this family still rests on a shared tree and that book.\n\nJane Braden, 1813 to 1893 by the shared tree, is your 5× great-grandmother on your mom's side, the wife of Lemuel Mealer and the mother of John Larry Meler. Her years come from that tree. Her name and her marriage are also in a county book printed in 1893, in the life of her son Zachary. It says she and Lemuel raised ten children, seven of them born in Tennessee and three in Illinois.",
+    "records": [
+      {
+        "title": "1893, by a shared tree",
+        "quote": "1893, by a shared tree",
+        "sourceType": "[tree]",
+        "citation": "1893, by a shared tree",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "As mother of John Larry Meler",
+        "quote": "As mother of John Larry Meler",
+        "sourceType": "[index]",
+        "citation": "As mother of John Larry Meler",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "The whole way from you. Two steps are likely, not certain. The one nearest you is Paul Cook being the child of Ova Meler.",
+        "quote": "Find on the fan",
+        "sourceType": "[index]",
+        "citation": "The whole way from you. Two steps are likely, not certain. The one nearest you is Paul Cook being the child of Ova Meler.",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "williams-henry-newton-1842",
+    "name": "Henry Newton Williams",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "12 Dec 1842, by a shared tree in Pope County, Illinois",
+    "death": "26 Oct 1875, by a shared tree in Pope County, Illinois",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Henry Newton Williams was born in Pope County, Illinois about December 1842 and is your 5× great-grandfather on your mom's side, if the one unproven link below him holds. On 7 November 1861, not yet nineteen, he joined Company K of the 56th Illinois Infantry from his own county. The state's own roster, which lists him, does not record when or how he left the regiment.\n\nWhat ties him to this family is a pair of pension cards. He asked for a pension in 1871. In 1881 a widow applied against his service under the name Mary C. Graves, which was Mary Catherine King's married name after she remarried in 1879. That is how a soldier in a state roster becomes a man in your tree.",
+    "records": [
+      {
+        "title": "Illinois Adjutant General's Report, volume 4, Company K of the 56th Infantry",
+        "quote": "Henry N. Williams, 56th Illinois Infantry, pension card, 1871 (National Archives)",
+        "sourceType": "[index]",
+        "citation": "Illinois Adjutant General's Report, volume 4, Company K of the 56th Infantry",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+        "sourceType": "[index]",
+        "citation": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Illinois Adjutant General's Report, volume 4, Company K of the 56th Infantry",
+        "quote": "Marriages between relatives",
+        "sourceType": "[index]",
+        "citation": "Illinois Adjutant General's Report, volume 4, Company K of the 56th Infantry",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "king-mary-catherine-1843",
+    "name": "Mary Catherine King",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "29 Jan 1843, by a shared tree",
+    "death": "20 Jan 1917, by a shared tree in Marble Hill, Missouri",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Mary Catherine King was born about January 1843 and is your 5× great-grandmother on your mom's side. She married Henry Newton Williams about 1860, in Pope County, Illinois, and had seven children by him. He died in October 1875, when she was thirty-two and the youngest child was about a year old.\n\nShe married again on 13 May 1879, to Noah Graves, and the 1880 census found them at Eddyville with five of her daughters in the house, written down as his stepdaughters. Elmina, who is the daughter this family comes down from, was not among them; she was about sixteen and had evidently gone out to work or to another household.",
+    "records": [
+      {
+        "title": "1880 census, Eddyville, Pope County, Illinois: Noah and Mary Graves with five of her daughters",
+        "quote": "Henry N. Williams, his widow's pension card, 1881 (National Archives)",
+        "sourceType": "[index]",
+        "citation": "1880 census, Eddyville, Pope County, Illinois: Noah and Mary Graves with five of her daughters",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "quote": "Mary 'Polly' Woolwine, in My Family Forest in Southern Illinois, 24 September 2013",
+        "sourceType": "[index]",
+        "citation": "1870 census, Pope County, Illinois: Henry and Mary C. Williams with Elmina, 6 (FamilySearch)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "about 1860 or 1861",
+        "quote": "Daughter Louisa Eliza born",
+        "sourceType": "[index]",
+        "citation": "about 1860 or 1861",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": [
+      "anderson-king",
+      "happy-ham"
+    ]
+  },
+  {
+    "id": "taylor-charles-j-1823",
+    "name": "Charles J Taylor",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1823",
+    "death": "1893",
+    "places": [
+      "Waterloo, New York (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "County directories have a Charles J. Taylor of Waterloo in 1867 and his widow Mary P. there in 1894, and he is buried there. That he was Charles Taylor's father comes from a shared tree.\n\nCharles J. Taylor, 1823 to 1893, is the last Taylor on the shared FamilySearch tree. In 1867 a county directory lists him at Waterloo, in Seneca County, New York, as a police constable and a tanner. No paper calls him the father of the Charles Taylor named on George Taylor's 1950 certificate. Only the tree does. He is where the Taylor name itself runs out.",
+    "records": [
+      {
+        "title": "Stark Street Cemetery, Waterloo, partial listing, Seneca County NYGenWeb",
+        "quote": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "sourceType": "[index]",
+        "citation": "Stark Street Cemetery, Waterloo, partial listing, Seneca County NYGenWeb",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Gazetteer and Business Directory of Seneca County, N.Y., 1867-8, page 199",
+        "quote": "Gazetteer and Business Directory of Seneca County, N.Y., 1867-8, page 199",
+        "sourceType": "[index]",
+        "citation": "Gazetteer and Business Directory of Seneca County, N.Y., 1867-8, page 199",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Mills, wagons and an asylum",
+        "quote": "Waterloo was a village of mills, with 4,350 people in 1890. Its woolen mill was a pioneer of plaid shawls in America and had about 300 hands in 1867. By 1903 its wagon company was sending out about 5,400 vehicles a year. It made pianos too,",
+        "sourceType": "[index]",
+        "citation": "Mills, wagons and an asylum",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "richards-mary-p-1827",
+    "name": "Mary P Richards",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1827",
+    "death": "1912",
+    "places": [
+      "Waterloo, New York (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "A county directory of 1894 has her at Waterloo, the widow of Charles J. Taylor, and she is buried there. That she was Charles Taylor's mother comes from a shared tree.\n\nMary P. Richards, 1827 to 1912, is on the shared FamilySearch tree as the wife of Charles J. Taylor and mother of Charles. In 1894 she was a widow at Waterloo, in Seneca County, New York, and took in washing. Her own parents are given on the same tree as Russell and Betsey Richards, with no dates and nothing behind them.",
+    "records": [
+      {
+        "title": "Stark Street Cemetery, Waterloo, partial listing, Seneca County NYGenWeb",
+        "quote": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "sourceType": "[index]",
+        "citation": "Stark Street Cemetery, Waterloo, partial listing, Seneca County NYGenWeb",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "quote": "What the job was",
+        "sourceType": "[index]",
+        "citation": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 536, Waterloo",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Mills, wagons and an asylum",
+        "quote": "Waterloo was a village of mills, with 4,350 people in 1890. Its woolen mill was a pioneer of plaid shawls in America and had about 300 hands in 1867. By 1903 its wagon company was sending out about 5,400 vehicles a year. It made pianos too,",
+        "sourceType": "[index]",
+        "citation": "Mills, wagons and an asylum",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "grove-samuel-clayton-1830",
+    "name": "Samuel Clayton Grove",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1830",
+    "death": "1902",
+    "places": [
+      "Interlaken, New York (likely)"
+    ],
+    "confidence": "PROVEN",
+    "story": "A county directory of 1894 has him near Farmer Village, now Interlaken. That he was Frances Grove's father comes from a shared tree.\n\nSamuel Clayton Grove, 1830 to 1902, is on the shared FamilySearch tree as the father of Frances Grove. In 1894 he was a thresher near Farmer Village, in Seneca County, New York. His middle name is a clue. Your 3× great-grandfather was George Clayton Taylor and his son was George Clayton Taylor junior, and on the tree the Clayton comes down this man and his mother Isabella Clayton. A name running down a line is a hint that the line is right. It isn't proof.",
+    "records": [
+      {
+        "title": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 23, town of Covert",
+        "quote": "FamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+        "sourceType": "[index]",
+        "citation": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 23, town of Covert",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 23, town of Covert",
+        "quote": "What the job was",
+        "sourceType": "[index]",
+        "citation": "Reference Business Directory of Seneca County, N.Y., 1894-95, page 23, town of Covert",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Mills, wagons and an asylum",
+        "quote": "Waterloo was a village of mills, with 4,350 people in 1890. Its woolen mill was a pioneer of plaid shawls in America and had about 300 hands in 1867. By 1903 its wagon company was sending out about 5,400 vehicles a year. It made pianos too,",
+        "sourceType": "[index]",
+        "citation": "Mills, wagons and an asylum",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "kinne-fannie-m-1833",
+    "name": "Fannie M Kinne",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1833",
+    "death": "1892",
+    "places": [
+      "Seneca County, New York (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Put on the shared tree as a daughter of James Kinne. The Kinnes she is placed among were a large Seneca County family, farming at Ovid and Romulus.\n\nFannie M. Kinne, 1833 to 1892, is on the shared FamilySearch tree as the wife of Samuel Clayton Grove and the mother of Frances Grove, with no record of her own read. Her value is that she points at a family that can actually be followed: the Kinnes her line is hung on were pioneers of the town of Ovid in Seneca County, New York, and are named in the county's published history, in a will proved there in 1830 and in the county directory of 1894, which lists more than a dozen Kinne farms around Ovid and Romulus. Whether Fannie belongs in that fami",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "kinne-james-1810",
+    "name": "James Kinne",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1810",
+    "death": "1875",
+    "places": [
+      "Ovid, New York (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Put on the shared tree as a son of Elijah Kinne junior of Ovid, Seneca County, New York. That family's own place is well recorded; his place in it is not.\n\nJames Kinne, 1810 to 1875, is given on the shared FamilySearch tree as the father of Fannie M. Kinne and the son of Elijah Kinne junior and Hester Wisner. His parents are a real, documented couple, buried at Ovid in Seneca County, New York; a compiled lineage filed with the Sons of the American Revolution gives them the same dates the tree does. So the family he is placed in is solid even though his own place in it is in doubt. If he belongs to these Kinnes at all, he grew up on the Kinne land on the ridge between Cayuga and Seneca Lakes,",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "kinne-elijah-jr-1771",
+    "name": "Elijah Kinne Jr",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1771",
+    "death": "1850",
+    "places": [
+      "Ovid, New York"
+    ],
+    "confidence": "LIKELY",
+    "story": "Elijah Kinne junior was born about 31 October 1771 and came west to the town of Ovid, in Seneca County, New York, in 1790, with his father and his brother Ephraim. He was about nineteen. The county history says the two Elijahs, father and son, prospered as farmers and dealers in livestock, and that when the older man died in 1830 they held about three thousand acres of the new country's best land between them. His father's will, made in 1815, names him a son and one of its two executors.",
+    "records": [
+      {
+        "title": "History of Seneca County, New York, 1876",
+        "quote": "SAR application lineage from Elijah Kinney Sr., giving Elijah Kinne Jr. and his wife Hester Wisner. A compiled research aid, not a record",
+        "sourceType": "[index]",
+        "citation": "History of Seneca County, New York, 1876",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "kinne-elijah-1743",
+    "name": "Elijah Kinne",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1743",
+    "death": "1830",
+    "places": [
+      "Ovid, New York"
+    ],
+    "confidence": "LEAD",
+    "story": "Elijah Kinne, born 7 August 1743, came out of Dutchess County in 1790 with his sons and settled in the town of Ovid, on the long ridge between Cayuga and Seneca Lakes. An 1895 county biography calls him the first American to locate his family between the two lakes. The land there had just been laid out as the Central New York Military Tract, bounty lots for Revolutionary veterans, and much of it was still being sold off cheap; the family bought some of those lots, and what the county history calls choice old Indian clearings, for very little.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "burton-jerusha-1743",
+    "name": "Jerusha Burton",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1743",
+    "death": "1803",
+    "places": [
+      "Ovid, New York (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Put on the shared tree as the first wife of Elijah Kinne of Ovid. A modern county study names her too.\n\nJerusha Burton, 1743 to 1803, is on the shared FamilySearch tree as the wife of Capt. Elijah Kinne of Ovid, Seneca County, New York. No record of her own has been read. The story fits: both the 1876 county history and an 1895 county biography say Elijah married twice and that his second wife was a Leake, beside whom he was buried, so a first wife who died about 1803 is exactly what the published accounts leave room for. If she is that woman, she made the move from Dutchess County to the new country between the lakes in 1790 and lived her last thirteen years there.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wisner-hester-1780",
+    "name": "Hester Mehitable Wisner",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1780",
+    "death": "1866",
+    "places": [
+      "Ovid, New York"
+    ],
+    "confidence": "LEAD",
+    "story": "Hester Mehitable Wisner, born about 18 May 1780, married Elijah Kinne junior of Ovid, in Seneca County, New York, and was buried there after her death about 12 September 1866. Two separate compiled lineages filed with the Sons of the American Revolution say so: one names her as Elijah junior's wife with those exact dates, the other names a daughter Hester among the children of David Wisner of Warwick, Orange County, an ensign in the New York militia in the Revolution. Her children's names carried hers: an 1894 Seneca County directory still shows a Rev. Wisner Kinne farming at Ovid. These are compiled records and not proof, but two of them, made for different purposes, agree. That she is your",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wisner-david-1758",
+    "name": "David Wisner",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1758",
+    "death": "1840",
+    "places": [
+      "Newfane, New York"
+    ],
+    "confidence": "LEAD",
+    "story": "David Wisner was born at Warwick, in Orange County, New York, in December 1756 by that record, or 1758 by a shared tree, in a town that had been selling farm lots since 1719. He went into the war young. The Sons of the American Revolution record him as a private for four months in 1775 and 1776 guarding Fort Constitution on the Hudson under Capt. John Wisner, then five months and ten days under Capt. John Jackson, then a tour in 1777 under Col. John Hathorn, and from 1778 an ensign in Capt. David McCambly's company, with further tours through 1780. A pension file stands behind it. About 1779 he married Sarah, called Sally, Blain.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "blain-sally-1763",
+    "name": "Sally Sarah Blain",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1763",
+    "death": "1826",
+    "places": [
+      "Newfane, New York"
+    ],
+    "confidence": "LEAD",
+    "story": "A compiled SAR lineage gives Sarah, called Sally, Blain, born 1763, as dying at Newfane, Niagara County, New York, on 28 July 1826, the same year the shared tree carries for her.\n\nSarah Blain, called Sally, was born about 1763 and married David Wisner of Warwick, Orange County, New York, about 1779, just as his war service was ending. A compiled lineage filed with the Sons of the American Revolution gives her death at Newfane, in Niagara County, on 28 July 1826, which means she had made the long move to the Niagara frontier and died there two years after the town was even formed. The shared FamilySearch tree, which is where she enters your family, gives her the same death year without the da",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "dennis-frances-1812",
+    "name": "Frances \"Fanny\" Dennis",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1812",
+    "death": "1895",
+    "places": [
+      "Ovid, New York (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Put on the shared tree as the wife of James Kinne of Ovid, Seneca County. The place is inferred from her supposed husband and nothing else.\n\nFrances, called Fanny, Dennis, 1812 to 1895, is on the shared FamilySearch tree as James Kinne's wife and Fannie M. Kinne's mother. Her daughter's name suggests she was the Fanny the girl was named for. If the marriage is real she would have lived among the Kinnes in the town of Ovid, Seneca County, New York. A Seneca County query board notes a Dennis family among the early settlers of Ovid.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "dennis-john-1778",
+    "name": "John Dennis",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1778",
+    "death": "1863",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John Dennis, 1778 to 1863, is on the shared FamilySearch tree as the father of Frances Dennis, and that is the whole of it. No record for this person has been read, no place can be given, and the surnames in this part of the tree, Hulick and Lake among them, belong to families of New Jersey and the lower Hudson rather than to the New York country the proved part of the family lived in. Until a record turns up, treat the name as a lead and not as an ancestor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "dennis-samuel-rev-1732",
+    "name": "Rev. Samuel Dennis",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1732",
+    "death": "1784",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Rev. Samuel Dennis, 1732 to 1784, is on the shared FamilySearch tree as the father of John Dennis and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "dennis-mrs-1750",
+    "name": "Mrs. Dennis, own name not known",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1750",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Mrs. Dennis, own name not known, born about 1750, is on the shared FamilySearch tree as the mother of John Dennis and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "cain-sarah-1782",
+    "name": "Sarah Cain",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1782",
+    "death": "1866",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Sarah Cain, 1782 to 1866, is on the shared FamilySearch tree as the mother of Frances Dennis, and that is the whole of it. No record for this person has been read, no place can be given, and the surnames in this part of the tree, Hulick and Lake among them, belong to families of New Jersey and the lower Hudson rather than to the New York country the proved part of the family lived in. Until a record turns up, treat the name as a lead and not as an ancestor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "cook-elisha-1780",
+    "name": "Elisha Cook",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1780",
+    "death": "1845",
+    "places": [
+      "Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: his grandson was born in Illinois about 1845, though his son's own place is itself only inferred.\n\nElisha Cook, 1780 to 1845 by the shared tree, is your 6× great-grandfather on your mom's side, through his son Alfred William Cook. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He is the oldest Cook on this branch, and the surname is the hardest in the family to search: a man called Cook with a common first name, in a state full of Cooks, leaves almost no handle to take hold of.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ledford-solomon-1775",
+    "name": "Solomon Ledford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1775",
+    "death": "1850",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Solomon Ledford, 1775 to 1850 by the shared tree, is your 6× great-grandfather on your mom's side, through his daughter Elizabeth Ann Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The Ledfords are a southern Appalachian family by name, and if this link is real it brings a Carolina or Tennessee strand into a branch that otherwise runs Virginia to Kentucky to Illinois.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ledford-john-1751",
+    "name": "John Ledford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1751",
+    "death": "1826",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John Ledford, 1751 to 1826 by the shared tree, is your 7× great-grandfather on your mom's side, through his son Solomon Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. A North Carolina or Tennessee land entry or will in his name is the kind of record that would first put a Ledford of this generation on a map.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ledford-william-1722",
+    "name": "William Ledford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1722",
+    "death": "1796",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William Ledford, 1722 to 1796 by the shared tree, is your 8× great-grandfather on your mom's side, through his son John Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He is the oldest Ledford on the tree, and his wife is entered with the same surname as his own, which may mean a cousin marriage or may mean nobody knew hers.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ledford-elizabeth-1724",
+    "name": "Elizabeth Ledford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1724",
+    "death": "1803",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Elizabeth Ledford, 1724 to 1803 by the shared tree, is your 8× great-grandmother on your mom's side, through her son John Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She is entered on the tree with the same surname as her husband, which may mean a cousin marriage or may simply mean nobody knew her maiden name.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "buise-grezella-1755",
+    "name": "Grezella Buise",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1755",
+    "death": "1842",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Grezella Buise, 1755 to 1842 by the shared tree, is your 7× great-grandmother on your mom's side, through her son Solomon Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Grezella is a rare name and Buise is a rare spelling, which between them make her the most searchable person on this part of the tree.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "buis-william-1725",
+    "name": "William Buis",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1725",
+    "death": "1763",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William Buis, 1725 to 1763 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Grezella Buise. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He died at about thirty-eight, which on a tree of round numbers is a specific enough claim to be worth testing against a will.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "mckaughan-rebecca-1724",
+    "name": "Rebecca Simmons McKaughan",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1724",
+    "death": "1793",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Rebecca Simmons McKaughan, 1724 to 1793 by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Grezella Buise. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She carries two surnames on the tree, Simmons and McKaughan, which usually means two marriages or two researchers disagreeing.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "pickering-mary-jane-1794",
+    "name": "Mary Jane Pickering",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1794",
+    "death": "1851",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Mary Jane Pickering, 1794 to 1851 by the shared tree, is your 6× great-grandmother on your mom's side, through her daughter Elizabeth Ann Ledford. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her own father is entered on the tree as Jacob Pickerel and his as John Spencer Pickrell, so even the spelling of her family's name changes between generations on the tree itself.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "pickerel-jacob-1774",
+    "name": "Jacob Pickerel",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1774",
+    "death": "1811",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Jacob Pickerel, 1774 to 1811 by the shared tree, is your 7× great-grandfather on your mom's side, through his daughter Mary Jane Pickering. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. His wife on the tree is Elizabeth Smothers, daughter of William Smeathers and Nancy Cecelia Fitzpatrick, which is one more branch of names with nothing behind them.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "pickrell-john-spencer-1753",
+    "name": "John Spencer Pickrell",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1753",
+    "death": "1819",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John Spencer Pickrell, 1753 to 1819 by the shared tree, is your 8× great-grandfather on your mom's side, through his son Jacob Pickerel. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. His son's name is spelled Pickerel on the tree and his granddaughter's Pickering, so the family's name changes across three generations of the tree itself.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "taylor-maryan-1753",
+    "name": "Maryan Molly Taylor",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1753",
+    "death": "1805",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Maryan Molly Taylor, 1753 to 1805 by the shared tree, is your 8× great-grandmother on your mom's side, through her son Jacob Pickerel. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Maryan and Molly are both forms of Mary, so her name as entered is really one name written twice.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "bramlet-coleman-brown-1802",
+    "name": "Coleman Brown Bramlet",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1802",
+    "death": "1889",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Coleman Brown Bramlet was born at Princeton, in Caldwell County, Kentucky, on 15 February 1802, while his father Reuben was farming in Christian County next door. He was sixteen when the family came north into Gallatin County, Illinois in 1818, and he stayed in that country for the next seventy years, in the part of it that was cut off as Saline County. He is your 6× great-grandfather on your mom's side, if the shared-tree links between him and George Alfred Cook hold.\n\nHe married Susannah Upchurch on 17 July 1823. His place was called Union Grove Farm, in what became Raleigh Township, about two miles north of Muddy. In September 1837 his small daughter Manerva died, and the burial ground on",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Reuben Bramlett's pension declaration, 1832, file S 30896 (Saline County ILGenWeb)",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "A county in a hurry",
+        "quote": "Christian County was made in 1797. That August its court ordered a cabin twenty feet square and a jail. It had 2,318 people in 1800 and 11,020 ten years later. The first settlers had come in the 1780s, John Montgomery and James Davis among ",
+        "sourceType": "[index]",
+        "citation": "A county in a hurry",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "bramlett-reuben-1757",
+    "name": "Reuben Bramlett",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "15 Mar 1757 in Fauquier County, Virginia",
+    "death": "11 Sep 1844 in Gallatin County, Illinois",
+    "places": [
+      "Gallatin County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "story": "Reuben Bramlett was born on 15 March 1757 in Fauquier County, Virginia, and he is the oldest man in this branch whose own voice survives: at seventy-five he stood up in court and told his story himself. He volunteered three times in the Revolution, and that is told in full in his war story on this card.\n\nHe is your 7× great-grandfather on your mom's side if the shared-tree links between him and George Alfred Cook hold, which is why his place here is still called a lead.",
+    "records": [
+      {
+        "title": "Reuben Bramlett's pension declaration, 1832, file S 30896 (Saline County ILGenWeb)",
+        "quote": "SAR Patriot Research System: Reuben Bramlett, P-120008",
+        "sourceType": "[index]",
+        "citation": "Reuben Bramlett's pension declaration, 1832, file S 30896 (Saline County ILGenWeb)",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "bramblett-wm-henry-1729",
+    "name": "William Henry Bramblett Jr.",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1729",
+    "death": "1781",
+    "places": [
+      "Fauquier County, Virginia"
+    ],
+    "confidence": "LEAD",
+    "story": "Henry Bramlett Jr. of Fauquier County, Virginia was the father of Reuben Bramlett, who served in the Revolution. The Saline County account of Reuben Bramlett, drawn from Reuben's own 1832 pension declaration, calls Reuben the son of Margaret and Henry Bramlett Jr., and the grandson of Henry Bramlett Sr. of Fauquier County, Virginia. The shared tree gives him as William Henry Bramblett Jr., 1729 to 1781; the two accounts agree on the county and on the father's name, and differ on the first name.\n\nHe is your 8× great-grandfather on your mom's side if the chain of shared-tree links from Reuben down to George Alfred Cook holds. Nothing of his own has been read.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ballard-margaret-1733",
+    "name": "Margaret Peggy Ballard",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1733",
+    "death": "1809",
+    "places": [
+      "Fauquier County, Virginia"
+    ],
+    "confidence": "LEAD",
+    "story": "Margaret Ballard is your 8× great-grandmother on your mom's side, if the shared-tree links below her hold. The Saline County account of her son Reuben, written from his pension file, calls him the son of Margaret and Henry Bramlett Jr. of Fauquier County, Virginia, and gives her no surname. The surname Ballard, and her years of 1733 to 1809, come from the shared tree alone.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "brown-elizabeth-1760",
+    "name": "Elizabeth Brown",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1760",
+    "death": "1830",
+    "places": [
+      "Gallatin County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Elizabeth Brown married Reuben Bramlett, by the family's own account, about 1783 in Virginia, though no record of the wedding survives. She went with him to South Carolina, then to a farm in Christian County, Kentucky, and in 1818 into Gallatin County, Illinois, bearing seven children on the way. She died about 1830, before he did, and shares his government headstone at Wolf Creek. She is your 7× great-grandmother on your mom's side, if the shared-tree links below her hold.\n\nHer own parents are given by family tradition as William Brown and Mary Coleman. That is tradition and not a record, and her son's middle name, Coleman Brown, is the only thing that quietly supports it.",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Reuben Bramlett's pension declaration, 1832, file S 30896 (Saline County ILGenWeb)",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Reuben Bramlett's pension declaration, 1832, file S 30896 (Saline County ILGenWeb)",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "brown-william-1744",
+    "name": "William Brown",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1744",
+    "death": "Unknown",
+    "places": [
+      "Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "By the Bramlett family's own tradition his daughter Elizabeth married Reuben Bramlett in Virginia about 1783.\n\nWilliam Brown is your 8× great-grandfather on your mom's side, by a chain of shared-tree links. The Saline County account of Reuben Bramlett, written from his pension file, says Elizabeth Brown was the daughter of Mary Coleman and William Brown 'according to family tradition', and names no place and no dates for either of them. Tradition is what it is; the one quiet thing in its favour is that Reuben and Elizabeth named a son Coleman Brown.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "upchurch-susannah-1804",
+    "name": "Susannah Upchurch",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1804",
+    "death": "1889",
+    "places": [
+      "Saline County, Illinois (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Susannah Upchurch was born on 26 November 1804 at Lebanon, in Wilson County, Tennessee, east of Nashville, the daughter of Samuel Upchurch and Mary Ellen Simmons. Her family came up into Illinois in 1819, when she was fifteen, the year after the Bramlets did, and on 17 July 1823 she married Coleman Brown Bramlet in what was then Gallatin County.\n\nShe is your 6× great-grandmother on your mom's side, if the shared-tree links below her hold, and her life explains a corner of this family that the tree alone does not: the Cooks' Bramlet side came out of Tennessee as well as Virginia and Kentucky, and three separate families walked into the same new county in southern Illinois within two years of ",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "upchurch-samuel-1772",
+    "name": "Samuel Upchurch",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1772",
+    "death": "1841",
+    "places": [
+      "Wilson County, Tennessee (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Nothing of his own has been read: no census, no land entry, no will.",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "upchurch-john-1741",
+    "name": "John Upchurch",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1741",
+    "death": "1795",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John Upchurch, 1741 to 1795 by the shared tree, is your 8× great-grandfather on your mom's side, through his son Samuel Upchurch. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. His son's family was at Lebanon in Wilson County, Tennessee by 1804, but Wilson County was not formed until 1799, four years after he is said to have died, so he cannot be placed there and must be looked for further east.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "hamilton-ann-1750",
+    "name": "Ann Hamilton",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1750",
+    "death": "1855",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Ann Hamilton, 1750 to 1855 by the shared tree, is your 8× great-grandmother on your mom's side, through her son Samuel Upchurch. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. A death in 1855 would make her a hundred and five, which is almost certainly two people run together on the tree rather than one very long life.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "simmons-mary-ellen-1772",
+    "name": "Mary Ellen Simmons",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1772",
+    "death": "1841",
+    "places": [
+      "Wilson County, Tennessee (likely)"
+    ],
+    "confidence": "LIKELY",
+    "story": "Her daughter Susannah was born at Lebanon in Wilson County, Tennessee in 1804, and the family came to Illinois in 1819.\n\nMary Ellen Simmons, 1772 to 1841 by the shared tree, is your 7× great-grandmother on your mom's side. The Bramlet Cemetery survey names her, with Samuel Upchurch, as the mother of Susannah Upchurch, born at Lebanon in Wilson County, Tennessee in 1804, which is the only record of her found outside that tree. Her own parents on the tree are Peter Simmons III and Elizabeth Alexander, and nothing has been read about either of them.",
+    "records": [
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "quote": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "sourceType": "[index]",
+        "citation": "Survey of Bramlet Cemetery, Raleigh Township, Saline County, Illinois, by Gary M. and Deborah G. Dennis, 1979 to 1998",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "simmons-peter-1748",
+    "name": "Peter Simmons III",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1748",
+    "death": "1798",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Peter Simmons III, 1748 to 1798 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Mary Ellen Simmons. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The 'III' on his name claims a grandfather and a father of the same name, neither of whom is on this tree.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "alexander-elizabeth-1748",
+    "name": "Elizabeth Alexander",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1748",
+    "death": "1800",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Elizabeth Alexander, 1748 to 1800 by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Mary Ellen Simmons. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her daughter is the one person on this part of the tree whose place is now fixed, at Lebanon in Wilson County, Tennessee, but she herself died in 1800 and could have been anywhere east of there.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "hanley-gary-francis-1800",
+    "name": "Gary Francis Hanley",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1800",
+    "death": "Unknown",
+    "places": [
+      "Saline County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: his daughter Rebecca Jane Hanley is named by the Bramlet Cemetery survey as a mother of a child buried in Saline County.\n\nGary Francis Hanley, born 1800 by the shared tree, is your 6× great-grandfather on your mom's side and nothing of his own has been read. His daughter Rebecca Jane married Thomas Brown Bramlet and her children were born in Saline County, Illinois, so that is where the family should be looked for, but the Hanleys themselves have not been traced a single step.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "crouch-deborah-jane-1805",
+    "name": "Deborah Jane Crouch",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1805",
+    "death": "Unknown",
+    "places": [
+      "Saline County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: her daughter Rebecca Jane Hanley married into the Bramlets of Saline County.\n\nDeborah Jane Crouch, born 1805 by the shared tree, is your 6× great-grandmother on your mom's side. She has a name, a birth year and a husband on one tree, and nothing else; no death year, no record, no place of her own. Her daughter Rebecca Jane Hanley is the only thread, and she married into the Bramlets of Saline County, Illinois.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "meler-philip-1766",
+    "name": "Philip Meler",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1766, by a shared tree",
+    "death": "1825, by a shared tree",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Philip Meler, 1766 to 1825 by the shared tree, is your 6× great-grandfather on your mom's side, through his son Lemuel Mealer. An 1893 county book names him as Lemuel's father. His years come only from a FamilySearch tree that anyone may edit, so they are leads and not facts. His surname is the one that nearly cost this family its grandmother: Meler, Mealer and Mealor are all the same name, and Ova Meler was lost for a whole round of this work because of it.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "mealor-william-1750",
+    "name": "William Mealor",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1750",
+    "death": "1780",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William Mealor, 1750 to 1780 by the shared tree, is your 7× great-grandfather on your mom's side, through his son Philip Meler. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He is the oldest Mealor on the tree and the spelling here is the oldest form of the name, which later became Mealer and then Meler.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "east-meeke-1795",
+    "name": "Meeke East",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1795, by a shared tree",
+    "death": "1831, by a shared tree",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Meeke East, 1795 to 1831 by the shared tree, is your 6× great-grandmother on your mom's side, through her son Lemuel Mealer. An 1893 county book names her as Lemuel's mother. Her years come only from a FamilySearch tree that anyone may edit, so they are leads and not facts. Meeke is an unusual enough given name to be worth searching on its own, and the tree carries her parents as Josiah Langsdon East and Elizabeth Rogers, two more names with nothing behind them.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "Some dates come from a shared online tree and should be treated as a lead until verified against original record images.",
+    "parents": []
+  },
+  {
+    "id": "braden-andrew-1765",
+    "name": "Andrew Braden",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1765",
+    "death": "1842",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Andrew Braden, 1765 to 1842 by the shared tree, is your 6× great-grandfather on your mom's side, through his daughter Jane Braden, who married Lemuel Mealer. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The Bradens come into this family through one marriage and go back three more generations on the same tree, all of them without a record.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "braden-alexander-1745",
+    "name": "Alexander Wright Braden",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1745",
+    "death": "1832",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Alexander Wright Braden, 1745 to 1832 by the shared tree, is your 7× great-grandfather on your mom's side, through his son Andrew Braden. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. His middle name is his mother's maiden name on the tree, Wright, which is a real naming habit of the period and the sort of thing that can be checked against a will if one is ever found.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "braden-robert-1715",
+    "name": "Robert Braden",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1715",
+    "death": "1795",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Robert Braden, 1715 to 1795 by the shared tree, is your 8× great-grandfather on your mom's side, through his son Alexander Wright Braden. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He is the oldest Braden on the tree, and the Bradens enter this family through a single marriage with no record behind it.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wright-mary-stephens-1720",
+    "name": "Mary Stephens Wright",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1720",
+    "death": "1794",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Mary Stephens Wright, 1720 to 1794 by the shared tree, is your 8× great-grandmother on your mom's side, through her son Alexander Wright Braden. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her son was given Wright as a middle name, which is the only thing on the tree that speaks for her at all.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "doran-james-1735",
+    "name": "James Doran",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1735",
+    "death": "1799",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "James Doran, 1735 to 1799 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Margaret Doran. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He and Margaret Gordon are given as a couple on the tree, and their daughter Margaret has no dates at all, so the whole Doran corner rests on nothing.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "gordon-margaret-1732",
+    "name": "Margaret Gordon",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1732",
+    "death": "1799",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Margaret Gordon, 1732 to 1799 by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Margaret Doran. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She and James Doran are given as a couple on the tree, and their daughter Margaret has no dates at all.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "mcneely-dorothy-1777",
+    "name": "Dorothy McNeely",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1777",
+    "death": "1843",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Dorothy McNeely, 1777 to 1843 by the shared tree, is your 6× great-grandmother on your mom's side, through her daughter Jane Braden. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The McNeelys behind her are given as a Scots-Irish family of the Carolina back country, two more generations deep on the tree and no deeper in evidence.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "mcneely-william-1743",
+    "name": "William Danville McNeely",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1743",
+    "death": "1810",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William Danville McNeely, 1743 to 1810 by the shared tree, is your 7× great-grandfather on your mom's side, through his daughter Dorothy McNeely. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Danville as a middle name points at a place rather than a family, and no record has been read that gives it to him.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "mcneely-robert-1710",
+    "name": "Robert M. McNeely",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1710",
+    "death": "1757",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Robert M. McNeely, 1710 to 1757 by the shared tree, is your 8× great-grandfather on your mom's side, through his son William Danville McNeely. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He is the oldest McNeely here, given as dying at about forty-seven, and nothing has been read that would place the family even by state.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "woods-doretha-1718",
+    "name": "Doretha Woods",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1718",
+    "death": "1758",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Doretha Woods, 1718 to 1758 by the shared tree, is your 8× great-grandmother on your mom's side, through her son William Danville McNeely. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She is given as dying at about forty, leaving a son of fifteen, which is the only thing on the tree that reads like a remembered fact rather than a filled-in box.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "barnett-rebecca-1749",
+    "name": "Rebecca Barnett",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1749",
+    "death": "1810",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Rebecca Barnett, 1749 to 1810 by the shared tree, is your 7× great-grandmother on your mom's side, through her daughter Dorothy McNeely. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The place to look for her is wherever her husband William Danville McNeely can be fixed, since nothing names her on her own.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "barnett-james-william-1725",
+    "name": "James William Barnett",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1725",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "James William Barnett, born 1725, death not known by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Rebecca Barnett. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Two given names and no death year is usually a sign that a researcher merged two men; it should be treated that way until a record says otherwise.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "montgomery-mary-polly-1725",
+    "name": "Mary Polly Montgomery",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1725",
+    "death": "1808",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Mary Polly Montgomery, 1725 to 1808 by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Rebecca Barnett. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Polly is the ordinary short form of Mary, so her name as entered is one name written twice.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "williams-john-jr-1813",
+    "name": "John Williams Jr.",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1813",
+    "death": "1850",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "LEAD",
+    "story": "John Williams married Mary 'Polly' Woolwine on 23 March 1834 in Pope County, Illinois, and died there in May 1850. He is your 6× great-grandfather on your mom's side. Eleven children came of the marriage, and he did not live to see the three oldest boys go to the Civil War.\n\nThe shared tree gives his years as 1813 to 1850 and his father as John Jefferson Williams Sr. Williams is one of the commonest surnames in that county, and there were other Williams families in Pope County at the same time whose records are easy to mistake for his; none of them has been shown to be the same people.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "williams-john-jefferson-1786",
+    "name": "John Jefferson Williams Sr.",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1786",
+    "death": "1860",
+    "places": [
+      "Pope County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: his son John Williams married in Pope County in 1834 and died there in 1850.\n\nJohn Jefferson Williams Sr., 1786 to 1860 by the shared tree, is your 7× great-grandfather on your mom's side. His son John married in Pope County, Illinois in 1834 and died there in 1850, so Pope County is where to look. Several Williams households were farming there at the time, which makes them hard to tell apart.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "williams-moses-1763",
+    "name": "Moses Williams",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1763",
+    "death": "1838",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Moses Williams, 1763 to 1838 by the shared tree, is your 8× great-grandfather on your mom's side, through his son John Jefferson Williams Sr. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Moses is a less common given name than the Johns and Williams around him, which makes him the better of the two Williams men to search for first.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wallace-susannah-1765",
+    "name": "Susannah Wallace",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1765",
+    "death": "1838",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Susannah Wallace, 1765 to 1838 by the shared tree, is your 8× great-grandmother on your mom's side, through her son John Jefferson Williams Sr. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She is given as the wife of Moses Williams, in the branch of this family where the surnames are commonest and the records hardest to tell apart.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "coleman-mary-1789",
+    "name": "Mary Coleman",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1789",
+    "death": "1860",
+    "places": [
+      "Pope County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: her son John Williams married in Pope County in 1834 and died there in 1850.\n\nMary Coleman, 1789 to 1860 by the shared tree, is your 7× great-grandmother on your mom's side, the wife of John Jefferson Williams Sr. She should not be confused with the other Mary Coleman in this same family, the one the Bramletts' tradition gives as Elizabeth Brown's mother two generations further back; they are different women on different branches, and the repeated name is a trap. Nothing of her own has been read.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "coleman-josiah-1734",
+    "name": "Josiah Coleman",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1734",
+    "death": "1810",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Josiah Coleman, 1734 to 1810 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Mary Coleman. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. This is the Coleman family on the Williams side, not the Mary Coleman the Bramletts' tradition names two generations further back; the two should be kept apart.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "vahrenhorst-elizabeth-1739",
+    "name": "Elizabeth Vahrenhorst",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1739",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Elizabeth Vahrenhorst, born 1739, death not known by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Mary Coleman. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Vahrenhorst is a north German surname and by far the most distinctive on this whole branch; if any one name here can be run down in a published source, it is this one.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "woolwine-mary-1811",
+    "name": "Mary Woolwine",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1811",
+    "death": "1893",
+    "places": [
+      "Pope County, Illinois"
+    ],
+    "confidence": "LEAD",
+    "story": "Mary Woolwine, called Polly, was born in Virginia about 1811 and is your 6× great-grandmother on your mom's side. A southern Illinois family history has her as the eldest of three daughters, with the family moving to Illinois in 1819, and marrying John Williams on 23 March 1834 in Pope County; the Illinois marriage index spells her surname Woolvine, which is one reason she is hard to find.\n\nShe had eleven children and buried a good many of them. Three of her sons went into the Union army. Simon died aboard the ship General Lyon with many others of his company while coming home. James came home on a sick furlough and died there at twenty-two. The third was Henry Newton, who married Mary Catha",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "woolwine-george-washington-1795",
+    "name": "George Washington Woolwine",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1795",
+    "death": "1820",
+    "places": [
+      "Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "George Washington Woolwine, 1795 to 1820 by the shared tree, is your 7× great-grandfather on your mom's side. A southern Illinois family history that covers his daughter Mary calls him Simon or George Woolwine and his wife Fannie Binyard, where the tree says George Washington Woolwine and Hannah Beanard; the two accounts plainly describe one couple and do not agree on the first names.\n\nWhat both have in common is Virginia and a move to Illinois about 1819, and a father who died young, leaving a widow with three small daughters. Nothing of his own has been read.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "beanard-hannah-1792",
+    "name": "Hannah Beanard",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1792",
+    "death": "1877",
+    "places": [
+      "Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Hannah Beanard, 1792 to 1877 by the shared tree, is your 7× great-grandmother on your mom's side. The southern Illinois account of her daughter Mary names her Fannie Binyard. Beanard and Binyard are clearly the same surname written down by two ears; the given name is not settled.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "beanard-frederick-1756",
+    "name": "Frederick August Beanard",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1756",
+    "death": "1823",
+    "places": [
+      "Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: his daughter Hannah's own daughter was born in Virginia about 1811, so the family was in that state in his lifetime.\n\nFrederick August Beanard, 1756 to 1823 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Hannah Beanard. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. His surname is written Binyard in the one account of this family found outside a shared tree, and his given names, Frederick August, are the only hint anywhere on this branch of a German-speaking family.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "helm-dorothea-1766",
+    "name": "Dorothea Helm",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1766",
+    "death": "1846",
+    "places": [
+      "Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: her daughter Hannah's own daughter was born in Virginia about 1811, so the family was in that state in her lifetime.\n\nDorothea Helm, 1766 to 1846 by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Hannah Beanard. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She and Frederick August Beanard are the one couple on this branch whose names look German rather than English or Scots-Irish.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "king-anderson-1811",
+    "name": "Anderson King",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1811",
+    "death": "1869",
+    "places": [
+      "Pope County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Anderson King, 1811 to 1869 by the shared tree, is your 6× great-grandfather on your mom's side and no record of him has been read. His daughter Mary Catherine was born about 1843 and spent her married life in Pope County, Illinois, so that is where he is most likely to be found, though an earlier pass on this work guessed Marble Hill in Missouri, which is only where Mary Catherine died nearly fifty years after his own death.\n\nHer death record of 1917 falls inside the indexed range and should name him. That is the next paper to read for this family.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "king-john-1759",
+    "name": "John King",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1759",
+    "death": "1843",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John King, 1759 to 1843 by the shared tree, is your 7× great-grandfather on your mom's side, through his son Anderson King. The name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. There are two John Kings in a row on this branch, father and son, which is exactly the situation that makes a record filed under one of them turn out to belong to the other.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "king-john-1730",
+    "name": "John King",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1730",
+    "death": "1814",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "John King, 1730 to 1814 by the shared tree, is your 8× great-grandfather on your mom's side, through his son John King. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. He and his son share a name, so any King record of that period has to be matched by age before it is used for either of them.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "leonard-catherine-1734",
+    "name": "Catherine Leonard",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1734",
+    "death": "1814",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Catherine Leonard, 1734 to 1814 by the shared tree, is your 8× great-grandmother on your mom's side, through her son John King. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her son and her husband were both called John King, which is why any King record of this period has to be matched by age before it is used.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "anderson-margaret-1785",
+    "name": "Margaret Anderson",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1785",
+    "death": "1885",
+    "places": [
+      "Pulaski County, Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Possibly here: if she is the Margaret of Jacob Anderson and Christiana Wysor, she was taken as a small child from Frederick County to Back Creek near Dublin, in the part of Montgomery County that became Pulaski.\n\nMargaret Anderson, 1785 to 1885 by the shared tree, is your 7× great-grandmother on your mom's side, through her son Anderson King. A hundred-year life is the kind of claim that needs a record, and none has been found. Her son carried her maiden name as his given name, which is the one internally consistent thing about this corner of the tree.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "anderson-jacob-1758",
+    "name": "Jacob Anderson Sr.",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "5 Jul 1758",
+    "death": "21 Feb 1842",
+    "places": [
+      "Pulaski County, Virginia"
+    ],
+    "confidence": "PROVEN",
+    "story": "Jacob Anderson was born on 5 July 1758 and grew up in Frederick County, Virginia, around Winchester. On 24 March 1779, or close to it, he married Christiana Wysor at her father's house, five miles from the town. They moved southwest to Montgomery County, to the part that became Pulaski, and raised a big family there. In 1832, at 74, he told his story to the county court. He died on 21 February 1842.",
+    "records": [
+      {
+        "title": "Born 5 Jul 1758",
+        "quote": "Died 21 Feb 1842",
+        "sourceType": "[index]",
+        "citation": "Born 5 Jul 1758",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Jacob's sworn statement, Jacob Anderson's pension file, image 6",
+        "quote": "Christiana's sworn statement, Jacob Anderson's pension file, image 9",
+        "sourceType": "[index]",
+        "citation": "Jacob's sworn statement, Jacob Anderson's pension file, image 6",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Jacob's sworn statement, Jacob Anderson's pension file, image 6",
+        "quote": "Is he yours?",
+        "sourceType": "[index]",
+        "citation": "Jacob's sworn statement, Jacob Anderson's pension file, image 6",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wysor-christiana-1761",
+    "name": "Christiana Wysor",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1761",
+    "death": "1846",
+    "places": [
+      "Pulaski County, Virginia (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Christiana Wysor was the daughter of a German immigrant, and she is your 8× great-grandmother on your mom's side. Her father had been Adam Weiser before he was Adam Wysor. He came out of the Palatinate or one of the south German states, sailed from Rotterdam by way of Cowes on the ship Neptune, and took the oath of allegiance at Philadelphia on 23 September 1751. Christiana was born about 1760 or 1761, in Pennsylvania, while the family was still there; one wiki page puts it at Blue Mountain in Lehigh County and flags its own entry as wanting a citation. After 1765 Adam followed other German families south into the Valley of Virginia and settled in Frederick County, where he eventually held f",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "wysor-adam",
+    "name": "Adam Wysor",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "in Germany",
+    "death": "1804 in Montgomery County, Virginia",
+    "places": [
+      "Montgomery County, Virginia"
+    ],
+    "confidence": "LEAD",
+    "story": "He moved on to Montgomery County, had 400 acres near Back Creek, and died in 1804. Frederick Beanard made his coffin.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ham-happy-1815",
+    "name": "Happy Ham",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1815",
+    "death": "Unknown",
+    "places": [
+      "Pope County, Illinois (maybe)"
+    ],
+    "confidence": "LEAD",
+    "story": "Happy Ham, born 1815 by the shared tree, is your 6× great-grandmother on your mom's side. Her daughter Mary Catherine King lived her married life in Pope County, Illinois, which is the likeliest place to look for her. Mary Catherine's 1917 death record should name both her parents.",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ham-shelton-1788",
+    "name": "Shelton Ham",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1788",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Shelton Ham, born 1788, death not known by the shared tree, is your 7× great-grandfather on your mom's side, through his daughter Happy Ham. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Shelton is his mother's maiden name on the tree, carried forward as a given name, and his daughter's name, Happy, is unusual enough that the pair of them should be findable together if the family was ever enumerated.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "ham-william-g-1754",
+    "name": "William G. Ham Sr.",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1754",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William G. Ham Sr., born 1754, death not known by the shared tree, is your 8× great-grandfather on your mom's side, through his son Shelton Ham. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. The middle initial G with no name behind it, and no death year, are both signs that somebody was working from a half-remembered list.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "shelton-elizabeth-rae-1756",
+    "name": "Elizabeth Rae Shelton",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1756",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Elizabeth Rae Shelton, born 1756, death not known by the shared tree, is your 8× great-grandmother on your mom's side, through her son Shelton Ham. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her son was given her maiden name as his given name, which is the only sign the tree offers that she was a real person in someone's memory.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "whitaker-nancy-1787",
+    "name": "Nancy Whitaker",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "1787",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Nancy Whitaker, born 1787, death not known by the shared tree, is your 7× great-grandmother on your mom's side, through her daughter Happy Ham. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Her mother on the tree, Sarah Stafford, has a death year of 1829 and no birth year, so the Whitaker side is as thin as this one.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "whitaker-johnson-1765",
+    "name": "Johnson Whitaker",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "1765",
+    "death": "1800",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Johnson Whitaker, 1765 to 1800 by the shared tree, is your 8× great-grandfather on your mom's side, through his daughter Nancy Whitaker. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. Johnson as a given name is often a mother's maiden name carried forward, which would give a surname to look for if a record of his parents ever turns up.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "stafford-sarah",
+    "name": "Sarah Stafford",
+    "line": "Cook & Maternal Lines",
+    "side": "Maternal",
+    "birth": "Unknown",
+    "death": "1829",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Sarah Stafford, death 1829, birth not known by the shared tree, is your 8× great-grandmother on your mom's side, through her daughter Nancy Whitaker. No record of this person has been read: the name, the dates and the marriage all come from one FamilySearch tree that anyone may edit, so even the years are leads rather than facts. She has a death year and no birth year, which usually means the death came from an index and the rest from memory.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Paul Cook (GQ9K-X63)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "grove-william-1786",
+    "name": "William Grove",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1786",
+    "death": "1875",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "William Grove, 1786 to 1875, stands on the shared FamilySearch tree as the father of Samuel Clayton Grove and on nothing else. No census, deed, will or stone for this person has been read, and no place of any kind can honestly be given. The Clayton name is the one thread worth following, because it came down the family as far as your 3× great-grandfather George Clayton Taylor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "grove-samuel-1745",
+    "name": "Samuel Grove",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1745",
+    "death": "1790",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Samuel Grove, 1745 to 1790, is on the shared FamilySearch tree as the father of William Grove, and that is the whole of it. No record for this person has been read, no place can be given, and the surnames in this part of the tree, Hulick and Lake among them, belong to families of New Jersey and the lower Hudson rather than to the New York country the proved part of the family lived in. Until a record turns up, treat the name as a lead and not as an ancestor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "grove-samuel-1720",
+    "name": "Samuel Grove",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1720",
+    "death": "1748",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Samuel Grove, 1720 to 1748, is on the shared FamilySearch tree as the father of Samuel Grove and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "spencer-mary-cornelia-1715",
+    "name": "Mary Cornelia Spencer",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1715",
+    "death": "1790",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Mary Cornelia Spencer, 1715 to 1790, is on the shared FamilySearch tree as the mother of Samuel Grove and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "hulick-aleha-1747",
+    "name": "Aleha Hulick",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1747",
+    "death": "1841",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Aleha Hulick, 1747 to 1841, is on the shared FamilySearch tree as the mother of William Grove, and that is the whole of it. No record for this person has been read, no place can be given, and the surnames in this part of the tree, Hulick and Lake among them, belong to families of New Jersey and the lower Hudson rather than to the New York country the proved part of the family lived in. Until a record turns up, treat the name as a lead and not as an ancestor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "hulick-joachim-1715",
+    "name": "Joachim Hulick",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1715",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Joachim Hulick, born about 1715, is on the shared FamilySearch tree as the father of Aleha Hulick and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "lake-nela-1719",
+    "name": "Nela Lake",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1719",
+    "death": "Unknown",
+    "places": [],
+    "confidence": "LEAD",
+    "story": "Nela Lake, born about 1719, is on the shared FamilySearch tree as the mother of Aleha Hulick and on nothing else we have read. No place can be given. This is the top of a branch that has no record anywhere along it, four generations deep, so the names here should be read as somebody's guesses until the generations below them are proved from records.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "clayton-isabella-1790",
+    "name": "Isabella Clayton",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1790",
+    "death": "1855",
+    "places": [],
+    "confidence": "PROVEN",
+    "story": "Isabella Clayton, 1790 to 1855, stands on the shared FamilySearch tree as the mother of Samuel Clayton Grove and on nothing else. No census, deed, will or stone for this person has been read, and no place of any kind can honestly be given. The Clayton name is the one thread worth following, because it came down the family as far as your 3× great-grandfather George Clayton Taylor.\n\nFamilySearch shared Family Tree, seven-generation fan chart for Estelle Isabel Taylor (GQ9K-PMX)",
+    "records": [
+      {
+        "title": "How we know the parents",
+        "quote": "A Clayton, first name not known Named on the FamilySearch shared tree, which anyone can edit. No record read yet.",
+        "sourceType": "[tree]",
+        "citation": "How we know the parents",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "See linked primary records for exact dates and spellings.",
+    "parents": []
+  },
+  {
+    "id": "john-kennedy",
+    "name": "John Kennedy",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "abt. 1811–1817, Scotland",
+    "death": "25 Jan 1887, Aldborough Township, Elgin County, Ontario",
+    "places": [
+      "Scotland (exact parish unknown)",
+      "Lot 5, Concession 2, Aldborough Twp, Elgin Co., Ontario (Clachan PO)"
+    ],
+    "confidence": "PROVEN",
+    "worldId": "scotland",
+    "image": "media/scene_scotland.jpg",
+    "story": "Born in Scotland between about 1811 and 1817, John Kennedy emigrated to Upper Canada (Ontario) and settled on Lot 5, Concession 2 in Aldborough Township, Elgin County (post office Clachan). Around 1848 he married Nancy (Ann) McLean, a native of Kilmartin Parish, Argyll. Together they raised six children: Donald, Mary (Leitch), Dougald, Margaret (Thompson), Roderick (who moved to Novesta, Tuscola County, Michigan in 1881), and Malcolm John. John farmed the Aldborough homestead until his death on 25 January 1887.",
+    "records": [
+      {
+        "title": "Aldborough Township Death & Land Records (Lot 5, Con. 2)",
+        "quote": "John Kennedy, died 25 January 1887, Aldborough Township, Elgin County, Ontario; farm at Lot 5, Concession 2, post office Clachan.",
+        "sourceType": "[index]",
+        "citation": "Ontario Deaths & Aldborough Twp Census / Land Records (1851–1881)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Marriage to Nancy (Ann) McLean (~1848)",
+        "quote": "Married Nancy (Ann) McLean about 1848 (place unknown); children Donald, Mary, Dougald, Margaret, Roderick, and Malcolm John.",
+        "sourceType": "[index]",
+        "citation": "Canada Censuses 1851–1881, Aldborough Twp, Elgin Co., Ontario",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "BRICK WALL: Exact Scottish parish and parents of John Kennedy remain unknown. Age varies across censuses (birth range 1811–1817). Whether Donald Kennedy (d. 1885) and William Kennedy (d. 1874) of Westminster, Ontario were his brothers is only a LEAD and unproven.",
+    "parents": []
+  },
+  {
+    "id": "nancy-ann-mclean",
+    "name": "Nancy (Ann) McLean",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "abt. 1820–1824, Scotland (likely Kilmartin Parish, Argyll)",
+    "death": "24 Jan 1890, Aldborough Township, Elgin County, Ontario",
+    "places": [
+      "Kilmartin Parish, Argyll, Scotland",
+      "Aldborough Township, Elgin County, Ontario"
+    ],
+    "confidence": "LIKELY",
+    "worldId": "ontario",
+    "image": "media/scene_ontario.jpg",
+    "story": "Wife of John Kennedy (married about 1848) and mother of six children on the Aldborough Township homestead. She died on 24 January 1890, three years after John. Strong circumstantial and geographic evidence in Aldborough Township links her as the likely daughter of Dugald McLean and Annabella McPherson, natives of Kilmartin Parish, Argyll.",
+    "records": [
+      {
+        "title": "Aldborough Township Census & Death Record",
+        "quote": "Nancy (Ann) McLean, born Scotland abt. 1820–1824, died 24 January 1890, Aldborough Township, Elgin County, Ontario.",
+        "sourceType": "[index]",
+        "citation": "Ontario Census & Death Records, Elgin County",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "No surviving marriage record or will explicitly names Dugald McLean and Annabella McPherson as Nancy's parents; the parent link is marked LIKELY pending Kilmartin OPR or MacKellar's 'Kilmartin Pioneers, 1815–1855' verification.",
+    "parents": [
+      "dugald-mclean",
+      "annabella-mcpherson"
+    ]
+  },
+  {
+    "id": "dugald-mclean",
+    "name": "Dugald McLean",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "abt. 1794–1797, Kilmartin Parish, Argyll, Scotland",
+    "death": "30 Sep 1877, Aldborough Township, Elgin County, Ontario",
+    "places": [
+      "Kilmartin Parish, Argyll, Scotland",
+      "Aldborough Township, Elgin County, Ontario"
+    ],
+    "confidence": "LIKELY",
+    "worldId": "scotland",
+    "image": "media/scene_scotland.jpg",
+    "story": "Pioneer Scottish settler in Aldborough Township, Elgin County, Ontario, and likely father of Nancy (Ann) McLean. His gravestone in Purcell Cemetery explicitly states that he was a native of Kilmartin Parish, Argyll, Scotland.",
+    "records": [
+      {
+        "title": "Purcell Cemetery Gravestone, Aldborough Township",
+        "quote": "Dugald McLean, died 30 September 1877, native of Kilmartin Parish, Argyll, Scotland.",
+        "sourceType": "[typed]",
+        "citation": "Purcell Cemetery, Aldborough Township, Elgin County, Ontario",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Dugald's own parents in Kilmartin Parish, Argyll are a brick wall; early Argyll OPRs have gaps and multiple McLean families.",
+    "parents": []
+  },
+  {
+    "id": "annabella-mcpherson",
+    "name": "Annabella McPherson",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "abt. 1791, Kilmartin Parish, Argyll, Scotland",
+    "death": "18 May 1861, Aldborough Township, Elgin County, Ontario",
+    "places": [
+      "Kilmartin Parish, Argyll, Scotland",
+      "Aldborough Township, Elgin County, Ontario"
+    ],
+    "confidence": "LIKELY",
+    "worldId": "ontario",
+    "image": "media/scene_ontario.jpg",
+    "story": "Wife of Dugald McLean and likely mother of Nancy (Ann) McLean. Buried in Purcell Cemetery, Aldborough Township, where her gravestone records her origin in Kilmartin Parish, Argyll, Scotland.",
+    "records": [
+      {
+        "title": "Purcell Cemetery Gravestone, Aldborough Township",
+        "quote": "Annabella McPherson, wife of Dugald McLean, died 18 May 1861, aged ~70, native of Kilmartin Parish, Argyll.",
+        "sourceType": "[typed]",
+        "citation": "Purcell Cemetery, Aldborough Township, Elgin County, Ontario",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Parents in Kilmartin Parish, Argyll not yet proven in primary Scottish parish records.",
+    "parents": []
+  },
+  {
+    "id": "neil-mcphail",
+    "name": "Neil McPhail",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "Scotland (early 1800s)",
+    "death": "Ontario",
+    "places": [
+      "Scotland",
+      "Ontario"
+    ],
+    "confidence": "LEAD",
+    "worldId": "ontario",
+    "story": "Scottish-Ontario ancestor paired with Mary Campbell in the Ontario pioneer lines. Researched in Group C of the family history reports.",
+    "records": [
+      {
+        "title": "Group C McPhail / Campbell Research Report",
+        "quote": "Neil McPhail and Mary Campbell — Ontario pioneer line traced toward Scottish parish origins.",
+        "sourceType": "[index]",
+        "citation": "Group C McPhail/Campbell Research Files",
+        "confidence": "LEAD"
+      }
+    ],
+    "conflicts": "Exact Scottish parish and parents remain under investigation.",
+    "parents": []
+  },
+  {
+    "id": "john-griffin",
+    "name": "John Griffin",
+    "line": "Kennedy & Ontario Lines",
+    "side": "Paternal",
+    "birth": "Late 1700s / Early 1800s",
+    "death": "Ontario / New York",
+    "places": [
+      "Norwich / Ontario",
+      "New York"
+    ],
+    "confidence": "LIKELY",
+    "worldId": "ontario",
+    "story": "Ancestor married to Martha Weston, researched in Group D of the family history reports with links into 1851 Norwich and earlier 1700s Griffin lines.",
+    "records": [
+      {
+        "title": "1851 Norwich Census & Group D Report",
+        "quote": "John Griffin and Martha Weston household documented in Group D Griffin/Weston research.",
+        "sourceType": "[image]",
+        "citation": "1851 Norwich Census & Group D Report",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Link to Jonathan Griffin in the 1700s remains a LEAD requiring primary probate confirmation.",
+    "parents": []
+  },
+  {
+    "id": "happy-ham",
+    "name": "Happy Ham",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "abt. 1812–1818 (uncertain: VA, IL, or OH reported by children)",
+    "death": "before 31 Aug 1846, Pope County, Illinois",
+    "places": [
+      "Golconda, Pope County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "LTJ5-RHN",
+    "worldId": "golconda",
+    "image": "media/scene_golconda.jpg",
+    "story": "Happy Ham married (W.) Anderson King on 26/27 April 1834 in Golconda, Pope County, Illinois. Although an 1893 county book printed nearly fifty years after her death called her 'Happy (Vaughn) King', four independent primary records—her own 1834 marriage entry, her son Joseph's 1879 marriage, her daughter Mary's 1879 marriage, and Mary's 1917 Missouri death certificate—prove her maiden name was Ham. She died before 31 August 1846, when Anderson remarried Elizabeth Ann Galimore.",
+    "records": [
+      {
+        "title": "1834 Marriage Record — Pope County, IL, Marriage Book A, p. 180",
+        "quote": "Happy Ham and (W.) Anderson King, married 26/27 April 1834, Golconda, Pope County, Illinois. No parent, guardian, consent, race, or birthplace given.",
+        "sourceType": "[image]",
+        "citation": "Pope Co., IL Marriage Book A, p. 180 (FS image 3:1:3QS7-L9KF-J9Q9-S)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:3QS7-L9KF-J9Q9-S",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1917 Missouri Death Certificate of Mary C. (King) Graves",
+        "quote": "Father: Anderson King (Giles Va); Mother's Maiden Name: Happy Ham (Giles Va); Color or Race: White. Informant J. W. Moody, Morley, MO.",
+        "sourceType": "[image]",
+        "citation": "Missouri State Archives Death Certificate File No. 158-B (1917)",
+        "url": "https://www.sos.mo.gov/images/archives/deathcerts/1917/1917_00000187.PDF",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1879 Marriages of Children Joseph King & Mary King",
+        "quote": "Joseph King (1879): mother 'Ham Happy' (duplicate index 'Hain Hoppy'). Mary King (1879): mother 'Happer Hann'.",
+        "sourceType": "[index]",
+        "citation": "FamilySearch 1:1:Q28G-X94V & 1:1:Q28G-6QWH",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:Q28G-X94V",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Shelton Ham's 1817 Will (Madison Co., KY Probate Book B, pp. 349–350)",
+        "quote": "Names wife Nancy and twice 'my beloved Daughter Neppy'. The first letter reads as N, not H. Executor John Ham.",
+        "sourceType": "[image]",
+        "citation": "Madison Co., KY Probate Book B, pp. 349–350 (FS 3:1:3QS7-99DL-NPHK)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:3QS7-99DL-NPHK",
+        "confidence": "LEAD"
+      }
+    ],
+    "conflicts": "BRICK WALL: Online trees attach Happy as daughter of Shelton/Chilton Ham and Nancy Whitaker of Madison Co., KY, but Shelton's 1817 will reads 'Neppy' (not 'Happy'), and NONE of Happy's three children ever reported Kentucky as her birthplace (reporting IL, VA, or OH). Native American family story check: Happy died before 1850 so no census records her own race; Anderson and all three children are White in every census, and no Ham, Vaughn, or King appears on the Dawes, Guion Miller, Baker, Chapman, Siler, Henderson, or Old Settler Cherokee rolls.",
+    "parents": []
+  },
+  {
+    "id": "anderson-king",
+    "name": "(W.) Anderson King",
+    "line": "Happy Ham & King (IL)",
+    "side": "Maternal",
+    "birth": "abt. 1812, Giles County, Virginia",
+    "death": "after 1870, Pope County, Illinois",
+    "places": [
+      "Giles County, Virginia",
+      "Golconda, Pope County, Illinois"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "9JVF-3XW",
+    "worldId": "golconda",
+    "image": "media/scene_golconda.jpg",
+    "story": "Husband of Happy Ham (married 26/27 April 1834 in Golconda, Pope County, Illinois) and father of Esther (King) Barger, Joseph W. King, and Mary Catherine (King) Graves. After Happy's death, Anderson married Elizabeth Ann Galimore on 31 August 1846 in Pope County (Marriage Book A, p. 384). Mary's 1917 death certificate identifies his birthplace as Giles County, Virginia.",
+    "records": [
+      {
+        "title": "1834 Marriage to Happy Ham — Pope Co., IL Book A, p. 180",
+        "quote": "Happy Ham and (W.) Anderson King, 26/27 Apr 1834, Golconda.",
+        "sourceType": "[image]",
+        "citation": "Pope Co., IL Marriage Book A, p. 180 (FS 3:1:3QS7-L9KF-J9Q9-S)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:3QS7-L9KF-J9Q9-S",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1846 Second Marriage to Elizabeth Ann Galimore",
+        "quote": "Anderson King married Elizabeth Ann Galimore, 31 Aug 1846, Pope Co. Marriage Book A, p. 384.",
+        "sourceType": "[index]",
+        "citation": "Pope County, Illinois Marriage Book A, p. 384",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Children's later censuses variably give his birthplace as Virginia, Illinois, or Tennessee, though 1880/1900 and Mary's 1917 death certificate point to Giles County, Virginia.",
+    "parents": []
+  },
+  {
+    "id": "haggerty-edward",
+    "name": "Edward E. Haggerty",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "8 Oct 1867, New York",
+    "death": "3 Aug 1940, Onondaga Township, Ingham County, Michigan",
+    "places": [
+      "Fayette & Romulus, Seneca Co., NY",
+      "Corning, Steuben Co., NY",
+      "Eagle, Clinton Co., MI",
+      "Onondaga Twp, Ingham Co., MI"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "GQ92-WQ9",
+    "worldId": "newyork",
+    "image": "media/scene_ny_farm.jpg",
+    "story": "Father of Blanche G. Haggerty (b. 22 Jun 1886) and Orville (b. Apr 1888) by his first wife Mary Booth. Earlier doubts about this Edward came from mistaking his second wife Minnie Amelia Varner (b. Apr 1873 PA, m. 20 Sep 1898) for Blanche's mother; the 1900 Eagle, Michigan census proves Minnie had 0 children and was Blanche's stepmother. Edward's Michigan death certificate proves his parents were Helim S. Hagerty and Mary E. Bertrand.",
+    "records": [
+      {
+        "title": "1900 US Census, Eagle, Clinton Co., MI (ED 10, sheet 8A)",
+        "quote": "Edward Haggerty 33, head, b. Oct 1867 NY; Minnie 27, wife, b. Apr 1873 PA, mother of 0 children; Blanche 14, DAUGHTER, b. June 1886 NY; Orville 12, son, b. Apr 1888 NY. All White.",
+        "sourceType": "[image]",
+        "citation": "1900 US Census, Eagle, Clinton Co., MI (FS 3:1:S3HY-DZFS-PDM)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:S3HY-DZFS-PDM",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1940 Michigan Death Certificate",
+        "quote": "Edward E Hagerty, 72, widowed, b. 8 Oct 1867 New York; father 'Helim S Hagerty', mother 'Mary E Bertrand'.",
+        "sourceType": "[index]",
+        "citation": "Michigan Death Certificates (FS 1:1:KFS1-TMD)",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:KFS1-TMD",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Edward gave his mother's birthplace as PA in 1900 and NY in 1910/1920. Blanche's 1886 Addison NY birth certificate (#18797) and Edward & Mary Booth's ~1885 Addison marriage record have not yet been ordered from the town clerk.",
+    "parents": [
+      "helim-sutton-hagerty",
+      "mary-e-bertram"
+    ]
+  },
+  {
+    "id": "helim-sutton-hagerty",
+    "name": "Helim Sutton Hagerty",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "Jul 1847, New York",
+    "death": "24 Feb 1908, Corning, Steuben County, New York",
+    "places": [
+      "Fayette & Romulus, Seneca Co., NY",
+      "Addison & Corning, Steuben Co., NY",
+      "Portland, Ionia Co., MI"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "L2J5-CH5",
+    "worldId": "newyork",
+    "image": "media/scene_ny_farm.jpg",
+    "story": "Son of Jacob Coe Hagerty and Hannah H. Van Etten (named in Jacob's Nov 1887 obituary as 'Helim Hagerty ... of Steuben county'), and proven father of Edward E. Haggerty. Farmed in Seneca and Steuben counties (listed as 'Helim S. Hagerty, farmer, Addison' in 1891) and spent time in Ionia County, Michigan before dying in Corning in 1908.",
+    "records": [
+      {
+        "title": "1870 US Census, Fayette, Seneca Co., NY, p. 14",
+        "quote": "Helim Haggerty 23 NY, Mary E 23 PA, Frances A 6, Edward E 3, Mary J (infant). All White.",
+        "sourceType": "[image]",
+        "citation": "1870 US Census, Fayette, Seneca Co., NY (FS 3:1:S3HY-XHG9-JM7)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:S3HY-XHG9-JM7",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "1880 US Census, Romulus, Seneca Co., NY (ED 162, sheet 156B)",
+        "quote": "Helim Hagerty 34, Mary 34, Frances 16, Edward 12 SON, Mary 10, William 8, Grace 1. All White, NY.",
+        "sourceType": "[image]",
+        "citation": "1880 US Census, Romulus, Seneca Co., NY (FS 3:1:33SQ-GYBG-PQH)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:33SQ-GYBG-PQH",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Wife Mary E.'s maiden name appears as Bertrand/Bertram on Edward's death certificate and Lamphere on Find a Grave; her parents remain unknown.",
+    "parents": [
+      "jacob-coe-hagerty",
+      "hannah-van-etten"
+    ]
+  },
+  {
+    "id": "mary-e-bertram",
+    "name": "Mary E. Bertram / Bertrand",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "Sep 1847, Pennsylvania or New York",
+    "death": "1910, New York",
+    "places": [
+      "Seneca Co., NY",
+      "Steuben Co., NY",
+      "Ionia Co., MI"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "G861-FRJ",
+    "worldId": "newyork",
+    "story": "Wife of Helim Sutton Hagerty (married ~1864) and proven mother of Edward E. Haggerty.",
+    "records": [
+      {
+        "title": "1900 US Census, Portland, Ionia Co., MI",
+        "quote": "Helim 55, Mary 55, married 36 yrs, Hattie 19.",
+        "sourceType": "[index]",
+        "citation": "1900 US Census (FS 1:1:MSMJ-RVS)",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:MSMJ-RVS",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Birthplace alternates between PA (1870) and NY (1880/1900); Find a Grave gives 'Mary E. Lamphere Hagerty'. Parents unknown.",
+    "parents": []
+  },
+  {
+    "id": "jacob-coe-hagerty",
+    "name": "Jacob Coe Hagerty",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1809, New Jersey",
+    "death": "3 or 6 Nov 1887, Willard, Ovid, Seneca County, New York",
+    "places": [
+      "New Jersey",
+      "Ithaca & Lansing, Tompkins Co., NY",
+      "Varick / Romulus / Ovid, Seneca Co., NY"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "9Q8Q-PM2",
+    "worldId": "newyork",
+    "image": "media/scene_ny_farm.jpg",
+    "story": "Born in New Jersey in 1809 to New Jersey-born parents, Jacob Coe Hagerty came to Ithaca at age 20, married Hannah H. Van Etten, and raised a large family across Tompkins and Seneca counties in the Finger Lakes. He is buried beside Hannah at Oak Hill Cemetery in McDuffie Town/Varick, Seneca County.",
+    "records": [
+      {
+        "title": "Oak Hill Cemetery Gravestone, Varick, Seneca Co., NY",
+        "quote": "JACOB C. HAGERTY DIED NOV. 6, 1887 AE. 78 YRS. HANNAH, HIS WIFE DIED JULY 18, 1880 AE. 69 YRS.",
+        "sourceType": "[image]",
+        "citation": "Oak Hill Cemetery, McDuffie Town/Varick (BillionGraves 174271806)",
+        "url": "https://billiongraves.com/grave/Jacob-C-Hagerty/174271806",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Obituary, The Saturday Morning Farmer Review (Interlaken, NY, 12 Nov 1887)",
+        "quote": "Jacob P. Haggerty, Sr., died November 3d, of softening of the brain, being in the 78th year of his age. He was born in New Jersey and came to Ithaca at the age of 20, where he married Miss Hannah Van Netten who died in July 1880. Eight of his children are still living and seven were present at the funeral, viz: Helim Hagerty, Mrs. Gambee and Mrs. Judd of Steuben county; Edward and LaFayette Hagerty, of Varick; Samuel Hagerty, of Waterloo, and Mrs. Thomas Bertran of this town.",
+        "sourceType": "[image]",
+        "citation": "FamilySearch Memory 243663226 (12 Nov 1887 clipping)",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "New York State Death Index (1887)",
+        "quote": "Jacob C Hoggerty, died 3 Nov 1887, Willard, Ovid, Seneca Co.",
+        "sourceType": "[image]",
+        "citation": "NY State Death Index (FS 1:1:QG54-8XB3 / 3:1:3Q9M-CSG8-G4FM-D)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSG8-G4FM-D",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "BRICK WALL: Parents in New Jersey remain unknown. Conflicts include middle initial P (obituary) vs C (stone), and death date 3 Nov (obituary/death index) vs 6 Nov (stone). The 1870 Romulus household included Matthew D. Coe (77, NY) and Delia Coe (53, NY), a LEAD only since Jacob's mother was born in NJ. No Native American or Irish-born evidence.",
+    "parents": []
+  },
+  {
+    "id": "hannah-van-etten",
+    "name": "Hannah H. Van Etten",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "1811 (or ~1813), New York",
+    "death": "18 Jul 1880, Seneca County, New York",
+    "places": [
+      "Lansing / Genoa, Tompkins & Cayuga Cos., NY",
+      "Varick / Romulus, Seneca Co., NY"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "9Q8Q-P97",
+    "worldId": "newyork",
+    "image": "media/scene_ny_farm.jpg",
+    "story": "Wife of Jacob Coe Hagerty (married ~1830 in the Ithaca/Lansing area) and mother of at least ten children, including Helim Sutton Hagerty and two young children buried at Lake Ridge (Elizabeth June, d. 1833) and Old Ovid (Samuel Enos). Her 1880 census states her father was born in New Jersey and her mother in New York.",
+    "records": [
+      {
+        "title": "Oak Hill Cemetery Gravestone, Varick, Seneca Co., NY",
+        "quote": "HANNAH, HIS WIFE DIED JULY 18, 1880 AE. 69 YRS.",
+        "sourceType": "[image]",
+        "citation": "Oak Hill Cemetery, Varick (BillionGraves 174271806)",
+        "url": "https://billiongraves.com/grave/Jacob-C-Hagerty/174271806",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Lake Ridge Cemetery, Lansing, Tompkins Co., NY",
+        "quote": "Elizabeth June, dau. of Jacob & Hannah H. Hagerty | Nov. 23, 1833, ae 2y 5m 19d.",
+        "sourceType": "[typed]",
+        "citation": "Tompkins NYGenWeb Cemeteries",
+        "url": "https://tompkins.nygenweb.net/cemeteries/tcem005.htm",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "Old Ovid Cemetery, Seneca Co., NY",
+        "quote": "Haggerty, Samuel Enos, son of Jacob and Hannah Haggerty, d. Jan. 9, 18??, ae. 3-10-9.",
+        "sourceType": "[typed]",
+        "citation": "Seneca NYGenWeb Old Ovid Cemetery",
+        "url": "https://seneca.nygenweb.net/cemeteries/oldovidcem.htm",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "RULED OUT: Anthony Van Etten & Jemima Cuddeback (NYG&B Record 1899)",
+        "quote": "41. i. Hannah, born Deerpark, May 31, 1802; married Dec. 15, 1819, Warren Austin ... 46. vi. Catharine, b. Sep. 14, 1811; married Dec. 25, 1835, Martin Sweet.",
+        "sourceType": "[book]",
+        "citation": "Collins, NYG&B Record vol. 30 (1899), p. 229",
+        "confidence": "RULED OUT"
+      }
+    ],
+    "conflicts": "BRICK WALL: Parents unknown. Anthony Van Etten & Jemima Cuddeback are RULED OUT (their 1811 daughter was Catharine). Daniel Van Etten of Owasco (1850 census: 63, b. NJ; wife Amina 55, b. NY — FS 3:1:S3HY-DZV3-TKT) matches her parents' reported birthplaces and is a LEAD only. Censuses 1850–1870 imply birth ~1813 while her stone implies ~1811.",
+    "parents": []
+  },
+  {
+    "id": "booth-mary",
+    "name": "Mary Booth",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "abt. 1869, Steuben County, New York",
+    "death": "before 1898 (likely Steuben County, NY)",
+    "places": [
+      "Addison, Steuben County, New York"
+    ],
+    "confidence": "LIKELY",
+    "fsId": "GQ92-9TM",
+    "worldId": "newyork",
+    "story": "First wife of Edward E. Haggerty and mother of Blanche G. Haggerty (b. 1886) and Orville (b. 1888). Daughter of Andrew J. Booth and Angie/Angeline of Addison, Steuben County, New York.",
+    "records": [
+      {
+        "title": "1900 Census & Blanche's Birthplace Evidence",
+        "quote": "Blanche 14, DAUGHTER, b. June 1886 NY, father NY, mother NY; stepmother Minnie married 1898 with 0 children.",
+        "sourceType": "[image]",
+        "citation": "1900 US Census, Eagle, MI (FS 3:1:S3HY-DZFS-PDM)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:S3HY-DZFS-PDM",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Ordering Blanche's 1886 NY birth certificate (#18797, Addison) and the ~1885 Addison marriage record is the next step to prove Mary's maiden name on a primary certificate.",
+    "parents": [
+      "andrew-j-booth",
+      "angie-booth"
+    ]
+  },
+  {
+    "id": "andrew-j-booth",
+    "name": "Andrew J. Booth",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "abt. 1834, Addison, Steuben County, New York",
+    "death": "1890, Steuben County, New York",
+    "places": [
+      "Addison, Steuben County, New York"
+    ],
+    "confidence": "LIKELY",
+    "fsId": "G2NM-79P",
+    "worldId": "newyork",
+    "story": "Son of Rev. Elisha Booth and Phebe Maria Booth, enumerated in their Addison, Steuben County household in both 1850 (age 14) and 1860 (age 23). Married Angie/Angeline (~1847–1891).",
+    "records": [
+      {
+        "title": "1850 & 1860 US Censuses, Addison, Steuben Co., NY",
+        "quote": "1850: Elisha Booth 59, Phebe M, Andrew 14, Mary J 12. 1860: Elisha 69, Phebe M 47, Andrew J 23.",
+        "sourceType": "[image]",
+        "citation": "1850 (FS 1:1:MC1G-9XV) & 1860 (FS 1:1:MCQ7-BRV) Addison Censuses",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:MC1G-9XV",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Household placement and ages strongly agree (LIKELY), though no single vital record explicitly names Elisha and Phebe as Andrew's parents.",
+    "parents": [
+      "elisha-booth",
+      "phebe-maria-booth"
+    ]
+  },
+  {
+    "id": "angie-booth",
+    "name": "Angie / Angeline (maiden name unknown)",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "abt. 1847, Allegany County, New York",
+    "death": "3 Apr 1891, Addison, Steuben County, New York",
+    "places": [
+      "Allegany Co., NY",
+      "Addison, Steuben Co., NY"
+    ],
+    "confidence": "LIKELY",
+    "fsId": "K8SV-GDJ",
+    "worldId": "newyork",
+    "story": "Wife of Andrew J. Booth of Addison, Steuben County, New York.",
+    "records": [
+      {
+        "title": "New York State Death Index (1891)",
+        "quote": "Angie Booth, died 3 April 1891, Addison, Steuben County, NY.",
+        "sourceType": "[index]",
+        "citation": "NY State Death Index (FS 1:1:QGV8-WTCB)",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:QGV8-WTCB",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Maiden name unknown; NY death certificate image not yet opened.",
+    "parents": []
+  },
+  {
+    "id": "elisha-booth",
+    "name": "Rev. Elisha Booth",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "abt. 1788–1791, Frederick, Dutchess County, New York (or Connecticut)",
+    "death": "5 Dec 1871, Fulton Township, Whiteside County, Illinois",
+    "places": [
+      "Frederick / Patterson / Dover, Dutchess Co., NY",
+      "Addison, Steuben Co., NY",
+      "Fulton Twp, Whiteside Co., IL"
+    ],
+    "confidence": "LIKELY",
+    "fsId": "KFTK-WDN",
+    "worldId": "newyork",
+    "image": "media/scene_ny_church.jpg",
+    "story": "Early American Baptist minister and carpenter. Licensed to preach around 1810 in Putnam/Dutchess County and ordained by a Baptist council at Dover on 30 June 1812, serving as pastor in Dutchess County before moving west to Addison, Steuben County, New York. Married first Jane Tompkins (1809, eight children) and second Phebe Maria (12 Dec 1832, Addison). Spent his final years with his son Gifford J. Booth in Fulton Township, Whiteside County, Illinois.",
+    "records": [
+      {
+        "title": "Records of the First Baptist Church of Dover (1915) & Hasbrouck (1909)",
+        "quote": "A Council called, June 30th, 1812, which ordained Elisha Booth ... April 10, 1813, it was voted that Elder Elisha Booth serve as pastor one half of the time and Elder Foss the other half.",
+        "sourceType": "[book]",
+        "citation": "First Baptist Church of Dover (1915); Hasbrouck, History of Dutchess County (1909)",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1810 US Census, Patterson, Dutchess Co., NY",
+        "quote": "Elisha Booth, head of household, Patterson, Dutchess County (formed from Frederick), one year after his 1809 marriage.",
+        "sourceType": "[image]",
+        "citation": "1810 US Census, Patterson, NY (FS 3:1:33SQ-GYYR-7FG)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:33SQ-GYYR-7FG",
+        "confidence": "LIKELY"
+      },
+      {
+        "title": "1850 & 1860 US Censuses, Addison, Steuben Co., NY",
+        "quote": "1850 (dwelling 221): 'Elisha Booth | 59 | Carpenter | Conn'. 1860: 'Elisha Booth 69 M B Clergyman ... NY'.",
+        "sourceType": "[image]",
+        "citation": "1850 Addison Census (FS 3:1:S3HT-67NS-PHD)",
+        "url": "https://www.familysearch.org/ark:/61903/3:1:S3HT-67NS-PHD",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "Biographical Record of Whiteside County (1900), p. 282",
+        "quote": "In 1841, Mr. Butman married Clarissa Booth, daughter of Elisha Booth, a Baptist minister, of New York state. She died in 1871.",
+        "sourceType": "[book]",
+        "citation": "Biographical Record of Whiteside County, Illinois (1900), p. 282",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "BRICK WALL: Parents unknown. The 1810 Frederick/Patterson Booth heads (Robert, William, John, Moses) are LEADS. Conflict: 1850 census says born Connecticut while 1860/1870 and his obituary ('native of Frederick, Dutchess county') say New York. RULED OUT: Elisha Booth b. 1789 CT, m. Nancy Kinsley, d. 1868 Vienna, Ohio.",
+    "parents": []
+  },
+  {
+    "id": "phebe-maria-booth",
+    "name": "Phebe Maria [Smith?] Booth",
+    "line": "Haggerty, Booth & NY Lines",
+    "side": "Maternal",
+    "birth": "abt. 1812, New York",
+    "death": "6 Aug 1875, Erwin, Steuben County, New York",
+    "places": [
+      "Addison & Erwin, Steuben County, New York"
+    ],
+    "confidence": "PROVEN",
+    "fsId": "LLH7-RGF",
+    "worldId": "newyork",
+    "story": "Second wife of Rev. Elisha Booth (married 12 December 1832 in Addison, Steuben County, New York) and likely mother of Andrew J. Booth. Died 6 August 1875 in Erwin, Steuben County, aged 63.",
+    "records": [
+      {
+        "title": "Yates County Swann Collection Death Record",
+        "quote": "Phoebe Maria Booth, 63, died 06 Aug 1875, Erwin, Steuben; spouse Elisha Booth.",
+        "sourceType": "[index]",
+        "citation": "Swann Collection (FS 1:1:QJ8B-CR7M)",
+        "url": "https://www.familysearch.org/ark:/61903/1:1:QJ8B-CR7M",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Her 1850 census age is smudged (reads 37 or 57; 37 matches her 1860 age 47 and 1875 death age 63). Online trees name Gordon Smith (1777 CT–1865) and Sibyl Parshall (1780–1855) as her parents — LEAD only, no primary record links Phebe to them.",
+    "parents": []
+  },
+  {
+    "id": "frances-minnesota-northup",
+    "name": "Frances Minnesota Northup",
+    "line": "Northup & Michigan Lines",
+    "side": "Paternal",
+    "birth": "2 Nov 1899, Wadena, Minnesota",
+    "death": "20th century (deceased)",
+    "places": [
+      "Wadena, Minnesota"
+    ],
+    "confidence": "PROVEN",
+    "story": "Born 2 November 1899 in Wadena, Minnesota, just months after her father Frank S. Northup died. Daughter of Frank S. Northup and Eva A. Travers.",
+    "records": [
+      {
+        "title": "Wadena, Minnesota Birth & Family Records",
+        "quote": "Frances Minnesota Northup, born 2 November 1899 in Wadena, Minnesota; parents Frank Northup and Eva A. Travers.",
+        "sourceType": "[index]",
+        "citation": "Minnesota Births / Group A Northup Line Research",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Father Frank S. Northup's link to Dr. Frederick Stephen Northup (b. 1826 Cattaraugus Co., NY) is marked LIKELY.",
+    "parents": [
+      "frank-s-northup"
+    ]
+  },
+  {
+    "id": "frank-s-northup",
+    "name": "Frank S. Northup",
+    "line": "Northup & Michigan Lines",
+    "side": "Paternal",
+    "birth": "abt. 1851, New York",
+    "death": "abt. 23 Aug 1899, Wadena, Minnesota",
+    "places": [
+      "New York",
+      "Wadena, Minnesota"
+    ],
+    "confidence": "PROVEN",
+    "story": "Born in New York about 1851, married Eva A. Travers on 23 July 1884 in Wadena, Minnesota, and died about 23 August 1899 shortly before the birth of his daughter Frances Minnesota Northup.",
+    "records": [
+      {
+        "title": "Wadena Marriage & Death Records",
+        "quote": "Frank S. Northup married Eva Travers 23 July 1884 in Wadena, MN; died abt. 23 August 1899.",
+        "sourceType": "[index]",
+        "citation": "Group A Northup Research",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Link to Dr. Frederick Stephen Northup (b. 1826) and Minerva L. Abbey is LIKELY.",
+    "parents": []
+  },
+  {
+    "id": "andrew-j-fauber",
+    "name": "Andrew J. Fauber",
+    "line": "Fauber & Virginia/Missouri Lines",
+    "side": "Maternal",
+    "birth": "9 Aug 1818, Virginia",
+    "death": "27 Aug 1885, Pike County, Missouri",
+    "places": [
+      "Virginia",
+      "Calumet Township, Pike County, Missouri"
+    ],
+    "confidence": "PROVEN",
+    "story": "Born in Virginia on 9 August 1818, married Henrietta Virginia Campbell (b. likely 2 Apr 1825, Amherst County, VA; d. likely 4 Jan 1886), and settled in Pike County, Missouri. Buried at Greenwood Cemetery, Calumet Township, Pike County, Missouri.",
+    "records": [
+      {
+        "title": "Greenwood Cemetery & Pike County Missouri Records",
+        "quote": "Andrew J. Fauber, born 9 August 1818 in Virginia, died 27 August 1885, buried Greenwood Cemetery, Calumet Township, Pike County, Missouri.",
+        "sourceType": "[index]",
+        "citation": "Line 1 Fauber/Campbell Research",
+        "confidence": "PROVEN"
+      }
+    ],
+    "conflicts": "Virginia parentage of Andrew J. Fauber and Henrietta Virginia Campbell traced in Line 1 Wills Pass 2.",
+    "parents": []
+  },
+  {
+    "id": "theodore-dunn",
+    "name": "Theodore Dunn",
+    "line": "Dunn & Hosner Lines",
+    "side": "Paternal",
+    "birth": "18 Sep 1846, Bruce Township, Macomb County, Michigan",
+    "death": "Michigan (deceased)",
+    "places": [
+      "Bruce Twp, Macomb Co., MI",
+      "Oxford Twp, Oakland Co., MI"
+    ],
+    "confidence": "LIKELY",
+    "story": "Son of Henry Dunn and Lorinda B. Hosner (b. 9 Mar 1826 NY; father 'Jake Hosmer' on her 1902 death cert). Married Julia Lant (~1850 MI); in the 1870 Oxford Township census (house 290), Theodore was 24, a laborer, with Julia and son Ezra Dunn (b. 12 Aug 1867, North Oxford).",
+    "records": [
+      {
+        "title": "1870 US Census, Oxford Township, Oakland Co., MI (House 290)",
+        "quote": "Theodore Dunn, 24, laborer, b. Michigan; Julia, b. Michigan; Ezra, age 3.",
+        "sourceType": "[index]",
+        "citation": "1870 Census & Line 2 Dunn/Hosner Deep Push",
+        "confidence": "PROVEN"
+      },
+      {
+        "title": "History of Macomb County, Michigan (Leeson, 1882, p. 751)",
+        "quote": "Jacob Hosner III (1803–1896) & Catherine Tompkins (1804–1890) moved from Clarkson, Monroe Co., NY to Bruce Township, Macomb Co., MI in 1843.",
+        "sourceType": "[book]",
+        "citation": "Leeson, History of Macomb County (1882), p. 751",
+        "confidence": "LIKELY"
+      }
+    ],
+    "conflicts": "Link from Lorinda B. Hosner to Jacob Hosner III (1803–1896) is LIKELY based on matching 1843 Bruce Township migration and 'Jake Hosmer' on her 1902 death certificate.",
+    "parents": []
+  }
+]

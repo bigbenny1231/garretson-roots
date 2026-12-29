@@ -1,0 +1,5 @@
+node_modules/
+dist/
+verify-shots/
+verify_phone.mjs
+.DS_Store
