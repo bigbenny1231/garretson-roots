@@ -8,3 +8,5 @@ tools/*.onnx
 public/media/kilmartin_pano_raw.jpg
 public/media/kilmartin_rear.jpg
 public/media/props/wooden_barrels_01/
+verify-shots-v3/
+scripts/dem_tiles/

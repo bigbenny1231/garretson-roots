@@ -1,0 +1,17 @@
+{
+  "source": "AWS Elevation Tiles (Terrarium z13, real Kilmartin / Loch Craignish-Crinan Argyll DEM)",
+  "centerLat": 56.13386,
+  "centerLon": -5.61092,
+  "size": 512,
+  "metersPerPixel": 10.649,
+  "extentMeters": 5452.1,
+  "playableRadiusMeters": 1000,
+  "minHeight": -3.0,
+  "maxHeight": 64.0,
+  "seaLevel": 0.4,
+  "centerElevation": 18.82,
+  "nearestSeaOffset": [
+    -117.1,
+    0.0
+  ]
+}

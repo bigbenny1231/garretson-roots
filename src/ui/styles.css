@@ -766,3 +766,68 @@ html, body, #app {
 .quiz-opt.wrong { border-color: var(--lead); background: rgba(230, 126, 110, 0.18); }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Walkable Real-3D Scotland floating labels, beacons & NPC video portrait */
+.npc-float-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(246, 213, 127, 0.55);
+  background: rgba(11, 20, 22, 0.82);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.npc-float-label.near {
+  border-color: #f6d57f;
+  background: rgba(20, 34, 32, 0.92);
+  transform: translate(-50%, -108%) scale(1.05);
+}
+.npc-float-label strong { font-size: 12px; color: #ffe5a0; }
+.npc-float-label em { font-size: 10px; font-style: normal; color: #b7c4bf; }
+
+.photoreal-hotspot-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 200, 105, 0.7);
+  background: rgba(12, 22, 25, 0.82);
+  color: #f8f3e4;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.photoreal-hotspot-pin .pin-orb {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0c869;
+  box-shadow: 0 0 8px #f0c869;
+}
+
+.npc-dlg-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(246, 213, 127, 0.55);
+  background: #141c1d;
+  flex-shrink: 0;
+  margin-right: 10px;
+}

@@ -144,6 +144,11 @@ function ensureScotlandEngine(): PhotorealScotlandWorld {
     scotlandEngine = new PhotorealScotlandWorld(scotlandWrap, scotDef);
     scotlandEngine.onSelectNpc = (npc) => openNpcDialogue(npc);
     scotlandEngine.onSelectNode = (node) => openWorldNode(node);
+    scotlandEngine.onQualityChanged = (tier) => {
+      if (appMode === "scotland") {
+        worldQualityBadge.textContent = `Real 3D · ${tier.label} (Tap)`;
+      }
+    };
   }
   return scotlandEngine;
 }
@@ -186,7 +191,7 @@ function enterWorld(worldId: WorldDef["id"], withFlyDown = false) {
       if (target.id === "scotland") {
         ensureScotlandEngine();
         setMode("scotland");
-        worldQualityBadge.textContent = "Photoreal 360° Depth · 3 NPCs";
+        worldQualityBadge.textContent = `Real 3D · ${scotlandEngine!.getQualityTier().label} (Tap)`;
         worldQualityBadge.className = "quality-chip photoreal";
       } else {
         const eng = ensureV1Engine();
@@ -225,6 +230,44 @@ function updateQuestHud() {
 }
 
 function openNpcDialogue(npc: ScotlandNpcDef) {
+  const dlgCanvas = document.getElementById("npc-dlg-canvas") as HTMLCanvasElement | null;
+  if (dlgCanvas) {
+    const ctx = dlgCanvas.getContext("2d");
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (!ctx) return;
+      const w = dlgCanvas.width;
+      const h = dlgCanvas.height;
+      // Draw misty Highland dark backdrop
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#2f3d44");
+      grad.addColorStop(1, "#18201e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Draw upper portrait (head & shoulders) onto temp canvas and chroma-key out #00FF00
+      const tmp = document.createElement("canvas");
+      tmp.width = w; tmp.height = h;
+      const tctx = tmp.getContext("2d")!;
+      const cropH = img.height * 0.44;
+      const cropW = cropH;
+      const sx = Math.max(0, (img.width - cropW) * 0.5);
+      tctx.drawImage(img, sx, img.height * 0.03, cropW, cropH, 0, 0, w, h);
+      const id = tctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gEx = d[i + 1] - Math.max(d[i], d[i + 2]);
+        if (gEx > 32) {
+          d[i + 3] = gEx > 65 ? 0 : Math.round(255 * (1 - (gEx - 32) / 33));
+        } else if (gEx > 12) {
+          d[i + 1] = Math.max(d[i], d[i + 2]);
+        }
+      }
+      tctx.putImageData(id, 0, 0);
+      ctx.drawImage(tmp, 0, 0);
+    };
+    img.src = npc.posterUrl;
+  }
   activeNpc = npc;
   npcDlgRole.textContent = `${npc.role} · ${npc.yearsLabel}`;
   npcDlgName.textContent = npc.name;
@@ -570,12 +613,20 @@ btnWorldAudio.addEventListener("click", () => {
   btnWorldAudio.innerHTML = muted ? "🔇<span>Muted</span>" : "🔊<span>Sound</span>";
 });
 
+// Quality tier cycle on badge tap
+worldQualityBadge.addEventListener("click", () => {
+  if (appMode === "scotland" && scotlandEngine) {
+    const t = scotlandEngine.cycleQualityTier();
+    worldQualityBadge.textContent = `Real 3D · ${t.label} (Tap)`;
+  }
+});
+
 // Scotland camera presets
 document.querySelectorAll<HTMLButtonElement>(".preset-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
     document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
     chip.classList.add("active");
-    const preset = chip.dataset.preset as "croft" | "dyke" | "glen" | "loch";
+    const preset = chip.dataset.preset as "croft" | "dyke" | "glen" | "loch" | "inside" | "stones";
     scotlandEngine?.focusView(preset);
   });
 });

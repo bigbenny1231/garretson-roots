@@ -92,7 +92,7 @@
       <!-- World Status / Quest Strip -->
       <div id="world-subbar" class="world-subbar hidden">
         <button id="hud-quest-pill" class="quest-chip">0/2 Records</button>
-        <span id="world-quality-badge" class="quality-chip photoreal">Photoreal 360° Depth</span>
+        <button id="world-quality-badge" class="quality-chip photoreal" title="Tap to cycle graphics quality">Real 3D · Medium</button>
       </div>
 
       <!-- Quiz Ready Banner -->
@@ -103,10 +103,11 @@
 
       <!-- Scotland Quick-Look Camera Presets & Joystick -->
       <div id="scotland-presets" class="scotland-presets hidden">
-        <button class="preset-chip active" data-preset="croft">🏠 Croft &amp; Annabella</button>
+        <button class="preset-chip active" data-preset="croft">🏠 Croft</button>
+        <button class="preset-chip" data-preset="inside">🔥 Inside Croft</button>
         <button class="preset-chip" data-preset="dyke">🪨 Dyke &amp; Dugald</button>
-        <button class="preset-chip" data-preset="loch">🌊 Loch &amp; Brig</button>
-        <button class="preset-chip" data-preset="glen">⛪ Glen &amp; Clerk</button>
+        <button class="preset-chip" data-preset="stones">🗿 Standing Stones</button>
+        <button class="preset-chip" data-preset="loch">🌊 Sea Loch</button>
       </div>
 
       <!-- Touch Joystick (for walking in Scotland & v1 worlds) -->
@@ -119,6 +120,7 @@
       <!-- NPC Live Dialogue Card (non-obstructive bottom drawer) -->
       <div id="npc-dialogue" class="npc-dialogue hidden">
         <div class="npc-dlg-top">
+          <canvas id="npc-dlg-canvas" width="104" height="104" class="npc-dlg-portrait"></canvas>
           <div>
             <div id="npc-dlg-role" class="npc-dlg-role"></div>
             <h3 id="npc-dlg-name"></h3>
@@ -163,12 +165,12 @@
             <div class="welcome-kicker">3D HISTORICAL GLOBE &amp; PHOTOREAL WORLDS · V2</div>
             <h1>Garretson Roots</h1>
             <p>
-              Start on a real <strong>3D Earth</strong>, scrub the <strong>1790–1940 time slider</strong> across migrations from Scotland, Ontario, New York, Illinois, Virginia, Minnesota &amp; Michigan, then fly down into <strong>Kilmartin Parish, Argyll</strong> with photoreal depth parallax and lifelike speaking Highlanders.
+              Start on a real <strong>3D Earth</strong>, scrub the <strong>1790–1940 time slider</strong> across migrations from Scotland, Ontario, New York, Illinois, Virginia, Minnesota &amp; Michigan, then fly down into <strong>Kilmartin Parish, Argyll</strong> into a walkable real-3D Highland world built from actual Argyll elevation data, with a croft you can enter, swaying heather, standing stones, and 3D speaking Highlanders.
             </p>
             <div class="welcome-pills">
               <span>3D Earth + Time Slider</span>
               <span>Photoreal Kilmartin Croft</span>
-              <span>3 Speaking AI-Video NPCs</span>
+              <span>Walkable Real-3D Scotland · 3 NPCs</span>
               <span>137 Deceased Ancestors</span>
             </div>
             <button id="btn-enter-globe" class="btn-primary">Explore the 3D Globe</button>

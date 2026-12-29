@@ -341,6 +341,7 @@ export class GlobeEngine {
 
   public setVisible(visible: boolean) {
     this.container.style.display = visible ? "block" : "none";
+    this.viewer.useDefaultRenderLoop = visible;
     if (visible) {
       this.viewer.resize();
     }
