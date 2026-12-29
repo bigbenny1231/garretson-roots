@@ -1,94 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#14201c" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Garretson Roots" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="media/icon-192.png" />
-  <link rel="apple-touch-icon" href="media/icon-192.png" />
-  <title>Garretson Roots — Interactive 3D Family History</title>
-</head>
-<body>
-  <div id="canvas-wrap"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1315" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./media/icon-192.png" />
+    <title>Garretson Roots — 3D Historical Globe & Photoreal Worlds</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 1. CesiumJS 3D Globe Layer -->
+      <div id="globe-wrap"></div>
 
-  <!-- Top HUD -->
-  <header id="hud-top" class="glass hidden">
-    <div class="hud-left">
-      <button id="btn-world-picker" class="pill-btn world-pill">
-        <span class="dot"></span>
-        <span id="hud-world-name">Scotland</span>
-        <span class="chev">▾</span>
-      </button>
-      <div id="hud-quest-pill" class="quest-pill">0/2 Records</div>
-    </div>
-    <div class="hud-actions">
-      <button id="btn-tree" class="icon-btn" title="Family Tree & Profiles">🌳<span>Tree</span></button>
-      <button id="btn-cinema" class="icon-btn" title="Story Videos">🎬<span>Stories</span></button>
-      <button id="btn-life" class="icon-btn" title="How They Lived">🏡<span>Life</span></button>
-    </div>
-  </header>
+      <!-- 2. Photoreal Scotland 3D World Layer -->
+      <div id="scotland-wrap" style="display:none;"></div>
 
-  <!-- World Switcher Dropdown -->
-  <div id="world-dropdown" class="glass hidden"></div>
+      <!-- 3. Classic v1 Three.js World Layer (for Ontario, Golconda, Upstate NY) -->
+      <div id="v1-world-wrap" style="display:none;"></div>
 
-  <!-- Bottom Proximity Action Pill -->
-  <div id="proximity-bar" class="hidden">
-    <button id="btn-proximity" class="primary-btn"></button>
-  </div>
-
-  <!-- Quest Quiz Ready Banner -->
-  <div id="quiz-banner" class="hidden">
-    <button id="btn-open-quiz" class="gold-btn">✨ Records Found — Verify Era & Earn Seal</button>
-  </div>
-
-  <!-- Virtual Touch Joystick (bottom-left) -->
-  <div id="joystick-zone" class="hidden" aria-label="Movement joystick">
-    <div id="joystick-knob"></div>
-  </div>
-  <div id="controls-hint" class="hidden">Tap ground to walk · Drag to look · Tap beacons</div>
-
-  <!-- Modal / Bottom Sheet Container -->
-  <div id="sheet-backdrop" class="hidden"></div>
-  <section id="sheet" class="glass hidden" role="dialog" aria-modal="true">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header">
-      <div>
-        <div id="sheet-kicker" class="kicker"></div>
-        <h2 id="sheet-title"></h2>
-      </div>
-      <button id="sheet-close" class="close-btn" aria-label="Close">✕</button>
-    </div>
-    <div id="sheet-body" class="sheet-body"></div>
-  </section>
-
-  <!-- Welcome Overlay -->
-  <div id="welcome-overlay">
-    <div class="welcome-card glass">
-      <img src="media/scene_scotland.jpg" alt="Artist's recreation of Kilmartin Parish, Scotland" class="welcome-hero" />
-      <div class="welcome-inner">
-        <div class="kicker">INTERACTIVE 3D FAMILY HISTORY</div>
-        <h1>Garretson Roots</h1>
-        <p class="welcome-sub">
-          Walk through four 3D historical worlds—<strong>Kilmartin Parish, Scotland</strong>, <strong>Aldborough Twp, Ontario</strong>, <strong>1834 Golconda, Illinois</strong>, and <strong>Upstate New York</strong>. Inspect primary records, verify what each source proves, watch animated story recreations, and explore 137 deceased ancestors.
-        </p>
-        <div class="welcome-badges">
-          <span>4 3D Eras</span>
-          <span>4 Story Videos</span>
-          <span>137 Ancestors</span>
-          <span>Primary Citations</span>
+      <!-- Cinematic Fly-Down Crossfade Veil -->
+      <div id="transition-veil" class="hidden">
+        <div class="veil-inner">
+          <div class="veil-kicker">DESCENDING THROUGH TIME</div>
+          <div id="veil-title" class="veil-title">Torranmore, Kilmartin Parish · 1841</div>
         </div>
-        <button id="btn-enter-world" class="gold-btn full-btn">Enter 3D World</button>
-        <p class="disclaimer">
-          All portraits, 3D scenes, and video clips are <strong>artist's recreations</strong> of historical places and eras, not real likenesses. No living people are included.
-        </p>
+      </div>
+
+      <!-- GLOBE HUD -->
+      <header id="globe-hud-top" class="hud-bar hidden">
+        <div class="brand-chip">
+          <span class="brand-dot"></span>
+          <span class="brand-text">Garretson Roots</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-globe-tree" class="hud-icon-btn" title="Family Tree">🌳<span>Tree</span></button>
+          <button id="btn-globe-stories" class="hud-icon-btn" title="Story Videos">🎬<span>Stories</span></button>
+          <button id="btn-globe-mapmode" class="hud-icon-btn" title="Toggle 1800s Map">🗺️<span>1800s</span></button>
+          <button id="btn-globe-reset" class="hud-icon-btn" title="Reset View">🌍<span>Reset</span></button>
+        </div>
+      </header>
+
+      <!-- GLOBE TIME SLIDER DOCK -->
+      <section id="globe-timeline" class="timeline-dock hidden">
+        <div class="timeline-header">
+          <div class="timeline-year-wrap">
+            <button id="btn-time-play" class="play-btn" aria-label="Play timeline">▶</button>
+            <div>
+              <div id="time-year-label" class="time-year">1841</div>
+              <div id="time-stats-label" class="time-stats">8 active places · 2 migrations</div>
+            </div>
+          </div>
+          <button id="btn-quick-scotland" class="gold-pill-btn">★ Scotland Croft</button>
+        </div>
+        <div class="slider-row">
+          <span class="slider-bound">1790</span>
+          <input id="time-slider" type="range" min="1790" max="1940" step="1" value="1841" />
+          <span class="slider-bound">1940</span>
+        </div>
+        <div class="era-chips" id="era-chips">
+          <button class="era-chip" data-year="1812" data-lat="41.741" data-lon="-73.575">1812 NY</button>
+          <button class="era-chip" data-year="1834" data-lat="37.364" data-lon="-88.485">1834 IL</button>
+          <button class="era-chip active" data-year="1841" data-lat="56.132" data-lon="-5.486">1841 Scotland</button>
+          <button class="era-chip" data-year="1848" data-lat="42.596" data-lon="-81.708">1848 Ontario</button>
+          <button class="era-chip" data-year="1887" data-lat="42.676" data-lon="-76.823">1887 NY</button>
+          <button class="era-chip" data-year="1899" data-lat="46.440" data-lon="-95.136">1899 MN</button>
+          <button class="era-chip" data-year="1936" data-lat="42.824" data-lon="-83.265">1936 MI</button>
+        </div>
+      </section>
+
+      <!-- WORLD HUD (shown when inside Scotland or another 3D world) -->
+      <header id="world-hud-top" class="hud-bar hidden">
+        <button id="btn-back-globe" class="back-globe-btn">🌍 Globe</button>
+        <button id="btn-world-switcher" class="world-pill">
+          <span class="pill-dot"></span>
+          <span id="hud-world-name">Kilmartin, Scotland</span>
+          <span class="pill-caret">▾</span>
+        </button>
+        <div class="hud-actions">
+          <button id="btn-world-audio" class="hud-icon-btn" title="Toggle Sound">🔊<span>Sound</span></button>
+          <button id="btn-world-tree" class="hud-icon-btn" title="Family Tree">🌳<span>Tree</span></button>
+          <button id="btn-world-life" class="hud-icon-btn" title="How They Lived">🏡<span>Life</span></button>
+        </div>
+      </header>
+
+      <!-- World Switcher Dropdown -->
+      <div id="world-dropdown" class="dropdown hidden"></div>
+
+      <!-- World Status / Quest Strip -->
+      <div id="world-subbar" class="world-subbar hidden">
+        <button id="hud-quest-pill" class="quest-chip">0/2 Records</button>
+        <span id="world-quality-badge" class="quality-chip photoreal">Photoreal 360° Depth</span>
+      </div>
+
+      <!-- Quiz Ready Banner -->
+      <div id="quiz-banner" class="quiz-banner hidden">
+        <span>All era records inspected!</span>
+        <button id="btn-open-quiz" class="gold-pill-btn">Earn Era Seal</button>
+      </div>
+
+      <!-- Scotland Quick-Look Camera Presets & Joystick -->
+      <div id="scotland-presets" class="scotland-presets hidden">
+        <button class="preset-chip active" data-preset="croft">🏠 Croft &amp; Annabella</button>
+        <button class="preset-chip" data-preset="dyke">🪨 Dyke &amp; Dugald</button>
+        <button class="preset-chip" data-preset="loch">🌊 Loch &amp; Brig</button>
+        <button class="preset-chip" data-preset="glen">⛪ Glen &amp; Clerk</button>
+      </div>
+
+      <!-- Touch Joystick (for walking in Scotland & v1 worlds) -->
+      <div id="joystick-zone" class="joystick-zone hidden">
+        <div class="joystick-ring">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- NPC Live Dialogue Card (non-obstructive bottom drawer) -->
+      <div id="npc-dialogue" class="npc-dialogue hidden">
+        <div class="npc-dlg-top">
+          <div>
+            <div id="npc-dlg-role" class="npc-dlg-role"></div>
+            <h3 id="npc-dlg-name"></h3>
+          </div>
+          <div class="npc-dlg-btns">
+            <button id="btn-npc-replay" class="mini-btn" title="Replay voice">🔊</button>
+            <button id="btn-npc-close" class="mini-btn" title="Close">✕</button>
+          </div>
+        </div>
+        <p id="npc-dlg-line" class="npc-dlg-line"></p>
+        <div id="npc-dlg-citation" class="npc-dlg-citation"></div>
+        <div id="npc-dlg-disclaimer" class="npc-dlg-disclaimer"></div>
+        <div class="npc-dlg-footer">
+          <button id="btn-npc-records" class="gold-pill-btn">Inspect Full Record &amp; Conflicts</button>
+        </div>
+      </div>
+
+      <!-- v1 Proximity Action Bar -->
+      <div id="proximity-bar" class="proximity-bar hidden">
+        <button id="btn-proximity" class="gold-pill-btn"></button>
+      </div>
+
+      <!-- Bottom Sheet Modal (Globe Event, Ancestor Profile, Tree, Stories, Quiz, How They Lived) -->
+      <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+      <aside id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <div id="sheet-kicker" class="sheet-kicker"></div>
+            <h2 id="sheet-title"></h2>
+          </div>
+          <button id="btn-sheet-close" class="close-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="sheet-body" class="sheet-body"></div>
+      </aside>
+
+      <!-- Welcome Overlay (Hero Menu over Live 3D Globe) -->
+      <div id="welcome-overlay" class="welcome-overlay">
+        <div class="welcome-card">
+          <img src="./media/scene_scotland.jpg" alt="1840s Highland Croft in Kilmartin Parish" class="welcome-hero" />
+          <div class="welcome-content">
+            <div class="welcome-kicker">3D HISTORICAL GLOBE &amp; PHOTOREAL WORLDS · V2</div>
+            <h1>Garretson Roots</h1>
+            <p>
+              Start on a real <strong>3D Earth</strong>, scrub the <strong>1790–1940 time slider</strong> across migrations from Scotland, Ontario, New York, Illinois, Virginia, Minnesota &amp; Michigan, then fly down into <strong>Kilmartin Parish, Argyll</strong> with photoreal depth parallax and lifelike speaking Highlanders.
+            </p>
+            <div class="welcome-pills">
+              <span>3D Earth + Time Slider</span>
+              <span>Photoreal Kilmartin Croft</span>
+              <span>3 Speaking AI-Video NPCs</span>
+              <span>137 Deceased Ancestors</span>
+            </div>
+            <button id="btn-enter-globe" class="btn-primary">Explore the 3D Globe</button>
+            <button id="btn-enter-scotland-direct" class="btn-secondary">Fly Straight to Kilmartin, Scotland</button>
+            <p class="welcome-note">
+              All portraits, 3D scenes, NPCs, and story videos are <strong>artist's recreations</strong> grounded in primary records—not real likenesses. No living people are included.
+              <a href="./classic/" class="classic-link">Open Classic v1</a>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-
-  <script type="module" src="/src/main.ts"></script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

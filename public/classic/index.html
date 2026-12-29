@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14201c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garretson Roots" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="media/icon-192.png" />
+  <link rel="apple-touch-icon" href="media/icon-192.png" />
+  <title>Garretson Roots — Interactive 3D Family History</title>
+  <script type="module" crossorigin src="./assets/index-DyyTIx26.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dp4bCaR2.css">
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- Top HUD -->
+  <header id="hud-top" class="glass hidden">
+    <div class="hud-left">
+      <button id="btn-world-picker" class="pill-btn world-pill">
+        <span class="dot"></span>
+        <span id="hud-world-name">Scotland</span>
+        <span class="chev">▾</span>
+      </button>
+      <div id="hud-quest-pill" class="quest-pill">0/2 Records</div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-tree" class="icon-btn" title="Family Tree & Profiles">🌳<span>Tree</span></button>
+      <button id="btn-cinema" class="icon-btn" title="Story Videos">🎬<span>Stories</span></button>
+      <button id="btn-life" class="icon-btn" title="How They Lived">🏡<span>Life</span></button>
+    </div>
+  </header>
+
+  <!-- World Switcher Dropdown -->
+  <div id="world-dropdown" class="glass hidden"></div>
+
+  <!-- Bottom Proximity Action Pill -->
+  <div id="proximity-bar" class="hidden">
+    <button id="btn-proximity" class="primary-btn"></button>
+  </div>
+
+  <!-- Quest Quiz Ready Banner -->
+  <div id="quiz-banner" class="hidden">
+    <button id="btn-open-quiz" class="gold-btn">✨ Records Found — Verify Era & Earn Seal</button>
+  </div>
+
+  <!-- Virtual Touch Joystick (bottom-left) -->
+  <div id="joystick-zone" class="hidden" aria-label="Movement joystick">
+    <div id="joystick-knob"></div>
+  </div>
+  <div id="controls-hint" class="hidden">Tap ground to walk · Drag to look · Tap beacons</div>
+
+  <!-- Modal / Bottom Sheet Container -->
+  <div id="sheet-backdrop" class="hidden"></div>
+  <section id="sheet" class="glass hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div id="sheet-kicker" class="kicker"></div>
+        <h2 id="sheet-title"></h2>
+      </div>
+      <button id="sheet-close" class="close-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </section>
+
+  <!-- Welcome Overlay -->
+  <div id="welcome-overlay">
+    <div class="welcome-card glass">
+      <img src="media/scene_scotland.jpg" alt="Artist's recreation of Kilmartin Parish, Scotland" class="welcome-hero" />
+      <div class="welcome-inner">
+        <div class="kicker">INTERACTIVE 3D FAMILY HISTORY</div>
+        <h1>Garretson Roots</h1>
+        <p class="welcome-sub">
+          Walk through four 3D historical worlds—<strong>Kilmartin Parish, Scotland</strong>, <strong>Aldborough Twp, Ontario</strong>, <strong>1834 Golconda, Illinois</strong>, and <strong>Upstate New York</strong>. Inspect primary records, verify what each source proves, watch animated story recreations, and explore 137 deceased ancestors.
+        </p>
+        <div class="welcome-badges">
+          <span>4 3D Eras</span>
+          <span>4 Story Videos</span>
+          <span>137 Ancestors</span>
+          <span>Primary Citations</span>
+        </div>
+        <button id="btn-enter-world" class="gold-btn full-btn">Enter 3D World</button>
+        <p class="disclaimer">
+          All portraits, 3D scenes, and video clips are <strong>artist's recreations</strong> of historical places and eras, not real likenesses. No living people are included.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

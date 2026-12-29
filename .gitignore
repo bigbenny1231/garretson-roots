@@ -3,3 +3,8 @@ dist/
 verify-shots/
 verify_phone.mjs
 .DS_Store
+
+tools/*.onnx
+public/media/kilmartin_pano_raw.jpg
+public/media/kilmartin_rear.jpg
+public/media/props/wooden_barrels_01/

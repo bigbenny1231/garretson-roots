@@ -1,139 +1,101 @@
 import "./ui/styles.css";
-import ancestorsRaw from "./data/ancestors.json";
-import { STORY_VIDEOS, WORLDS, type Confidence, type WorldDef, type WorldNode } from "./data/worlds";
+import {
+  ALL_GLOBE_EVENTS,
+  ANCESTORS,
+  type Ancestor,
+  type GlobeEvent,
+  type ScotlandNpcDef,
+} from "./data/globeData";
+import { STORY_VIDEOS, WORLDS, type WorldDef, type WorldNode } from "./data/worlds";
+import { GlobeEngine } from "./globe/GlobeEngine";
+import { PhotorealScotlandWorld } from "./world/PhotorealScotlandWorld";
 import { WorldEngine } from "./world/WorldEngine";
 
-interface SourceRecord {
-  title: string;
-  quote: string;
-  sourceType: string;
-  citation: string;
-  url?: string;
-  confidence: Confidence;
-}
-
-interface Ancestor {
-  id: string;
-  name: string;
-  line: string;
-  side: "Maternal" | "Paternal";
-  birth: string;
-  death: string;
-  places: string[];
-  confidence: Confidence;
-  fsId?: string;
-  worldId?: string;
-  story: string;
-  records: SourceRecord[];
-  conflicts: string;
-  parents: string[];
-  image?: string;
-}
-
-const ANCESTORS = ancestorsRaw as Ancestor[];
 const ANCESTOR_MAP = new Map<string, Ancestor>(ANCESTORS.map((a) => [a.id, a]));
 
-// Persistent progress in localStorage
-const STORAGE_KEY = "garretson_roots_progress_v1";
-interface Progress {
-  examined: string[];
-  seals: string[];
-}
-function loadProgress(): Progress {
+// Persistent progress
+const STORAGE_KEY = "garretson_roots_progress_v2";
+function loadProgress(): { examined: string[]; seals: string[] } {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("garretson_roots_progress_v1");
     if (raw) return JSON.parse(raw);
   } catch {}
   return { examined: [], seals: [] };
 }
+const prog = loadProgress();
+const examined = new Set<string>(prog.examined);
+const seals = new Set<string>(prog.seals);
 function saveProgress() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ examined: [...examined], seals: [...seals] }));
   } catch {}
 }
 
-const prog = loadProgress();
-const examined = new Set<string>(prog.examined);
-const seals = new Set<string>(prog.seals);
-
+type AppMode = "globe" | "scotland" | "v1-world";
+let appMode: AppMode = "globe";
 let currentWorld: WorldDef = WORLDS[0];
 let activeProximityNode: WorldNode | null = null;
+let activeNpc: ScotlandNpcDef | null = null;
+let playTimer: number | null = null;
 
 // DOM refs
-const canvasWrap = document.getElementById("canvas-wrap")!;
-const hudTop = document.getElementById("hud-top")!;
+const globeWrap = document.getElementById("globe-wrap")!;
+const scotlandWrap = document.getElementById("scotland-wrap")!;
+const v1Wrap = document.getElementById("v1-world-wrap")!;
+const transitionVeil = document.getElementById("transition-veil")!;
+const veilTitle = document.getElementById("veil-title")!;
+const welcomeOverlay = document.getElementById("welcome-overlay")!;
+
+const globeHudTop = document.getElementById("globe-hud-top")!;
+const globeTimeline = document.getElementById("globe-timeline")!;
+const timeSlider = document.getElementById("time-slider") as HTMLInputElement;
+const timeYearLabel = document.getElementById("time-year-label")!;
+const timeStatsLabel = document.getElementById("time-stats-label")!;
+const btnTimePlay = document.getElementById("btn-time-play")!;
+const btnGlobeMapmode = document.getElementById("btn-globe-mapmode")!;
+
+const worldHudTop = document.getElementById("world-hud-top")!;
+const worldSubbar = document.getElementById("world-subbar")!;
 const hudWorldName = document.getElementById("hud-world-name")!;
 const hudQuestPill = document.getElementById("hud-quest-pill")!;
+const worldQualityBadge = document.getElementById("world-quality-badge")!;
 const worldDropdown = document.getElementById("world-dropdown")!;
-const proximityBar = document.getElementById("proximity-bar")!;
-const btnProximity = document.getElementById("btn-proximity")!;
-const quizBanner = document.getElementById("quiz-banner")!;
+const scotlandPresets = document.getElementById("scotland-presets")!;
 const joystickZone = document.getElementById("joystick-zone")!;
 const joystickKnob = document.getElementById("joystick-knob")!;
-const controlsHint = document.getElementById("controls-hint")!;
+const quizBanner = document.getElementById("quiz-banner")!;
+const proximityBar = document.getElementById("proximity-bar")!;
+const btnProximity = document.getElementById("btn-proximity")!;
+const btnWorldAudio = document.getElementById("btn-world-audio")!;
+
+const npcDialogue = document.getElementById("npc-dialogue")!;
+const npcDlgRole = document.getElementById("npc-dlg-role")!;
+const npcDlgName = document.getElementById("npc-dlg-name")!;
+const npcDlgLine = document.getElementById("npc-dlg-line")!;
+const npcDlgCitation = document.getElementById("npc-dlg-citation")!;
+const npcDlgDisclaimer = document.getElementById("npc-dlg-disclaimer")!;
+
 const sheetBackdrop = document.getElementById("sheet-backdrop")!;
 const sheet = document.getElementById("sheet")!;
 const sheetKicker = document.getElementById("sheet-kicker")!;
 const sheetTitle = document.getElementById("sheet-title")!;
 const sheetBody = document.getElementById("sheet-body")!;
-const welcomeOverlay = document.getElementById("welcome-overlay")!;
 
-// Initialize 3D Engine
-const engine = new WorldEngine(canvasWrap);
-engine.setExaminedIds(examined);
+// Engines (Globe starts live immediately; Scotland & v1 lazy-mounted on first visit)
+const globe = new GlobeEngine(globeWrap);
+let scotlandEngine: PhotorealScotlandWorld | null = null;
+let v1Engine: WorldEngine | null = null;
 
-engine.onSelectNode = (node) => openNode(node);
-engine.onProximityChange = (node) => {
-  activeProximityNode = node;
-  if (node) {
-    const verbs: Record<WorldNode["kind"], string> = {
-      record: "📜 Inspect Record",
-      ancestor: "👤 View Ancestor",
-      cinema: "🎬 Watch Story",
-      brickwall: "🧱 Inspect Brick Wall",
-    };
-    btnProximity.textContent = `${verbs[node.kind]}: ${node.title}`;
-    proximityBar.classList.remove("hidden");
-  } else {
-    proximityBar.classList.add("hidden");
-  }
+globe.onYearStats = ({ activeCount, arcCount }) => {
+  timeStatsLabel.textContent = `${activeCount} active place${activeCount === 1 ? "" : "s"} · ${arcCount} migration${arcCount === 1 ? "" : "s"}`;
 };
-
-function selectWorld(worldId: WorldDef["id"]) {
-  const found = WORLDS.find((w) => w.id === worldId) || WORLDS[0];
-  currentWorld = found;
-  engine.loadWorld(found);
-  engine.setExaminedIds(examined);
-  hudWorldName.textContent = found.shortName;
-  worldDropdown.classList.add("hidden");
-  updateQuestHud();
-}
-
-function updateQuestHud() {
-  const recNodes = currentWorld.nodes.filter((n) => n.kind === "record");
-  const doneCount = recNodes.filter((n) => examined.has(n.id)).length;
-  const hasSeal = seals.has(currentWorld.id);
-  hudQuestPill.textContent = hasSeal
-    ? `✓ Era Verified (${doneCount}/${recNodes.length})`
-    : `${doneCount}/${recNodes.length} Records`;
-  if (!hasSeal && doneCount === recNodes.length && recNodes.length > 0) {
-    quizBanner.classList.remove("hidden");
-  } else {
-    quizBanner.classList.add("hidden");
-  }
-}
-
-function badgeClass(conf?: Confidence): string {
-  if (!conf) return "badge-LEAD";
-  if (conf === "RULED OUT") return "badge-RULED";
-  return `badge-${conf}`;
-}
+globe.onSelectEvent = (ev) => openGlobeEventSheet(ev);
 
 function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]!));
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
 }
 
-function openSheet(kicker: string, title: string, html: string) {
+function showSheet(kicker: string, title: string, html: string) {
   sheetKicker.textContent = kicker;
   sheetTitle.textContent = title;
   sheetBody.innerHTML = html;
@@ -144,336 +106,354 @@ function openSheet(kicker: string, title: string, html: string) {
 function closeSheet() {
   sheetBackdrop.classList.add("hidden");
   sheet.classList.add("hidden");
-  sheetBody.querySelectorAll("video").forEach((v) => v.pause());
 }
 
-function openNode(node: WorldNode) {
-  if (node.kind === "record") {
-    examined.add(node.id);
-    saveProgress();
-    engine.setExaminedIds(examined);
-    updateQuestHud();
+function closeNpcDialogue() {
+  npcDialogue.classList.add("hidden");
+  activeNpc = null;
+  scotlandEngine?.stopVoice();
+}
 
-    const linkHtml = node.url
-      ? `<a class="source-link" href="${esc(node.url)}" target="_blank" rel="noopener">Open Original Source / FamilySearch Link ↗</a>`
-      : "";
-    openSheet(
-      `PRIMARY RECORD · ${currentWorld.name.toUpperCase()}`,
-      node.title,
-      `
-        <div>
-          <span class="badge ${badgeClass(node.confidence)}">${esc(node.confidence || "LEAD")}</span>
-          ${node.sourceType ? `<span class="badge badge-src">${esc(node.sourceType)}</span>` : ""}
-        </div>
-        <div class="quote-box">“${esc(node.quote || "")}”</div>
-        <div class="info-card">
-          <strong>Citation:</strong> ${esc(node.citation || "Workspace research files")}<br/>
-          ${linkHtml}
-        </div>
-        ${node.whatArguesAgainst ? `<div class="warn-box"><strong>What argues against / Conflicts:</strong> ${esc(node.whatArguesAgainst)}</div>` : ""}
-        <button class="gold-btn full-btn" id="btn-record-done">✓ Record Logged in Journal</button>
-      `
-    );
-    document.getElementById("btn-record-done")?.addEventListener("click", closeSheet);
-    return;
+function setMode(mode: AppMode) {
+  appMode = mode;
+  closeNpcDialogue();
+  worldDropdown.classList.add("hidden");
+  quizBanner.classList.add("hidden");
+  proximityBar.classList.add("hidden");
+
+  const isGlobe = mode === "globe";
+  const isScot = mode === "scotland";
+  const isV1 = mode === "v1-world";
+
+  globe.setVisible(isGlobe);
+  scotlandEngine?.setVisible(isScot);
+  v1Wrap.style.display = isV1 ? "block" : "none";
+
+  globeHudTop.classList.toggle("hidden", !isGlobe);
+  globeTimeline.classList.toggle("hidden", !isGlobe);
+
+  worldHudTop.classList.toggle("hidden", isGlobe);
+  worldSubbar.classList.toggle("hidden", isGlobe);
+  scotlandPresets.classList.toggle("hidden", !isScot);
+  joystickZone.classList.toggle("hidden", isGlobe);
+}
+
+function ensureScotlandEngine(): PhotorealScotlandWorld {
+  if (!scotlandEngine) {
+    const scotDef = WORLDS.find((w) => w.id === "scotland")!;
+    scotlandEngine = new PhotorealScotlandWorld(scotlandWrap, scotDef);
+    scotlandEngine.onSelectNpc = (npc) => openNpcDialogue(npc);
+    scotlandEngine.onSelectNode = (node) => openWorldNode(node);
   }
+  return scotlandEngine;
+}
 
+function ensureV1Engine(): WorldEngine {
+  if (!v1Engine) {
+    v1Engine = new WorldEngine(v1Wrap);
+    v1Engine.setExaminedIds(examined);
+    v1Engine.onSelectNode = (node) => openWorldNode(node);
+    v1Engine.onProximityChange = (node) => {
+      activeProximityNode = node;
+      if (node && appMode === "v1-world") {
+        btnProximity.textContent = `Inspect: ${node.title}`;
+        proximityBar.classList.remove("hidden");
+      } else {
+        proximityBar.classList.add("hidden");
+      }
+    };
+  }
+  return v1Engine;
+}
+
+function enterWorld(worldId: WorldDef["id"], withFlyDown = false) {
+  stopTimelinePlay();
+  closeSheet();
+  const target = WORLDS.find((w) => w.id === worldId) || WORLDS[0];
+  currentWorld = target;
+
+  const coords: Record<WorldDef["id"], [number, number]> = {
+    scotland: [56.132, -5.486],
+    ontario: [42.596, -81.708],
+    golconda: [37.364, -88.485],
+    newyork: [42.676, -76.823],
+  };
+
+  const finishEnter = () => {
+    veilTitle.textContent = `${target.name} · ${target.era}`;
+    transitionVeil.classList.remove("hidden");
+    setTimeout(() => {
+      if (target.id === "scotland") {
+        ensureScotlandEngine();
+        setMode("scotland");
+        worldQualityBadge.textContent = "Photoreal 360° Depth · 3 NPCs";
+        worldQualityBadge.className = "quality-chip photoreal";
+      } else {
+        const eng = ensureV1Engine();
+        eng.loadWorld(target);
+        eng.setExaminedIds(examined);
+        setMode("v1-world");
+        worldQualityBadge.textContent = "v1 Scene · Photoreal Upgrade Coming";
+        worldQualityBadge.className = "quality-chip v1";
+      }
+      hudWorldName.textContent = target.shortName;
+      updateQuestHud();
+      setTimeout(() => transitionVeil.classList.add("hidden"), 450);
+    }, 320);
+  };
+
+  if (withFlyDown && appMode === "globe") {
+    const [lat, lon] = coords[target.id];
+    globe.flyDownToWorld(lat, lon, finishEnter);
+  } else {
+    finishEnter();
+  }
+}
+
+function updateQuestHud() {
+  const recNodes = currentWorld.nodes.filter((n) => n.kind === "record");
+  const doneCount = recNodes.filter((n) => examined.has(n.id)).length;
+  const hasSeal = seals.has(currentWorld.id);
+  hudQuestPill.textContent = hasSeal
+    ? `✓ Era Verified (${doneCount}/${recNodes.length})`
+    : `${doneCount}/${recNodes.length} Records`;
+  if (!hasSeal && doneCount === recNodes.length && recNodes.length > 0 && appMode !== "globe") {
+    quizBanner.classList.remove("hidden");
+  } else {
+    quizBanner.classList.add("hidden");
+  }
+}
+
+function openNpcDialogue(npc: ScotlandNpcDef) {
+  activeNpc = npc;
+  npcDlgRole.textContent = `${npc.role} · ${npc.yearsLabel}`;
+  npcDlgName.textContent = npc.name;
+  npcDlgLine.textContent = `"${npc.spokenLine}"`;
+  npcDlgCitation.innerHTML = `<span class="conf-badge conf-${npc.confidence}">${npc.confidence}</span> ${esc(npc.citation)}`;
+  npcDlgDisclaimer.textContent = npc.disclaimer;
+  npcDialogue.classList.remove("hidden");
+}
+
+function openGlobeEventSheet(ev: GlobeEvent) {
+  const ancHtml = ev.ancestorIds
+    .slice(0, 6)
+    .map((id) => ANCESTOR_MAP.get(id))
+    .filter((a): a is Ancestor => Boolean(a))
+    .map(
+      (a) => `<button class="ancestor-row" data-anc="${a.id}">
+        <div><strong>${esc(a.name)}</strong><div style="font-size:11px;color:var(--muted)">${esc(a.birth)} — ${esc(a.death)}</div></div>
+        <span class="conf-badge conf-${a.confidence}">${a.confidence}</span>
+      </button>`
+    )
+    .join("");
+
+  const flyBtn = ev.worldId
+    ? `<button id="btn-sheet-fly" class="btn-primary" style="margin-top:6px;">
+        ${ev.worldId === "scotland" ? "★ Fly Down into Photoreal Kilmartin Croft" : `Fly Down into ${esc(ev.title)} (v1)`}
+      </button>`
+    : "";
+
+  const vidBtn = ev.videoId
+    ? `<button id="btn-sheet-vid" class="btn-secondary">🎬 Watch Animated Story Video</button>`
+    : "";
+
+  showSheet(
+    `${ev.placeLabel} · ${ev.year}–${ev.yearEnd}`,
+    ev.title,
+    `
+      <div style="margin-bottom:8px;">
+        <span class="conf-badge conf-${ev.confidence}">${ev.confidence}</span>
+        <span style="font-size:12px;color:var(--muted)">${esc(ev.subtitle)}</span>
+      </div>
+      <div class="quote-box">${esc(ev.quote)}</div>
+      <div style="font-size:12px;color:#9dc5b7;margin-bottom:12px;">Source: ${esc(ev.citation)}</div>
+      ${flyBtn}
+      ${vidBtn}
+      ${ancHtml ? `<h4 style="margin:14px 0 8px;color:var(--gold);">Linked Deceased Ancestors</h4>${ancHtml}` : ""}
+    `
+  );
+
+  document.getElementById("btn-sheet-fly")?.addEventListener("click", () => {
+    if (ev.worldId) enterWorld(ev.worldId, true);
+  });
+  document.getElementById("btn-sheet-vid")?.addEventListener("click", () => {
+    if (ev.videoId) openStoriesSheet(ev.videoId);
+  });
+  sheetBody.querySelectorAll<HTMLButtonElement>("[data-anc]").forEach((btn) => {
+    btn.addEventListener("click", () => openAncestorProfile(btn.dataset.anc!));
+  });
+}
+
+function openWorldNode(node: WorldNode) {
   if (node.kind === "ancestor" && node.ancestorId) {
     openAncestorProfile(node.ancestorId);
     return;
   }
-
-  if (node.kind === "cinema" && node.videoId) {
-    openStoryCinema(node.videoId);
+  if (node.kind === "cinema") {
+    openStoriesSheet(node.videoId);
     return;
   }
-
-  if (node.kind === "brickwall") {
-    const stepsHtml = (node.brickWallSteps || [])
-      .map((s) => `<li style="margin-bottom:8px;">${esc(s)}</li>`)
-      .join("");
-    openSheet(
-      `BRICK WALL BOARD · ${currentWorld.name.toUpperCase()}`,
-      node.title,
-      `
-        <span class="badge ${badgeClass(node.confidence)}">${esc(node.confidence || "LEAD")}</span>
-        <div class="quote-box">${esc(node.quote || "")}</div>
-        <div class="info-card">
-          <div class="kicker" style="margin-bottom:6px;">WHAT WOULD BREAK THIS WALL OPEN</div>
-          <ol style="margin:0; padding-left:18px;">${stepsHtml}</ol>
-        </div>
-      `
-    );
+  if (node.kind === "record") {
+    examined.add(node.id);
+    saveProgress();
+    v1Engine?.setExaminedIds(examined);
+    updateQuestHud();
   }
+  const steps = (node.brickWallSteps || []).map((s) => `<li>${esc(s)}</li>`).join("");
+  showSheet(
+    `${node.kind === "brickwall" ? "BRICK WALL BOARD" : "PRIMARY RECORD"} · ${currentWorld.name}`,
+    node.title,
+    `
+      ${node.confidence ? `<span class="conf-badge conf-${node.confidence}">${node.confidence}</span>` : ""}
+      ${node.sourceType ? `<span style="font-size:12px;color:var(--muted)">Format: ${esc(node.sourceType)}</span>` : ""}
+      ${node.quote ? `<div class="quote-box">${esc(node.quote)}</div>` : ""}
+      ${node.citation ? `<p style="font-size:12.5px;color:#9dc5b7;"><strong>Citation:</strong> ${esc(node.citation)}</p>` : ""}
+      ${node.whatArguesAgainst ? `<div class="warn-box"><strong>What argues against / limits:</strong> ${esc(node.whatArguesAgainst)}</div>` : ""}
+      ${steps ? `<h4 style="color:var(--gold);margin:12px 0 6px;">How to Break This Brick Wall</h4><ul style="padding-left:18px;margin:0;">${steps}</ul>` : ""}
+    `
+  );
 }
 
 function openAncestorProfile(id: string) {
-  const anc = ANCESTOR_MAP.get(id);
-  if (!anc) return;
-
-  const imgHtml = anc.image
-    ? `<span class="recreation-tag">Artist's Recreation of Era / Place (Not a Real Likeness)</span>
-       <img class="hero-thumb" src="${esc(anc.image)}" alt="Artist's recreation of ${esc(anc.name)}'s era" />`
-    : "";
-
-  const recHtml = anc.records.length
-    ? anc.records
-        .map(
-          (r) => `
-          <div class="info-card">
-            <div style="margin-bottom:6px;">
-              <span class="badge ${badgeClass(r.confidence)}">${esc(r.confidence)}</span>
-              <span class="badge badge-src">${esc(r.sourceType)}</span>
-            </div>
-            <strong>${esc(r.title)}</strong>
-            <div class="quote-box" style="margin:8px 0;">“${esc(r.quote)}”</div>
-            <div style="font-size:12px; color:var(--muted);">${esc(r.citation)}</div>
-            ${r.url ? `<a class="source-link" href="${esc(r.url)}" target="_blank" rel="noopener">View Source ↗</a>` : ""}
-          </div>`
-        )
-        .join("")
-    : `<div class="info-card" style="color:var(--muted);">Compiled from family history archive; check linked world beacons for full transcriptions.</div>`;
-
-  const parentBtns = anc.parents
+  const a = ANCESTOR_MAP.get(id);
+  if (!a) return;
+  const recs = (a.records || [])
+    .map(
+      (r) => `<div class="record-card">
+        <div style="margin-bottom:4px;"><span class="conf-badge conf-${r.confidence}">${r.confidence}</span><strong>${esc(r.title)}</strong></div>
+        <div class="quote-box" style="margin:6px 0;">${esc(r.quote)}</div>
+        <div style="font-size:11.5px;color:#9dc5b7;">${esc(r.citation)} ${esc(r.sourceType || "")}</div>
+      </div>`
+    )
+    .join("");
+  const parentBtns = (a.parents || [])
     .map((pid) => ANCESTOR_MAP.get(pid))
     .filter((p): p is Ancestor => Boolean(p))
-    .map((p) => `<button class="anc-row" data-anc="${esc(p.id)}"><div><div class="anc-name">↑ ${esc(p.name)}</div><div class="anc-meta">${esc(p.birth)}</div></div><span class="badge ${badgeClass(p.confidence)}">${esc(p.confidence)}</span></button>`)
-    .join("");
+    .map((p) => `<button class="era-chip" data-anc="${p.id}">↑ ${esc(p.name)}</button>`)
+    .join(" ");
 
-  const worldBtn = anc.worldId
-    ? `<button class="pill-btn" id="btn-jump-world" style="margin-top:8px;">🧭 Visit 3D World (${esc(anc.worldId)})</button>`
-    : "";
-
-  openSheet(
-    `${anc.line.toUpperCase()}${anc.fsId ? ` · FS ${anc.fsId}` : ""}`,
-    anc.name,
+  showSheet(
+    `${a.side} · ${a.line}`,
+    a.name,
     `
-      ${imgHtml}
       <div style="margin-bottom:8px;">
-        <span class="badge ${badgeClass(anc.confidence)}">${esc(anc.confidence)}</span>
-        <span class="badge badge-src">${esc(anc.side)} Side</span>
+        <span class="conf-badge conf-${a.confidence}">${a.confidence}</span>
+        <span style="font-size:12px;color:var(--muted)">${esc(a.birth)} — ${esc(a.death)}</span>
       </div>
-      <div class="info-card">
-        <div><strong>Born:</strong> ${esc(anc.birth)}</div>
-        <div><strong>Died:</strong> ${esc(anc.death)}</div>
-        ${anc.places.length ? `<div><strong>Places:</strong> ${esc(anc.places.join(" · "))}</div>` : ""}
-        ${worldBtn}
-      </div>
-      <p>${esc(anc.story).replace(/\n\n/g, "</p><p>")}</p>
-      ${parentBtns ? `<div class="kicker" style="margin-top:14px;">PARENTS IN ARCHIVE</div>${parentBtns}` : ""}
-      <div class="kicker" style="margin-top:14px;">PRIMARY RECORDS & CITATIONS</div>
-      ${recHtml}
-      <div class="warn-box"><strong>What argues against / Conflicts:</strong> ${esc(anc.conflicts)}</div>
+      <p style="font-size:12.5px;color:#b8c7c2;"><strong>Places:</strong> ${esc((a.places || []).join(" · "))}</p>
+      <p>${esc(a.story)}</p>
+      ${parentBtns ? `<div style="margin:10px 0;"><strong style="font-size:12px;color:var(--gold);display:block;margin-bottom:6px;">Parents in Tree:</strong>${parentBtns}</div>` : ""}
+      ${a.conflicts ? `<div class="warn-box"><strong>Conflicts / Brick Wall:</strong> ${esc(a.conflicts)}</div>` : ""}
+      <h4 style="color:var(--gold);margin:14px 0 8px;">Records &amp; Citations</h4>
+      ${recs || "<p style='color:var(--muted)'>No individual record cards attached yet.</p>"}
     `
   );
-
   sheetBody.querySelectorAll<HTMLButtonElement>("[data-anc]").forEach((btn) => {
     btn.addEventListener("click", () => openAncestorProfile(btn.dataset.anc!));
   });
-  document.getElementById("btn-jump-world")?.addEventListener("click", () => {
-    if (anc.worldId) {
-      selectWorld(anc.worldId as WorldDef["id"]);
-      closeSheet();
-    }
-  });
 }
 
-function openStoryCinema(initialVideoId?: string) {
-  let active = STORY_VIDEOS.find((v) => v.id === initialVideoId) || STORY_VIDEOS[0];
-
-  const render = () => {
-    const tabs = STORY_VIDEOS.map(
-      (v) => `<button class="tab-btn ${v.id === active.id ? "active" : ""}" data-vid="${v.id}">${esc(v.title)}</button>`
-    ).join("");
-    openSheet(
-      "STORY CINEMA · ANIMATED RECREATIONS",
-      active.title,
-      `
-        <div class="tabs">${tabs}</div>
-        <span class="recreation-tag">Artist's Recreation · Not Real Likenesses</span>
-        <video class="story-video" src="${esc(active.videoUrl)}" poster="${esc(active.posterUrl)}" controls autoplay loop muted playsinline></video>
-        <div class="info-card">
-          <div class="kicker">${esc(active.era)}</div>
-          <p style="margin:6px 0;">${esc(active.caption)}</p>
-          <p style="margin:6px 0 0; font-size:13px; color:var(--muted);">${esc(active.historicalNote)}</p>
-        </div>
-      `
-    );
-    sheetBody.querySelectorAll<HTMLButtonElement>("[data-vid]").forEach((b) => {
-      b.addEventListener("click", () => {
-        active = STORY_VIDEOS.find((v) => v.id === b.dataset.vid) || STORY_VIDEOS[0];
-        render();
-      });
+function openTreeSheet() {
+  const renderList = (q: string) => {
+    const term = q.trim().toLowerCase();
+    const list = ANCESTORS.filter(
+      (a) =>
+        !term ||
+        a.name.toLowerCase().includes(term) ||
+        a.line.toLowerCase().includes(term) ||
+        (a.places || []).join(" ").toLowerCase().includes(term)
+    ).slice(0, 60);
+    const wrap = document.getElementById("tree-results");
+    if (!wrap) return;
+    wrap.innerHTML =
+      list
+        .map(
+          (a) => `<button class="ancestor-row" data-anc="${a.id}">
+          <div><strong>${esc(a.name)}</strong><div style="font-size:11px;color:var(--muted)">${esc(a.birth)} · ${esc((a.places || [])[0] || "")}</div></div>
+          <span class="conf-badge conf-${a.confidence}">${a.confidence}</span>
+        </button>`
+        )
+        .join("") || "<p style='color:var(--muted)'>No matching ancestors.</p>";
+    wrap.querySelectorAll<HTMLButtonElement>("[data-anc]").forEach((btn) => {
+      btn.addEventListener("click", () => openAncestorProfile(btn.dataset.anc!));
     });
   };
-  render();
+
+  showSheet(
+    `137 DECEASED ANCESTORS · NO LIVING PEOPLE`,
+    "Garretson Family Tree",
+    `
+      <input id="tree-search" class="search-input" placeholder="Search name, parish, county, or line..." />
+      <div id="tree-results"></div>
+    `
+  );
+  const input = document.getElementById("tree-search") as HTMLInputElement;
+  input.addEventListener("input", () => renderList(input.value));
+  renderList("");
 }
 
-function openHowTheyLived() {
+function openStoriesSheet(focusVideoId?: string) {
+  const ordered = focusVideoId
+    ? [...STORY_VIDEOS].sort((a, b) => (a.id === focusVideoId ? -1 : b.id === focusVideoId ? 1 : 0))
+    : STORY_VIDEOS;
+
+  const cards = ordered
+    .map(
+      (v) => `<div class="story-card">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;">${esc(v.era)}</div>
+        <h4 style="margin:3px 0 6px;">${esc(v.title)}</h4>
+        <video class="story-video" src="${v.videoUrl}" poster="${v.posterUrl}" controls playsinline preload="metadata"></video>
+        <p style="font-size:12.5px;margin:6px 0;">${esc(v.caption)}</p>
+        <div style="font-size:11px;color:#9dc5b7;">${esc((v as any).sourceNote || v.era)}</div>
+        <div style="font-size:10.5px;color:var(--muted);font-style:italic;margin-top:4px;">Artist's recreation — not a real likeness.</div>
+      </div>`
+    )
+    .join("");
+  showSheet("ANIMATED HISTORICAL RECREATIONS", "Family Story Cinema", cards);
+}
+
+function openHowTheyLivedSheet() {
   const h = currentWorld.howTheyLived;
-  openSheet(
+  showSheet(
     `HOW THEY LIVED · ${currentWorld.era}`,
     h.eraTitle,
     `
-      <span class="recreation-tag">Artist's Recreation of Era & Landscape</span>
-      <img class="hero-thumb" src="${esc(currentWorld.backdropImage)}" alt="Artist's recreation of ${esc(currentWorld.name)}" />
-      <div class="info-card"><strong>🏡 Housing & Homestead:</strong> ${esc(h.housing)}</div>
-      <div class="info-card"><strong>🌾 Work & Farming:</strong> ${esc(h.workAndFarming)}</div>
-      <div class="info-card"><strong>⛵ Travel & Community:</strong> ${esc(h.travelAndCommunity)}</div>
-      <div class="info-card"><strong>📖 Churches & Records:</strong> ${esc(h.churchAndRecords)}</div>
-      <p style="font-size:12px; color:var(--muted);"><strong>Historical Sources:</strong> ${esc(h.sources)}</p>
+      <div class="record-card"><strong>Housing:</strong><p style="margin:4px 0 0;">${esc(h.housing)}</p></div>
+      <div class="record-card"><strong>Work &amp; Farming:</strong><p style="margin:4px 0 0;">${esc(h.workAndFarming)}</p></div>
+      <div class="record-card"><strong>Travel &amp; Community:</strong><p style="margin:4px 0 0;">${esc(h.travelAndCommunity)}</p></div>
+      <div class="record-card"><strong>Church &amp; Records:</strong><p style="margin:4px 0 0;">${esc(h.churchAndRecords)}</p></div>
+      <p style="font-size:11.5px;color:var(--muted);">Sources: ${esc(h.sources)}</p>
     `
   );
 }
 
-function openFamilyTree(defaultTab: "tree" | "all" = "tree") {
-  let tab = defaultTab;
-  let search = "";
-  let lineFilter = "ALL";
-  const lines = ["ALL", ...Array.from(new Set(ANCESTORS.map((a) => a.line)))];
-
-  const render = () => {
-    const coreBranches = [
-      {
-        title: "Haggerty, Booth, Van Etten & Hagerty (New York)",
-        ids: ["doras", "cook-estelle-1915", "haggerty-blanche-g", "haggerty-edward", "helim-sutton-hagerty", "jacob-coe-hagerty", "hannah-van-etten", "booth-mary", "andrew-j-booth", "elisha-booth", "phebe-maria-booth"],
-      },
-      {
-        title: "Happy Ham & Anderson King (Golconda, Illinois)",
-        ids: ["doras", "cook-paul-1908", "meler-ova-1886", "williams-elmina-1864", "king-mary-catherine-1843", "happy-ham", "anderson-king"],
-      },
-      {
-        title: "Kennedy, McLean, McPherson, McPhail & Griffin (Scotland → Ontario)",
-        ids: ["john-kennedy", "nancy-ann-mclean", "dugald-mclean", "annabella-mcpherson", "neil-mcphail", "john-griffin"],
-      },
-      {
-        title: "Northup, Fauber & Dunn / Hosner Lines",
-        ids: ["frances-minnesota-northup", "frank-s-northup", "andrew-j-fauber", "theodore-dunn"],
-      },
-    ];
-
-    let contentHtml = "";
-    if (tab === "tree") {
-      contentHtml = coreBranches
-        .map((br) => {
-          const rows = br.ids
-            .map((id) => ANCESTOR_MAP.get(id))
-            .filter((a): a is Ancestor => Boolean(a))
-            .map(
-              (a) => `
-              <button class="anc-row" data-anc="${esc(a.id)}">
-                <div>
-                  <div class="anc-name">${esc(a.name)}</div>
-                  <div class="anc-meta">${esc(a.birth)} — ${esc(a.death)}</div>
-                </div>
-                <span class="badge ${badgeClass(a.confidence)}">${esc(a.confidence)}</span>
-              </button>`
-            )
-            .join("");
-          return `<div class="tree-gen-label">${esc(br.title)}</div><div class="tree-branch">${rows}</div>`;
-        })
-        .join("");
-    } else {
-      const filtered = ANCESTORS.filter((a) => {
-        if (lineFilter !== "ALL" && a.line !== lineFilter) return false;
-        if (search && !`${a.name} ${a.birth} ${a.death} ${a.places.join(" ")}`.toLowerCase().includes(search.toLowerCase())) return false;
-        return true;
-      });
-      const filterChips = lines
-        .map((l) => `<button class="tab-btn ${lineFilter === l ? "active" : ""}" data-line="${esc(l)}">${esc(l === "ALL" ? `All (${ANCESTORS.length})` : l)}</button>`)
-        .join("");
-      const rows = filtered
-        .slice(0, 140)
-        .map(
-          (a) => `
-          <button class="anc-row" data-anc="${esc(a.id)}">
-            <div>
-              <div class="anc-name">${esc(a.name)}</div>
-              <div class="anc-meta">${esc(a.birth)} · ${esc(a.line)}</div>
-            </div>
-            <span class="badge ${badgeClass(a.confidence)}">${esc(a.confidence)}</span>
-          </button>`
-        )
-        .join("");
-      contentHtml = `
-        <input id="anc-search" class="search-input" type="search" placeholder="Search 137 deceased ancestors by name, place, or year..." value="${esc(search)}" />
-        <div class="tabs">${filterChips}</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Showing ${filtered.length} deceased ancestors (no living people included).</div>
-        ${rows}
-      `;
-    }
-
-    openSheet(
-      `FAMILY TREE & ARCHIVE · ${ANCESTORS.length} ANCESTORS`,
-      "Garretson Lineage",
-      `
-        <div class="tabs">
-          <button class="tab-btn ${tab === "tree" ? "active" : ""}" data-tab="tree">🌳 Key Lines Tree</button>
-          <button class="tab-btn ${tab === "all" ? "active" : ""}" data-tab="all">📜 Full Directory (${ANCESTORS.length})</button>
-        </div>
-        ${contentHtml}
-      `
-    );
-
-    sheetBody.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        tab = b.dataset.tab as "tree" | "all";
-        render();
-      });
-    });
-    sheetBody.querySelectorAll<HTMLButtonElement>("[data-line]").forEach((b) => {
-      b.addEventListener("click", () => {
-        lineFilter = b.dataset.line!;
-        render();
-      });
-    });
-    sheetBody.querySelectorAll<HTMLButtonElement>("[data-anc]").forEach((b) => {
-      b.addEventListener("click", () => openAncestorProfile(b.dataset.anc!));
-    });
-    const searchEl = document.getElementById("anc-search") as HTMLInputElement | null;
-    if (searchEl) {
-      searchEl.addEventListener("input", () => {
-        search = searchEl.value;
-        render();
-        const nextEl = document.getElementById("anc-search") as HTMLInputElement | null;
-        if (nextEl) {
-          nextEl.focus();
-          nextEl.setSelectionRange(search.length, search.length);
-        }
-      });
-    }
-  };
-  render();
-}
-
-function openQuiz() {
+function openQuizSheet() {
   const q = currentWorld.quiz;
-  const optsHtml = q.options
-    .map((o, i) => `<button class="quiz-opt" data-opt="${i}">${esc(o)}</button>`)
+  const opts = q.options
+    .map((o, idx) => `<button class="quiz-opt" data-idx="${idx}">${esc(o)}</button>`)
     .join("");
-  openSheet(
-    `ERA VERIFICATION · ${currentWorld.name.toUpperCase()}`,
-    "Prove What the Records Show",
+  showSheet(
+    `ERA VERIFICATION · ${currentWorld.name}`,
+    "Earn the Era Seal",
     `
-      <p style="font-weight:600; font-size:15px;">${esc(q.prompt)}</p>
-      <div id="quiz-opts">${optsHtml}</div>
-      <div id="quiz-feedback" class="hidden info-card"></div>
+      <p style="font-weight:700;">${esc(q.prompt)}</p>
+      <div id="quiz-opts">${opts}</div>
+      <div id="quiz-feedback" style="margin-top:10px;font-size:13px;"></div>
     `
   );
-  sheetBody.querySelectorAll<HTMLButtonElement>("[data-opt]").forEach((btn) => {
+  sheetBody.querySelectorAll<HTMLButtonElement>(".quiz-opt").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.opt);
+      const idx = Number(btn.dataset.idx);
       const fb = document.getElementById("quiz-feedback")!;
-      fb.classList.remove("hidden");
       if (idx === q.correctIndex) {
         btn.classList.add("correct");
         seals.add(currentWorld.id);
         saveProgress();
         updateQuestHud();
-        fb.innerHTML = `<strong style="color:var(--proven);">✓ Era Seal Earned!</strong><p style="margin:6px 0 0;">${esc(q.explanation)}</p>`;
+        fb.innerHTML = `<span style="color:var(--proven);font-weight:700;">✓ Seal Earned!</span> ${esc(q.explanation)}`;
       } else {
         btn.classList.add("wrong");
-        fb.innerHTML = `<strong style="color:var(--ruled);">Not quite — check the records in this world and try again.</strong>`;
+        fb.innerHTML = `<span style="color:var(--lead);font-weight:700;">Not quite — check the primary records and try again.</span>`;
       }
     });
   });
@@ -481,86 +461,205 @@ function openQuiz() {
 
 function renderWorldDropdown() {
   worldDropdown.innerHTML = WORLDS.map((w) => {
-    const hasSeal = seals.has(w.id);
-    return `
-      <button class="world-opt ${w.id === currentWorld.id ? "active" : ""}" data-wid="${w.id}">
-        <div>
-          <div class="w-title">${esc(w.name)}</div>
-          <div class="w-sub">${esc(w.era)} · ${esc(w.lineLabel)}</div>
-        </div>
-        ${hasSeal ? '<span class="seal-badge">✓ Sealed</span>' : '<span style="color:var(--gold); font-size:12px;">Explore →</span>'}
-      </button>`;
+    const isPhoto = w.id === "scotland";
+    return `<button class="dropdown-item ${w.id === currentWorld.id ? "active" : ""}" data-wid="${w.id}">
+      <div><strong>${esc(w.name)}</strong><small>${esc(w.era)} · ${esc(w.lineLabel)}</small></div>
+      <span class="badge-mini ${isPhoto ? "photo" : "soon"}">${isPhoto ? "★ Photoreal" : "Upgrade Coming"}</span>
+    </button>`;
   }).join("");
-  worldDropdown.querySelectorAll<HTMLButtonElement>("[data-wid]").forEach((b) => {
-    b.addEventListener("click", () => selectWorld(b.dataset.wid as WorldDef["id"]));
+  worldDropdown.querySelectorAll<HTMLButtonElement>("[data-wid]").forEach((btn) => {
+    btn.addEventListener("click", () => enterWorld(btn.dataset.wid as WorldDef["id"], false));
   });
 }
 
-// Virtual Joystick pointer handling
-let joyPointerId: number | null = null;
-const joyMax = 30;
+// Timeline controls
+function setTimelineYear(year: number) {
+  const y = Math.max(1790, Math.min(1940, Math.round(year)));
+  timeSlider.value = String(y);
+  timeYearLabel.textContent = String(y);
+  globe.setYear(y);
+  document.querySelectorAll<HTMLButtonElement>(".era-chip").forEach((c) => {
+    c.classList.toggle("active", Math.abs(Number(c.dataset.year) - y) <= 3);
+  });
+}
+
+function stopTimelinePlay() {
+  if (playTimer !== null) {
+    window.clearInterval(playTimer);
+    playTimer = null;
+    btnTimePlay.textContent = "▶";
+  }
+}
+
+btnTimePlay.addEventListener("click", () => {
+  if (playTimer !== null) {
+    stopTimelinePlay();
+  } else {
+    btnTimePlay.textContent = "⏸";
+    let y = Number(timeSlider.value);
+    if (y >= 1940) y = 1790;
+    playTimer = window.setInterval(() => {
+      y += 2;
+      if (y > 1940) {
+        stopTimelinePlay();
+        return;
+      }
+      setTimelineYear(y);
+    }, 180);
+  }
+});
+
+timeSlider.addEventListener("input", () => {
+  stopTimelinePlay();
+  setTimelineYear(Number(timeSlider.value));
+});
+
+document.querySelectorAll<HTMLButtonElement>(".era-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    stopTimelinePlay();
+    const y = Number(chip.dataset.year);
+    const lat = Number(chip.dataset.lat);
+    const lon = Number(chip.dataset.lon);
+    setTimelineYear(y);
+    globe.focusRegion(lat, lon, 3_400_000);
+  });
+});
+
+// Top & Welcome button bindings
+document.getElementById("btn-enter-globe")!.addEventListener("click", () => {
+  welcomeOverlay.classList.add("hidden");
+  setMode("globe");
+  setTimelineYear(1841);
+});
+
+document.getElementById("btn-enter-scotland-direct")!.addEventListener("click", () => {
+  welcomeOverlay.classList.add("hidden");
+  setMode("globe");
+  setTimelineYear(1841);
+  enterWorld("scotland", true);
+});
+
+document.getElementById("btn-quick-scotland")!.addEventListener("click", () => enterWorld("scotland", true));
+document.getElementById("btn-globe-tree")!.addEventListener("click", openTreeSheet);
+document.getElementById("btn-globe-stories")!.addEventListener("click", () => openStoriesSheet());
+document.getElementById("btn-globe-reset")!.addEventListener("click", () => globe.resetView(true));
+btnGlobeMapmode.addEventListener("click", () => {
+  const on = globe.toggleHistoricalOverlay();
+  btnGlobeMapmode.classList.toggle("active", on);
+});
+
+document.getElementById("btn-back-globe")!.addEventListener("click", () => {
+  setMode("globe");
+  globe.resetView(true);
+});
+document.getElementById("btn-world-switcher")!.addEventListener("click", () => {
+  renderWorldDropdown();
+  worldDropdown.classList.toggle("hidden");
+});
+document.getElementById("btn-world-tree")!.addEventListener("click", openTreeSheet);
+document.getElementById("btn-world-life")!.addEventListener("click", openHowTheyLivedSheet);
+hudQuestPill.addEventListener("click", openQuizSheet);
+document.getElementById("btn-open-quiz")!.addEventListener("click", openQuizSheet);
+btnProximity.addEventListener("click", () => {
+  if (activeProximityNode) openWorldNode(activeProximityNode);
+});
+
+btnWorldAudio.addEventListener("click", () => {
+  if (!scotlandEngine) return;
+  const muted = scotlandEngine.toggleMute();
+  btnWorldAudio.innerHTML = muted ? "🔇<span>Muted</span>" : "🔊<span>Sound</span>";
+});
+
+// Scotland camera presets
+document.querySelectorAll<HTMLButtonElement>(".preset-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    const preset = chip.dataset.preset as "croft" | "dyke" | "glen" | "loch";
+    scotlandEngine?.focusView(preset);
+  });
+});
+
+// NPC Dialogue bindings
+document.getElementById("btn-npc-close")!.addEventListener("click", closeNpcDialogue);
+document.getElementById("btn-npc-replay")!.addEventListener("click", () => {
+  if (activeNpc) scotlandEngine?.playVoice(activeNpc.voiceUrl);
+});
+document.getElementById("btn-npc-records")!.addEventListener("click", () => {
+  if (!activeNpc) return;
+  const npc = activeNpc;
+  showSheet(
+    `PRIMARY RECORD & CITATION · ${npc.name}`,
+    npc.recordTitle,
+    `
+      <span class="conf-badge conf-${npc.confidence}">${npc.confidence}</span>
+      <div class="quote-box">${esc(npc.recordQuote)}</div>
+      <p style="font-size:12.5px;color:#9dc5b7;"><strong>Citation:</strong> ${esc(npc.citation)}</p>
+      <div class="warn-box"><strong>What argues against / limits:</strong> ${esc(npc.whatArguesAgainst)}</div>
+      <p style="font-size:11.5px;color:var(--muted);font-style:italic;">${esc(npc.disclaimer)}</p>
+      ${npc.ancestorId ? `<button id="btn-npc-open-profile" class="btn-primary">View Full Ancestor Profile</button>` : ""}
+    `
+  );
+  document.getElementById("btn-npc-open-profile")?.addEventListener("click", () => {
+    if (npc.ancestorId) openAncestorProfile(npc.ancestorId);
+  });
+});
+
+// Sheet close bindings
+sheetBackdrop.addEventListener("click", closeSheet);
+document.getElementById("btn-sheet-close")!.addEventListener("click", closeSheet);
+
+// Touch Joystick wiring (drives both Scotland & v1 worlds)
+let joyActive = false;
+let joyCenterX = 0;
+let joyCenterY = 0;
 joystickZone.addEventListener("pointerdown", (e) => {
-  e.stopPropagation();
-  joyPointerId = e.pointerId;
+  joyActive = true;
+  const r = joystickZone.getBoundingClientRect();
+  joyCenterX = r.left + r.width / 2;
+  joyCenterY = r.top + r.height / 2;
   joystickZone.setPointerCapture(e.pointerId);
-  updateJoy(e.clientX, e.clientY);
 });
 joystickZone.addEventListener("pointermove", (e) => {
-  if (e.pointerId !== joyPointerId) return;
-  e.stopPropagation();
-  updateJoy(e.clientX, e.clientY);
+  if (!joyActive) return;
+  const maxR = 26;
+  let dx = e.clientX - joyCenterX;
+  let dy = e.clientY - joyCenterY;
+  const d = Math.hypot(dx, dy);
+  if (d > maxR) {
+    dx = (dx / d) * maxR;
+    dy = (dy / d) * maxR;
+  }
+  joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  scotlandEngine?.setJoystick(dx / maxR, dy / maxR);
+  v1Engine?.setJoystick(dx / maxR, dy / maxR);
 });
-const resetJoy = (e: PointerEvent) => {
-  if (e.pointerId !== joyPointerId) return;
-  joyPointerId = null;
+const resetJoy = () => {
+  joyActive = false;
   joystickKnob.style.transform = "translate(0px, 0px)";
-  engine.setJoystick(0, 0);
+  scotlandEngine?.setJoystick(0, 0);
+  v1Engine?.setJoystick(0, 0);
 };
 joystickZone.addEventListener("pointerup", resetJoy);
 joystickZone.addEventListener("pointercancel", resetJoy);
 
-function updateJoy(cx: number, cy: number) {
-  const rect = joystickZone.getBoundingClientRect();
-  const dx = cx - (rect.left + rect.width / 2);
-  const dy = cy - (rect.top + rect.height / 2);
-  const dist = Math.hypot(dx, dy);
-  const clamped = Math.min(dist, joyMax);
-  const angle = Math.atan2(dy, dx);
-  const ox = Math.cos(angle) * clamped;
-  const oy = Math.sin(angle) * clamped;
-  joystickKnob.style.transform = `translate(${ox}px, ${oy}px)`;
-  engine.setJoystick(ox / joyMax, oy / joyMax);
-}
-
-// Wire UI buttons
-document.getElementById("btn-enter-world")!.addEventListener("click", () => {
-  welcomeOverlay.classList.add("hidden");
-  hudTop.classList.remove("hidden");
-  joystickZone.classList.remove("hidden");
-  controlsHint.classList.remove("hidden");
-  updateQuestHud();
-});
-
-document.getElementById("btn-world-picker")!.addEventListener("click", () => {
-  renderWorldDropdown();
-  worldDropdown.classList.toggle("hidden");
-});
-document.getElementById("btn-tree")!.addEventListener("click", () => openFamilyTree("tree"));
-document.getElementById("btn-cinema")!.addEventListener("click", () => openStoryCinema());
-document.getElementById("btn-life")!.addEventListener("click", () => openHowTheyLived());
-document.getElementById("btn-open-quiz")!.addEventListener("click", () => openQuiz());
-btnProximity.addEventListener("click", () => {
-  if (activeProximityNode) openNode(activeProximityNode);
-});
-document.getElementById("sheet-close")!.addEventListener("click", closeSheet);
-sheetBackdrop.addEventListener("click", closeSheet);
-
-// Boot first world behind welcome card
-selectWorld("scotland");
-
 // Register PWA service worker
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+
+// Expose tiny debug hook for automated phone verification screenshots
+(window as any).__GARRETSON_V2__ = {
+  setTimelineYear,
+  enterWorld,
+  openGlobeEventById: (id: string) => {
+    const ev = ALL_GLOBE_EVENTS.find((e) => e.id === id);
+    if (ev) openGlobeEventSheet(ev);
+  },
+  focusScotland: (preset: "croft" | "dyke" | "glen" | "loch") => scotlandEngine?.focusView(preset),
+  tapNpc: (id: string) => {
+    const eng = scotlandEngine as any;
+    const hit = eng?.npcs?.find((n: any) => n.def.id === id);
+    if (hit) scotlandEngine?.activateNpc(hit.def);
+  },
+};
