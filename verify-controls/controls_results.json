@@ -1,0 +1,197 @@
+{
+  "scotland_world_math": {
+    "a_left_push_forward": {
+      "moved_m": 6.2568,
+      "alignment_with_camera_forward": 1,
+      "yaw_before": 0.6,
+      "yaw_after": 0.6,
+      "yaw_change": 0,
+      "pitch_change": 0,
+      "joystick_after_release": [
+        0,
+        0
+      ],
+      "pass": true
+    },
+    "a2_left_push_strafe_right": {
+      "moved_m": 6.2568,
+      "alignment_with_camera_right": 1,
+      "yaw_change": 0,
+      "pass": true
+    },
+    "a3_left_half_never_looks": {
+      "yaw_change": 0,
+      "pitch_change": 0,
+      "pass": true
+    },
+    "b_right_drag_look": {
+      "yaw_before": 0.6,
+      "yaw_after": 0.1968,
+      "yaw_change": -0.4032,
+      "pitch_before": 0.05,
+      "pitch_after": -0.1084,
+      "pitch_change": -0.1584,
+      "moved_m": 0,
+      "taps_fired": 0,
+      "pass": true
+    },
+    "c_both_thumbs_simultaneously": {
+      "moved_m": 4.0415,
+      "yaw_change_while_both_held": -0.3528,
+      "joystick_while_both_held": [
+        0,
+        -1
+      ],
+      "joystick_after_right_thumb_lifted": [
+        0,
+        -1
+      ],
+      "moved_after_right_lift_m": 3,
+      "joystick_after_left_lift": [
+        0,
+        0
+      ],
+      "taps_fired": 0,
+      "pass": true
+    },
+    "c2_left_lift_first": {
+      "moved_after_left_lift_m": 0,
+      "yaw_change_after_left_lift": -0.224,
+      "pass": true
+    },
+    "d_short_right_tap": {
+      "taps_before": 0,
+      "taps_after": 1,
+      "tap_at": [
+        303,
+        562
+      ],
+      "yaw_change": 0,
+      "moved_m": 0,
+      "pass": true
+    },
+    "d2_short_left_tap_no_interact": {
+      "taps_added": 0,
+      "pass": true
+    },
+    "d3_ui_button_touch_ignored": {
+      "yaw_change": 0,
+      "taps_added": 0,
+      "pass": true
+    },
+    "third_person_strafe_facing": {
+      "facing_before": 2.9856,
+      "facing_after": 1.1908,
+      "movement_dir": 1.1908,
+      "facing_error_rad": 0,
+      "camera_yaw_change": 0,
+      "pass": true
+    },
+    "joystick_visual": {
+      "zone_left": "41px",
+      "zone_top": "661px",
+      "active": true,
+      "pointer_events": "none"
+    }
+  },
+  "v1_worldengine_math": {
+    "a_left_push_forward": {
+      "moved_m": 6.2568,
+      "alignment_with_camera_forward": 1,
+      "yaw_before": 0.6,
+      "yaw_after": 0.6,
+      "yaw_change": 0,
+      "pitch_change": 0,
+      "joystick_after_release": [
+        0,
+        0
+      ],
+      "pass": true
+    },
+    "a2_left_push_strafe_right": {
+      "moved_m": 6.2568,
+      "alignment_with_camera_right": 1,
+      "yaw_change": 0,
+      "pass": true
+    },
+    "a3_left_half_never_looks": {
+      "yaw_change": 0,
+      "pitch_change": 0,
+      "pass": true
+    },
+    "b_right_drag_look": {
+      "yaw_before": 0.6,
+      "yaw_after": 0.1824,
+      "yaw_change": -0.4176,
+      "pitch_before": 0.05,
+      "pitch_after": 0.2084,
+      "pitch_change": 0.1584,
+      "moved_m": 0,
+      "taps_fired": 0,
+      "pass": true
+    },
+    "c_both_thumbs_simultaneously": {
+      "moved_m": 4.0404,
+      "yaw_change_while_both_held": -0.3654,
+      "joystick_while_both_held": [
+        0,
+        -1
+      ],
+      "joystick_after_right_thumb_lifted": [
+        0,
+        -1
+      ],
+      "moved_after_right_lift_m": 3,
+      "joystick_after_left_lift": [
+        0,
+        0
+      ],
+      "taps_fired": 0,
+      "pass": true
+    },
+    "c2_left_lift_first": {
+      "moved_after_left_lift_m": 0,
+      "yaw_change_after_left_lift": -0.232,
+      "pass": true
+    },
+    "d_short_right_tap": {
+      "taps_before": 0,
+      "taps_after": 1,
+      "tap_at": [
+        303,
+        562
+      ],
+      "yaw_change": 0,
+      "moved_m": 0,
+      "pass": true
+    },
+    "d2_short_left_tap_no_interact": {
+      "taps_added": 0,
+      "pass": true
+    },
+    "d3_ui_button_touch_ignored": {
+      "yaw_change": 0,
+      "taps_added": 0,
+      "pass": true
+    },
+    "third_person_strafe_facing": {
+      "facing_before": 2.9586,
+      "facing_after": 1.1558,
+      "movement_dir": 1.1558,
+      "facing_error_rad": 0,
+      "camera_yaw_change": 0,
+      "pass": true
+    },
+    "joystick_visual": {
+      "zone_left": "41px",
+      "zone_top": "661px",
+      "active": true,
+      "pointer_events": "none"
+    }
+  },
+  "summary": {
+    "checks": 20,
+    "passed": 20,
+    "failed": []
+  }
+}

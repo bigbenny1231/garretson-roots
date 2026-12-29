@@ -36,6 +36,9 @@ export class WorldEngine {
   private targetPos: THREE.Vector3 | null = null;
   private yaw = 0; // radians, 0 looks toward -Z
   private pitch = -0.18;
+  private targetYaw = 0;
+  private targetPitch = -0.18;
+  private cameraMode: "first" | "third" = "first";
   private joyX = 0;
   private joyY = 0;
   private keys = new Set<string>();
@@ -118,7 +121,7 @@ export class WorldEngine {
   public focusNode(node: WorldNode) {
     const dx = node.x - this.playerPos.x;
     const dz = node.z - this.playerPos.z;
-    this.yaw = Math.atan2(-dx, -dz);
+    this.yaw = this.targetYaw = Math.atan2(-dx, -dz);
   }
 
   public loadWorld(world: WorldDef) {
@@ -215,8 +218,8 @@ export class WorldEngine {
     this.playerPos.set(sx, this.getTerrainHeight(world.id, sx, sz), sz);
     this.targetPos = null;
     this.targetRing.visible = false;
-    this.yaw = 0;
-    this.pitch = -0.14;
+    this.yaw = this.targetYaw = 0;
+    this.pitch = this.targetPitch = -0.14;
     this.nearestNode = null;
     this.onProximityChange(null);
   }
@@ -812,34 +815,47 @@ export class WorldEngine {
     window.addEventListener("keydown", (e) => this.keys.add(e.key.toLowerCase()));
     window.addEventListener("keyup", (e) => this.keys.delete(e.key.toLowerCase()));
 
-    el.addEventListener("pointerdown", (e) => {
-      this.activePointerId = e.pointerId;
-      this.pointerDownPos = { x: e.clientX, y: e.clientY };
-      this.lastDrag = { x: e.clientX, y: e.clientY };
-      this.isDragging = true;
-    });
-
-    el.addEventListener("pointermove", (e) => {
-      if (!this.isDragging || e.pointerId !== this.activePointerId) return;
-      const dx = e.clientX - this.lastDrag.x;
-      const dy = e.clientY - this.lastDrag.y;
-      this.lastDrag = { x: e.clientX, y: e.clientY };
-      this.yaw -= dx * 0.0055;
-      this.pitch = Math.max(-0.55, Math.min(0.28, this.pitch - dy * 0.004));
-    });
-
-    el.addEventListener("pointerup", (e) => {
-      if (e.pointerId !== this.activePointerId) return;
-      this.isDragging = false;
-      this.activePointerId = null;
-      const moveDist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
-      if (moveDist < 10) {
-        this.handleTap(e.clientX, e.clientY);
-      }
-    });
+    el.style.touchAction = "none";
+    this.container.style.touchAction = "none";
+    // Touch / mouse look and taps are routed by TwinStickControls (pointerId-tracked twin-stick).
   }
 
-  private handleTap(clientX: number, clientY: number) {
+  /** Right-thumb / mouse look. */
+  public applyLookDelta(dx: number, dy: number, source: "touch" | "mouse") {
+    const yawSens = source === "touch" ? 0.0058 : 0.0048;
+    const pitchSens = source === "touch" ? 0.0044 : 0.0038;
+    this.targetYaw -= dx * yawSens;
+    this.targetPitch = Math.max(-0.55, Math.min(0.32, this.targetPitch - dy * pitchSens));
+  }
+
+  public setCameraMode(mode: "first" | "third") {
+    this.cameraMode = mode;
+  }
+
+  public toggleCameraMode(): "first" | "third" {
+    this.cameraMode = this.cameraMode === "first" ? "third" : "first";
+    return this.cameraMode;
+  }
+
+  public getCameraMode(): "first" | "third" {
+    return this.cameraMode;
+  }
+
+  public getControlState() {
+    return {
+      x: this.playerPos.x,
+      y: this.playerPos.y,
+      z: this.playerPos.z,
+      yaw: this.yaw,
+      targetYaw: this.targetYaw,
+      pitch: this.pitch,
+      joyX: this.joyX,
+      joyY: this.joyY,
+      mode: this.cameraMode,
+    };
+  }
+
+  public handleTap(clientX: number, clientY: number) {
     if (!this.currentWorld) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(
@@ -882,6 +898,9 @@ export class WorldEngine {
     const t = this.clock.elapsedTime;
 
     if (this.currentWorld) {
+      const k = 1 - Math.exp(-dt * 18);
+      this.yaw += (this.targetYaw - this.yaw) * k;
+      this.pitch += (this.targetPitch - this.pitch) * k;
       this.updateMovement(dt);
       this.updateCamera();
       this.updateEnvironment(dt, t);
@@ -903,15 +922,20 @@ export class WorldEngine {
     if (this.keys.has("d") || this.keys.has("arrowright")) moveRight += 1;
     if (this.keys.has("a") || this.keys.has("arrowleft")) moveRight -= 1;
 
-    if (Math.abs(moveForward) > 0.04 || Math.abs(moveRight) > 0.04) {
+    const inputMag = Math.hypot(moveForward, moveRight);
+    if (inputMag > 0.02) {
       this.targetPos = null;
       this.targetRing.visible = false;
+      // Analog: light push walks, full push jogs, edge sprint.
+      const clamped = Math.min(1, inputMag);
+      const analog = (1.6 + (speed - 1.6) * clamped) * (clamped >= 0.97 || this.keys.has("shift") ? 1.45 : 1);
+      moveForward = (moveForward / inputMag) * (analog / speed);
+      moveRight = (moveRight / inputMag) * (analog / speed);
       const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
       const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
       const dir = new THREE.Vector3()
         .addScaledVector(forward, moveForward)
         .addScaledVector(right, moveRight);
-      if (dir.lengthSq() > 1) dir.normalize();
       this.playerPos.addScaledVector(dir, speed * dt);
     } else if (this.targetPos) {
       const diff = new THREE.Vector3(this.targetPos.x - this.playerPos.x, 0, this.targetPos.z - this.playerPos.z);
@@ -933,6 +957,21 @@ export class WorldEngine {
 
   private updateCamera() {
     const eyeHeight = 2.15;
+    if (this.cameraMode === "third") {
+      // Pulled-back orbit camera behind the explorer (these older scenes have no player avatar).
+      const dist = 5.2;
+      const cp = Math.cos(this.pitch);
+      let cx = this.playerPos.x + Math.sin(this.yaw) * cp * dist;
+      let cy = this.playerPos.y + eyeHeight + 0.6 + Math.sin(this.pitch) * dist;
+      let cz = this.playerPos.z + Math.cos(this.yaw) * cp * dist;
+      if (this.currentWorld) {
+        const g = this.getTerrainHeight(this.currentWorld.id, cx, cz);
+        if (cy < g + 0.8) cy = g + 0.8;
+      }
+      this.camera.position.set(cx, cy, cz);
+      this.camera.lookAt(this.playerPos.x, this.playerPos.y + 1.5, this.playerPos.z);
+      return;
+    }
     this.camera.position.set(this.playerPos.x, this.playerPos.y + eyeHeight, this.playerPos.z);
     const lookTarget = new THREE.Vector3(
       this.camera.position.x - Math.sin(this.yaw) * Math.cos(this.pitch) * 10,

@@ -10,6 +10,7 @@ import { STORY_VIDEOS, WORLDS, type WorldDef, type WorldNode } from "./data/worl
 import { GlobeEngine } from "./globe/GlobeEngine";
 import { PhotorealScotlandWorld } from "./world/PhotorealScotlandWorld";
 import { WorldEngine } from "./world/WorldEngine";
+import { TwinStickControls } from "./world/TwinStickControls";
 
 const ANCESTOR_MAP = new Map<string, Ancestor>(ANCESTORS.map((a) => [a.id, a]));
 
@@ -136,6 +137,8 @@ function setMode(mode: AppMode) {
   worldSubbar.classList.toggle("hidden", isGlobe);
   scotlandPresets.classList.toggle("hidden", !isScot);
   joystickZone.classList.toggle("hidden", isGlobe);
+  document.getElementById("touch-actions")!.classList.toggle("hidden", isGlobe);
+  controls?.resetAll();
 }
 
 function ensureScotlandEngine(): PhotorealScotlandWorld {
@@ -660,39 +663,74 @@ document.getElementById("btn-npc-records")!.addEventListener("click", () => {
 sheetBackdrop.addEventListener("click", closeSheet);
 document.getElementById("btn-sheet-close")!.addEventListener("click", closeSheet);
 
-// Touch Joystick wiring (drives both Scotland & v1 worlds)
-let joyActive = false;
-let joyCenterX = 0;
-let joyCenterY = 0;
-joystickZone.addEventListener("pointerdown", (e) => {
-  joyActive = true;
-  const r = joystickZone.getBoundingClientRect();
-  joyCenterX = r.left + r.width / 2;
-  joyCenterY = r.top + r.height / 2;
-  joystickZone.setPointerCapture(e.pointerId);
+// Twin-stick touch controls: left half = floating move joystick, right half = look drag / tap.
+// Each finger is tracked by pointerId so moving and looking work at the same time.
+const controls = new TwinStickControls({
+  joystickZone,
+  joystickKnob,
+  getTarget: () => {
+    if (appMode === "scotland" && scotlandEngine) return scotlandEngine;
+    if (appMode === "v1-world" && v1Engine) return v1Engine;
+    return null;
+  },
 });
-joystickZone.addEventListener("pointermove", (e) => {
-  if (!joyActive) return;
-  const maxR = 26;
-  let dx = e.clientX - joyCenterX;
-  let dy = e.clientY - joyCenterY;
-  const d = Math.hypot(dx, dy);
-  if (d > maxR) {
-    dx = (dx / d) * maxR;
-    dy = (dy / d) * maxR;
+
+// Camera view toggle (first / third person) + contextual interact button
+const touchActions = document.getElementById("touch-actions")!;
+const btnCameraMode = document.getElementById("btn-camera-mode")!;
+const cameraModeLabel = document.getElementById("camera-mode-label")!;
+const btnInteract = document.getElementById("btn-interact")!;
+const interactLabel = document.getElementById("interact-label")!;
+
+function refreshCameraModeLabel() {
+  const mode =
+    appMode === "scotland" ? scotlandEngine?.getCameraMode() : appMode === "v1-world" ? v1Engine?.getCameraMode() : "first";
+  // Label shows what the button will switch TO.
+  cameraModeLabel.textContent = mode === "third" ? "1st Person" : "3rd Person";
+}
+btnCameraMode.addEventListener("click", () => {
+  if (appMode === "scotland") scotlandEngine?.toggleCameraMode();
+  else if (appMode === "v1-world") v1Engine?.toggleCameraMode();
+  refreshCameraModeLabel();
+});
+btnInteract.addEventListener("click", () => {
+  if (appMode === "scotland" && scotlandEngine) {
+    scotlandEngine.interactNearby();
+  } else if (appMode === "v1-world" && activeProximityNode) {
+    openWorldNode(activeProximityNode);
   }
-  joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  scotlandEngine?.setJoystick(dx / maxR, dy / maxR);
-  v1Engine?.setJoystick(dx / maxR, dy / maxR);
 });
-const resetJoy = () => {
-  joyActive = false;
-  joystickKnob.style.transform = "translate(0px, 0px)";
-  scotlandEngine?.setJoystick(0, 0);
-  v1Engine?.setJoystick(0, 0);
-};
-joystickZone.addEventListener("pointerup", resetJoy);
-joystickZone.addEventListener("pointercancel", resetJoy);
+
+let lastInteractLabel = "";
+window.setInterval(() => {
+  if (appMode === "scotland" && scotlandEngine) {
+    const near = scotlandEngine.getNearbyInteractable();
+    const sheetOpen = !sheet.classList.contains("hidden");
+      if (!sheetOpen) {
+        // Always show the interact button in the world; it lights up when something is in reach.
+        const label = near ? (near.kind === "npc" ? "Talk" : "Inspect") : "Use";
+        if (label !== lastInteractLabel) {
+          interactLabel.textContent = label;
+          btnInteract.title = near ? near.label : "Move closer to a person or record to interact";
+          lastInteractLabel = label;
+        }
+        btnInteract.classList.remove("hidden");
+        btnInteract.classList.toggle("idle", !near);
+      } else {
+        btnInteract.classList.add("hidden");
+        lastInteractLabel = "";
+      }
+  } else if (appMode === "v1-world") {
+    // v1 worlds already show the proximity bar; mirror it on the interact button.
+    btnInteract.classList.remove("hidden");
+    btnInteract.classList.toggle("idle", !activeProximityNode);
+    interactLabel.textContent = "Inspect";
+  } else {
+    btnInteract.classList.add("hidden");
+  }
+  refreshCameraModeLabel();
+}, 250);
+void touchActions;
 
 // Register PWA service worker
 if ("serviceWorker" in navigator) {
@@ -708,6 +746,11 @@ if ("serviceWorker" in navigator) {
     if (ev) openGlobeEventSheet(ev);
   },
   focusScotland: (preset: "croft" | "dyke" | "glen" | "loch") => scotlandEngine?.focusView(preset),
+  controls: () => ({
+    mode: appMode,
+    scotland: scotlandEngine?.getControlState() ?? null,
+    v1: v1Engine?.getControlState() ?? null,
+  }),
   tapNpc: (id: string) => {
     const eng = scotlandEngine as any;
     const hit = eng?.npcs?.find((n: any) => n.def.id === id);

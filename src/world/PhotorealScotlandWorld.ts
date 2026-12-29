@@ -431,40 +431,11 @@ export class PhotorealScotlandWorld {
 
   private bindInputs() {
     const dom = this.renderer.domElement;
+    dom.style.touchAction = "none";
+    this.container.style.touchAction = "none";
 
-    dom.addEventListener("pointerdown", (e) => {
-      this.dragActive = true;
-      this.dragMoved = false;
-      this.downX = e.clientX;
-      this.downY = e.clientY;
-      this.lastPtrX = e.clientX;
-      this.lastPtrY = e.clientY;
-      this.ensureMediaUnlocked();
-    });
-
-    window.addEventListener("pointermove", (e) => {
-      if (!this.dragActive || !this.active) return;
-      const dx = e.clientX - this.lastPtrX;
-      const dy = e.clientY - this.lastPtrY;
-      if (Math.hypot(e.clientX - this.downX, e.clientY - this.downY) > 6) {
-        this.dragMoved = true;
-      }
-      this.lastPtrX = e.clientX;
-      this.lastPtrY = e.clientY;
-      this.targetCamYaw -= dx * 0.0052;
-      const minPitch = this.cameraMode === "first" ? -0.45 : -0.18;
-      const maxPitch = this.cameraMode === "first" ? 0.55 : 0.85;
-      this.targetCamPitch = Math.max(minPitch, Math.min(maxPitch, this.targetCamPitch + dy * 0.0042));
-    });
-
-    window.addEventListener("pointerup", (e) => {
-      if (!this.dragActive) return;
-      this.dragActive = false;
-      if (!this.dragMoved && this.active) {
-        this.handleTap(e.clientX, e.clientY);
-      }
-    });
-
+    // All touch / mouse look & tap routing is done by TwinStickControls (src/world/TwinStickControls.ts),
+    // which tracks each finger by pointerId so the left thumb can move while the right thumb looks.
     window.addEventListener("keydown", (e) => {
       if (!this.active) return;
       const k = e.key.toLowerCase();
@@ -472,6 +443,8 @@ export class PhotorealScotlandWorld {
         this.keys.add(k);
         this.walkTarget = null;
         this.walkMarker.visible = false;
+      } else if (k === "shift") {
+        this.keys.add("shift");
       } else if (k === "v") {
         this.toggleCameraMode();
       }
@@ -481,7 +454,76 @@ export class PhotorealScotlandWorld {
     });
   }
 
-  private handleTap(clientX: number, clientY: number) {
+  /** Right-thumb / mouse look. dx, dy are CSS pixels since the last move. */
+  public applyLookDelta(dx: number, dy: number, source: "touch" | "mouse") {
+    if (!this.active) return;
+    const yawSens = source === "touch" ? 0.0056 : 0.0046;
+    const pitchSens = source === "touch" ? 0.0044 : 0.0038;
+    this.targetCamYaw -= dx * yawSens;
+    const minPitch = this.cameraMode === "first" ? -0.55 : -0.22;
+    const maxPitch = this.cameraMode === "first" ? 0.7 : 0.95;
+    this.targetCamPitch = Math.max(minPitch, Math.min(maxPitch, this.targetCamPitch + dy * pitchSens));
+    this.ensureMediaUnlocked();
+  }
+
+  public getCameraMode(): "first" | "third" {
+    return this.cameraMode;
+  }
+
+  /** Debug snapshot for automated control tests. */
+  public getControlState() {
+    return {
+      x: this.playerPos.x,
+      y: this.playerPos.y,
+      z: this.playerPos.z,
+      yaw: this.camYaw,
+      targetYaw: this.targetCamYaw,
+      pitch: this.camPitch,
+      targetPitch: this.targetCamPitch,
+      joyX: this.joyX,
+      joyY: this.joyY,
+      mode: this.cameraMode,
+      playerFacing: this.chars.player?.facingYaw ?? null,
+      interior: Boolean(this.croft?.isInteriorMode),
+      walkTarget: this.walkTarget ? { x: this.walkTarget.x, z: this.walkTarget.z } : null,
+      ready: this.ready,
+    };
+  }
+
+  /** Nearest NPC or record hotspot within reach, for the on-screen interact button. */
+  public getNearbyInteractable(): { kind: "npc" | "node"; label: string; dist: number } | null {
+    if (!this.ready) return null;
+    let best: { kind: "npc" | "node"; label: string; dist: number; run: () => void } | null = null;
+    const inside = Boolean(this.croft?.isInteriorMode);
+    if (!inside) {
+      for (const npc of this.chars.npcs) {
+        const d = Math.hypot(npc.root.position.x - this.playerPos.x, npc.root.position.z - this.playerPos.z);
+        if (d < 5.0 && (!best || d < best.dist)) {
+          best = { kind: "npc", label: "Talk to " + npc.def.name, dist: d, run: () => this.activateNpc(npc.def) };
+        }
+      }
+    }
+    for (const hs of this.hotspots) {
+      if (hs.interiorOnly !== inside) continue;
+      const d = Math.hypot(hs.pos.x - this.playerPos.x, hs.pos.z - this.playerPos.z);
+      if (d < 4.2 && (!best || d < best.dist)) {
+        best = { kind: "node", label: "Inspect: " + hs.node.title, dist: d, run: () => this.onSelectNode?.(hs.node) };
+      }
+    }
+    this.nearbyAction = best ? best.run : null;
+    return best ? { kind: best.kind, label: best.label, dist: best.dist } : null;
+  }
+
+  private nearbyAction: (() => void) | null = null;
+
+  public interactNearby(): boolean {
+    this.getNearbyInteractable();
+    if (!this.nearbyAction) return false;
+    this.nearbyAction();
+    return true;
+  }
+
+  public handleTap(clientX: number, clientY: number) {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -884,8 +926,9 @@ export class PhotorealScotlandWorld {
   };
 
   private updatePlayerAndCamera(dt: number, elapsed: number) {
-    this.camYaw += (this.targetCamYaw - this.camYaw) * Math.min(1, dt * 10);
-    this.camPitch += (this.targetCamPitch - this.camPitch) * Math.min(1, dt * 10);
+    const lookLerp = 1 - Math.exp(-dt * 18);
+    this.camYaw += (this.targetCamYaw - this.camYaw) * lookLerp;
+    this.camPitch += (this.targetCamPitch - this.camPitch) * lookLerp;
 
     let inX = this.joyX;
     let inY = this.joyY;
@@ -905,12 +948,16 @@ export class PhotorealScotlandWorld {
     const walkSpeed = 4.0;
 
     const inputMag = Math.hypot(inX, inY);
-    if (inputMag > 0.08) {
+    if (inputMag > 0.02) {
       const clamped = Math.min(1, inputMag);
       const nx = inX / inputMag;
       const ny = inY / inputMag;
-      moveX = (fwdX * -ny + rightX * nx) * walkSpeed * clamped;
-      moveZ = (fwdZ * -ny + rightZ * nx) * walkSpeed * clamped;
+      // Analog speed: light push walks (~1.6 m/s), full push jogs (4.0), held at the edge sprints (6.0).
+      // Keyboard input has magnitude 1, so WASD jogs; Shift sprints.
+      let speed = 1.6 + (walkSpeed - 1.6) * clamped;
+      if (clamped >= 0.97 || this.keys.has("shift")) speed = 6.0;
+      moveX = (fwdX * -ny + rightX * nx) * speed;
+      moveZ = (fwdZ * -ny + rightZ * nx) * speed;
       moving = true;
     } else if (this.walkTarget) {
       const dx = this.walkTarget.x - this.playerPos.x;
