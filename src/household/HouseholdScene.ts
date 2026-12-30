@@ -8,7 +8,10 @@ import { OntarioHomestead } from "./OntarioHomestead";
 import { OntarioAnimals } from "./OntarioAnimals";
 import {
   applyModularClothingSwap,
+  applyAntiTilingAndGrime,
   buildRealisticTrees,
+  createIrregularFlagstone,
+  buildGrassTuftGeometry,
   type ModularCharacterSpec,
 } from "./VisualBarHelpers";
 
@@ -455,16 +458,32 @@ export class HouseholdScene {
   }
 
   private buildKailyardAndPath(): void {
-    const stTex = new THREE.TextureLoader().load(this.mediaBase + "textures/castle_wall_slates_diff.jpg"); stTex.colorSpace = THREE.SRGBColorSpace;
-    const stoneMat = new THREE.MeshStandardMaterial({ map: stTex, color: "#736e62", roughness: 0.94, envMapIntensity: 0.55 });
-    for (let i = 0; i < 8; i++) {
-      const z = 2.85 + i * 0.92;
-      const x = 1.55 + i * 0.2 + (i % 2 === 0 ? -0.14 : 0.16);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 9), stoneMat);
-      st.scale.set(1.18, 1, 0.82);
-      st.position.set(x, this.getGroundY(x, z) + 0.03, z);
-      st.rotation.y = i * 0.9;
+    const texLoader = new THREE.TextureLoader();
+    const stTex = texLoader.load(this.mediaBase + "textures/castle_wall_slates_diff.jpg");
+    stTex.wrapS = THREE.RepeatWrapping; stTex.wrapT = THREE.RepeatWrapping; stTex.repeat.set(1.4, 1.4);
+    stTex.colorSpace = THREE.SRGBColorSpace;
+    const stNor = texLoader.load(this.mediaBase + "textures/castle_wall_slates_nor.jpg");
+    stNor.wrapS = THREE.RepeatWrapping; stNor.wrapT = THREE.RepeatWrapping; stNor.repeat.set(1.4, 1.4);
+    const stoneMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+      map: stTex,
+      normalMap: stNor,
+      normalScale: new THREE.Vector2(1.4, 1.4),
+      color: "#7a7468",
+      roughness: 0.94,
+      envMapIntensity: 0.55,
+    }), { grimeHeight: 0.16, grimeStrength: 0.35, noiseScale: 2.6, noiseStrength: 0.22 });
+
+    // Irregular beveled natural flagstones sunk into the grass (never flat uniform discs!)
+    for (let i = 0; i < 9; i++) {
+      const z = 2.75 + i * 0.84;
+      const x = 1.52 + i * 0.19 + (i % 2 === 0 ? -0.15 : 0.17);
+      const rx = 0.30 + ((i * 7) % 4) * 0.045;
+      const rz = 0.24 + ((i * 5) % 4) * 0.038;
+      const st = new THREE.Mesh(createIrregularFlagstone(i + 11, rx, rz), stoneMat);
+      st.position.set(x, this.getGroundY(x, z) - 0.055, z);
+      st.rotation.set(((i % 3) - 1) * 0.045, i * 1.15, ((i % 2) - 0.5) * 0.04);
       st.receiveShadow = true;
+      st.castShadow = true;
       this.scene.add(st);
     }
 
@@ -498,14 +517,14 @@ export class HouseholdScene {
   }
 
   private buildInstancedFoliage(): void {
-    // Alpha-tested crossed-card grass & purple heather (zero sorting cost, organic silhouette!)
-    const grassGeo = makeCrossedCardGeo(0.58, 0.36);
+    // 3D curved tapered grass-blade tufts (zero flat crossed-card stickers, natural Highland/Ontario olive-sage palette!)
+    const grassGeo = buildGrassTuftGeometry();
     const grassMat = new THREE.MeshStandardMaterial({
-      map: makeGrassCardTexture(),
-      alphaTest: 0.36,
+      vertexColors: true,
       side: THREE.DoubleSide,
-      roughness: 0.92,
-      envMapIntensity: 0.78,
+      roughness: 0.88,
+      metalness: 0.0,
+      envMapIntensity: 0.65,
     });
     grassMat.onBeforeCompile = (shader) => {
       shader.uniforms.uGrassWind = this.grassWindUniform;
@@ -513,12 +532,12 @@ export class HouseholdScene {
         .replace("#include <common>", "#include <common>\nuniform float uGrassWind;")
         .replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nfloat gw = sin(uGrassWind * 1.9 + instanceMatrix[3][0] * 0.6 + instanceMatrix[3][2] * 0.5) * 0.06 * uv.y;\ntransformed.x += gw;"
+          "#include <begin_vertex>\nfloat gw = sin(uGrassWind * 1.85 + instanceMatrix[3][0] * 0.65 + instanceMatrix[3][2] * 0.55) * 0.055 * uv.y * uv.y;\ntransformed.x += gw;\ntransformed.z += gw * 0.35;"
         );
     };
-    grassMat.customProgramCacheKey = () => "vb-soft-grass-wind";
+    grassMat.customProgramCacheKey = () => "vb-3d-grass-tufts-v4";
 
-    const grassCount = 2400;
+    const grassCount = 5200;
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
     const gCol = new THREE.Color();
@@ -528,53 +547,36 @@ export class HouseholdScene {
 
     let placed = 0;
     while (placed < grassCount) {
-      const x = (rand() - 0.5) * 44;
-      const z = (rand() - 0.5) * 38;
-      if (Math.abs(x) < 4.35 && Math.abs(z) < 3.25) continue;
-      if (x > -7.5 && x < -3.7 && z > 3.1 && z < 6.1) continue;
-      // Keep worn dirt footpath clear from doorway toward yard
-      const pathDist = Math.abs(x - (1.6 + Math.max(0, z - 2.4) * 0.2));
-      if (z > 2.2 && z < 9.5 && pathDist < 0.9) continue;
+      // Concentrate 68% of tufts within 14m of the house/courtyard for lush foreground density!
+      const near = placed < Math.floor(grassCount * 0.68);
+      const x = near ? (rand() - 0.5) * 24 : (rand() - 0.5) * 44;
+      const z = near ? (rand() - 0.5) * 22 : (rand() - 0.5) * 38;
+      if (Math.abs(x) < 4.15 && Math.abs(z) < 3.05) continue;
+      if (this.setting === "scotland" && x > -7.5 && x < -3.7 && z > 3.1 && z < 6.1) continue;
+      // Leave narrow worn footpath down the center of stepping stones, but let tufts hug the edges!
+      const pathDist = Math.abs(x - (1.58 + Math.max(0, z - 2.4) * 0.19));
+      if (z > 2.3 && z < 9.5 && pathDist < 0.42) continue;
       const y = this.getGroundY(x, z);
       if (y < -0.18) continue;
-      dummy.position.set(x, y - 0.04, z);
-      dummy.rotation.set(0, rand() * Math.PI, 0);
-      const s = 0.65 + rand() * 0.72;
-      dummy.scale.set(s, s * (0.65 + rand() * 0.55), s);
+      dummy.position.set(x, y - 0.015, z);
+      dummy.rotation.set((rand() - 0.5) * 0.18, rand() * Math.PI * 2, (rand() - 0.5) * 0.18);
+      const s = 0.62 + rand() * 0.98;
+      dummy.scale.set(s, s * (0.68 + rand() * 0.65), s);
       dummy.updateMatrix();
       grass.setMatrixAt(placed, dummy.matrix);
-      // Natural color variation (deep moss to warm sunlit olive/straw)
-      gCol.setHSL(0.22 + (rand() - 0.5) * 0.04, 0.36 + rand() * 0.14, 0.44 + rand() * 0.18);
+      // Muted natural olive/sage/straw variation (never bright neon yellow-green!)
+      const isDry = rand() < 0.16;
+      if (isDry) {
+        gCol.setHSL(0.13 + rand() * 0.04, 0.28 + rand() * 0.10, 0.44 + rand() * 0.12);
+      } else {
+        gCol.setHSL(0.22 + (rand() - 0.5) * 0.05, 0.28 + rand() * 0.12, 0.36 + rand() * 0.16);
+      }
       grass.setColorAt(placed, gCol);
       placed++;
     }
     grass.instanceMatrix.needsUpdate = true;
+    if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
     this.scene.add(grass);
-
-    // Subtle white clover & golden buttercup wildflowers scattered across the pasture
-    const flowerGeo = new THREE.CircleGeometry(0.055, 6);
-    flowerGeo.rotateX(-Math.PI * 0.5);
-    const flowerMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, side: THREE.DoubleSide });
-    const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, 180);
-    const fCol = new THREE.Color();
-    let fPlaced = 0;
-    while (fPlaced < 180) {
-      const fx = (rand() - 0.5) * 28;
-      const fz = (rand() - 0.5) * 24;
-      if (Math.abs(fx) < 4.5 && Math.abs(fz) < 3.4) continue;
-      const fy = this.getGroundY(fx, fz);
-      if (fy < -0.1) continue;
-      dummy.position.set(fx, fy + 0.09, fz);
-      dummy.rotation.set((rand() - 0.5) * 0.3, rand() * Math.PI, (rand() - 0.5) * 0.3);
-      const fs = 0.7 + rand() * 0.7;
-      dummy.scale.set(fs, fs, fs);
-      dummy.updateMatrix();
-      flowers.setMatrixAt(fPlaced, dummy.matrix);
-      fCol.set(fPlaced % 3 === 0 ? "#f6d860" : "#f5f2e6");
-      flowers.setColorAt(fPlaced, fCol);
-      fPlaced++;
-    }
-    this.scene.add(flowers);
 
     // Soft feathered damp worn earth & subtle puddle sheen outside doorway (zero hard rim!)
     const pc = document.createElement("canvas"); pc.width = 128; pc.height = 128;
@@ -653,7 +655,7 @@ export class HouseholdScene {
       {
         person: personA,
         roleLabel: "Lot 5, Con. 2 · Aldborough, 1850s",
-        portraitUrl: undefined as string | undefined,
+        portraitUrl: this.mediaBase + "npc_nancy.jpg",
         spokenLine:
           "I am Nancy (Ann) McLean, daughter of Dugald McLean and Annabella McPherson (likely born in Kilmartin Parish, Scotland, abt. 1820–1824). Around 1848 I married John Kennedy, and we cleared this homestead at Lot 5, Concession 2 in Aldborough Township, Elgin County, Ontario, raising our six children.",
         startPos: [-1.42, 0.56] as [number, number],
@@ -667,7 +669,7 @@ export class HouseholdScene {
       {
         person: personB,
         roleLabel: "Farmer · Lot 5, Con. 2, Aldborough",
-        portraitUrl: undefined as string | undefined,
+        portraitUrl: this.mediaBase + "npc_john_kennedy.jpg",
         spokenLine:
           "I am John Kennedy, born in Scotland about 1811 to 1817 — my exact Scottish parish and parents remain unproven in records. On this Aldborough Township farm near Clachan and Lake Erie, Nancy and I cleared the maple and beech woods, fenced our wheat field, and raised Donald, Mary, Dougald, Margaret, Roderick, and Malcolm John.",
         startPos: [2.25, 3.35] as [number, number],

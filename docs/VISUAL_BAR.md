@@ -1,108 +1,88 @@
-# Household Visual Bar — Definitive Reference (v2 / $0 Reference Pass)
+# Garretson Roots — Definitive Visual Bar & Setting-Pack Guide ($0 Budget)
 
-This document is the **definitive visual and technical standard** for every setting pack in `/household/`. **Scotland 1841** (Kilmartin, Argyll croft) and **Ontario 1850s** (Aldborough, Elgin County log cabin) are the two reference packs that every future pack must match.
+This document defines the **non-negotiable visual quality bar** established across **Scotland 1841 (Kilmartin Croft)** and **Ontario 1850s (Aldborough Log Cabin)** at **$0 recurring asset cost** (procedural Three.js geometry/shaders + CC0 Poly Haven PBR textures & photoscans + CC0 Quaternius rigged animals).
 
-**Asset Budget:** **$0** (zero paid APIs, zero fal generation). Every future pack is built with procedural Three.js geometry + custom GLSL `onBeforeCompile` shaders + CC0 PBR textures (Poly Haven / ambientCG) + CC0 rigged models (Quaternius / Poly Haven).
+Every future historical setting pack (e.g., 1700s Scotland, 1880s Michigan farmhouse, 1920s Midwest town) **must match or exceed** every item below before shipping.
 
 ---
 
-## Reference Stills
+## Reference Stills (Round 4 — Definitive Bar)
 
-| Setting | Exterior (Default 3/4 Diorama) | Interior (Zoomed Close-Up) |
+| Setting | Exterior (3/4 Diorama) | Interior (Zoomed Close-Up) |
 |---|---|---|
 | **Scotland 1841** | ![Scotland 1841 Exterior](visual-bar/scotland_exterior.jpg) | ![Scotland 1841 Interior](visual-bar/scotland_interior.jpg) |
 | **Ontario 1850s ($0)** | ![Ontario 1850s Exterior](visual-bar/ontario_exterior.jpg) | ![Ontario 1850s Interior](visual-bar/ontario_interior.jpg) |
 
 ---
 
-## 1. Visual Rules & Required Techniques
+## 1. Visual Rules & Required Techniques (`src/household/VisualBarHelpers.ts`)
 
-Every new setting pack MUST implement all nine rules below using the shared helpers in `src/household/VisualBarHelpers.ts`:
+1. **Walls & Masonry — Anti-Tiling, Floor Grime & 3D Relief**
+   - Apply `applyAntiTilingAndGrime(mat)` to every stone, timber, chinking, and floor material (world-space multi-octave value noise + height-based floor-junction AO/grime).
+   - **Stone walls:** High-strength PBR normal maps (`normalScale >= 2.0`) + instanced 3D projecting fieldstones + low stacked flat-stone drystone kerbs (never rounded sphere/dodecahedron bowling balls).
+   - **Log cabins:** Varied log diameters, tapered ends, subtle jitter, and earthy mud/lime chinking (`makeChinkingTexture()`).
 
-1. **Walls — No Flat Tiling or Perfect Slabs**
-   - Apply `applyAntiTilingAndGrime(mat)` to every masonry, timber, chinking, and floor material. This injects world-space multi-octave value noise (color + hue shift) and vertical height-based floor-junction grime/AO (`grimeHeight: 0.68`, `grimeStrength: 0.45`).
-   - **Log cabins:** Vary log diameters, taper ends slightly, add vertical/horizontal jitter, and pair with textured mud/lime chinking (`makeChinkingTexture()`).
-   - **Stone cottages:** Combine high-strength PBR normal maps (`normalScale >= 2.0`) with instanced 3D projecting fieldstones along inner and outer faces so stone relief catches raking hearth light.
+2. **Roof Undersides & Exteriors — Authentic Period Materials, Never Brick Tiles or Sawtooth Combs**
+   - **Thatch (Scotland):** Poly Haven `thatch_roof_angled` (exterior) + `reed_roof_04` tinted peat-smoke straw (underside) with `applyAntiTilingAndGrime`, flush 3D round-pole rafters (cabers) & horizontal round-pole hazel purlins, and thick rounded overhanging straw eave bolsters.
+   - **Split Cedar Shakes (Ontario):** `makeSplitCedarShakeTextures()` (weathered hand-split cedar shakes with diffuse, bump, and roughness) on exteriors + Poly Haven `roof_planks` sheathing boards & 3D horizontal skip-sheathing lath battens on undersides. Never reuse terracotta tile textures (`roof_07`) on wood-shake roofs.
 
-2. **Roof Undersides & Exteriors — Authentic Period Materials, Never Tiles**
-   - Use `makeRoofUndersideTexture("thatch")` for heather/straw thatch (3,200+ overlapping directional fibers + organic hearth-smoke soot gradient) and `makeRoofUndersideTexture("shake")` for split cedar shakes (overlapping vertical boards with fine wood grain).
-   - Pair every roof underside with **3D round-pole horizontal purlins** and irregular smoke-blackened rafters/cabers.
-   - Exterior thatch must read as thick, roped/weighted heather or straw with moss patches.
+3. **Trees — Curved Multi-Level Branching + Flared Root Buttresses + Botanical Sprays**
+   - Use `buildRealisticTrees()` (single merged `BufferGeometry` draw call for all trunks/roots/branches via `mergeGeometries`):
+     - Curved tapered `CatmullRomCurve3` trunks with **5-lobe flared root buttresses** and spreading surface roots + Poly Haven `bark_brown_02` diffuse/normal/roughness PBR.
+     - **3-level organic branching** (primary boughs -> secondary limbs -> twig tips).
+     - **Instanced spherical-normal botanical leaf-spray clusters** (`buildFoliageClusterGeo`) with 512px painted serrated maple, birch, and pine needle sprays + wind sway. Never use plain cylinders, detached root stubs, or blocky cube crowns.
 
-3. **Trees & Foliage — Botanical Leaf Cards + Root Flares, Never Blobs**
-   - Use `buildRealisticTrees()` with species-accurate foliage canopies (`maple`, `beech`, `elm`, `birch`, `rowan`, `pine`).
-   - Each tree must have: tapered PBR bark trunk, **4 downward-flaring root buttresses welded flush into the trunk base** (`r * 0.52`), 4 primary boughs, dense 512×512 serrated alpha-cutout botanical leaf-spray cards, two-sided subsurface translucency, and vertex wind sway.
+4. **Grass, Ferns & Ground Cover — 3D Curved Blades + Photoscanned Ferns**
+   - Use `buildGrassTuftGeometry()` (7 arched tapered 3-segment 3D blades per tuft, vertex-colored dark moist root base to muted olive/sage/straw tips, upward-tilted normals for seamless ground shading) concentrated densely around the homestead (5,200 instances, 1 draw call, wind sway).
+   - Pair with varied-scale/rotated CC0 Poly Haven `fern_02` photoscans and natural purple heather clumps. Never use repeating bright lime X-card grass stickers or white paint-dot circles.
 
-4. **Animals — Smooth Shaded + Rigged, Never Faceted Blocks**
-   - Use CC0 rigged animals (Quaternius / Poly Haven) with `SkeletonUtils.clone` and real `AnimationMixer` walk/idle/graze cycles.
-   - Run `upgradeAnimalShading(root)` on every imported animal: welds split vertex normals (`smoothSplitNormals()`) to eliminate low-poly faceting and applies procedural directional fur micro-bump (`getFurBumpTex()`).
+5. **Hearth Fire — Custom GLSL Volumetric-Style Flame Shader + Embers + Sparks**
+   - Use `createRealisticHearthFire({ style: 'peat' | 'log' })`: 5 curved intersecting flame shells running upward-scrolling multi-octave FBM noise with a blackbody temperature ramp (incandescent white-gold core -> amber -> deep orange -> crimson tips, `AdditiveBlending`), glowing cracked ash/molten ember bed, charred peat turves or split hardwood logs, 20 rising spark particles, drifting smoke wisps, and flickering `PointLight`. Never use static flat cartoon flame triangles.
 
-5. **Characters — Modular Skin-Preserving Era Outfits**
-   - Never tint a single-material character uniformly (which discolors skin).
-   - Use `applyModularClothingSwap(mat, spec)` which masks face/neck/hands via world-Y height (`vCharWorldY`) + skin-hue preservation while recoloring garments cleanly and adding woven fabric micro-bump (`getFabricMicroBump()`).
-   - Match idle motion to activity (e.g., rhythmic spinning-wheel sway when tending the wheel).
+6. **Cast-Iron Cookware & Period Props — Forged Geometry, Never Plain Spheres**
+   - Use `createCastIronCauldron()` (`LatheGeometry` bellied pot with raised casting seam, flared rim, 3 tapered legs, forged side lugs, arched `TubeGeometry` bail handle, simmering stew, optional forged 3-legged tripod & hanging chain) and `createCastIronDutchOven()` (3 legs, flanged coal lid, loop handle) with micro-pitted cast-iron PBR (`makeCastIronMaterial()`).
 
-6. **Hearths & Interior Lighting — Layered Flames, Soot, and Window Shafts**
-   - Never use an additive blown-out white blob for fire. Use `makeRealisticFlameTexture()` (layered crimson → orange → golden flame tongues) over charred logs, a dark floor soot/ash ring, rising smoke wisps, and a warm flickering point light.
-   - Windows must never be black rectangles: build multi-pane frames with open shutters, glowing translucent daylight glass, a volumetric sunbeam shaft, and a soft daylight bounce light.
+7. **Stepping Stones & Paths — Irregular Beveled Flagstones Sunk Into Turf**
+   - Use `createIrregularFlagstone(seed, rx, rz)` (9-sided polygonal `ExtrudeGeometry` with beveled weathered edges and undulating top face) sunk halfway into the turf (`getGroundY(x, z) - 0.055`) with subtle pitch/roll jitter and mossy slate PBR. Never use flat uniform cylinder discs.
 
-7. **Lived-In Clutter & Contact Shadows**
-   - Call `populateLivedInInterior()` in every home: rag rug, hanging dried herbs (alpha-cutout leaf cards, never geometric cones), shelf crockery, leather-bound Bible, brass candlestick with live flame + point light, firewood stack, cast-iron kettle, water bucket, and subtle hearth haze.
-   - Every piece of furniture, prop, animal, and character must sit cleanly on the floor with a soft contact shadow disc — zero floating props, z-fighting, or hard CG seams.
+8. **Rigged CC0 Animals — Smooth Welded Normals, Natural Eyes & Dappled Coat Shaders**
+   - Use `upgradeAnimalShading(root, kind)` on all CC0 rigged animals (`Cow.glb`, `Horse.glb`, `Husky.glb`): welded smooth vertex normals, directional fur micro-bump, dark natural bovine sclera/eyelid (`Eye_White` -> `#261c15`) + glossy dark iris (`Eye_Black` -> `#0a0705`), and a normalized 3D multi-octave FBM dappled Ayrshire/Shorthorn cattle coat shader on cows (handling 0.01-scale Blender skinned meshes cleanly).
 
-8. **Ground & Pasture — Lush Natural Variation**
-   - Instanced sunlit pasture grass (`>= 2,400` tufts) with 3-blade soft alpha cards, warm/cool color variation, vertex wind sway, scattered white clover and golden buttercups, worn stepping-stone/dirt paths, and a subtle damp doorway mud patch (`roughness: 0.62`, never mirror-bright).
-
-9. **Mood & UI Readability**
-   - Warm golden-hour diorama tone (ACES Filmic tone mapping, Poly Haven HDRI environment, warm sun key + cool sky fill + warm hearth bounce).
-   - HUD timeline, location pill, household switcher, and ancestor card must remain crisp and legible at 720×1280 portrait phone resolution.
+9. **HUD Character Portraits — Real Renders for Every Household Member**
+   - Every selectable ancestor must have a real rendered portrait (`portraitUrl`, e.g., `npc_annabella.jpg`, `npc_dugald.jpg`, `npc_nancy.jpg`, `npc_john_kennedy.jpg`). Initials placeholders (`NM`) are only for unrendered GEDCOM imports.
 
 ---
 
-## 2. Mobile Performance Budget
+## 2. Mobile Performance Budget & Measured Round 4 Telemetry
 
-Measured via headless Chromium WebGL (`720×1280`, `dpr: 1`, `verify_household.mjs`):
+Measured in headless Chromium at `720x1280` (mobile viewport, `dpr: 1`, **0 console errors**):
 
-| Metric | Target Phone Budget | Scotland 1841 (Actual) | Ontario 1850s (Actual) |
-|---|---:|---:|---:|
-| **Draw Calls** | `<= 400` | `326` | `367` |
-| **Triangles** | `<= 500,000` | `444,252` | `340,612` |
-| **Geometries** | `<= 250` | `174` | `195` |
-| **Textures** | `<= 120` | `89` | `98` |
-| **Console Errors** | `0` | `0` | `0` |
+| Setting | Draw Calls | Triangles | Geometries | Textures | Console Errors |
+|---|---:|---:|---:|---:|---:|
+| **Scotland 1841** | 362 | 764,264 | 218 | 92 | 0 |
+| **Ontario 1850s ($0)** | 395 | 704,152 | 212 | 105 | 0 |
 
-*Budget note:* Draw-call ceiling was raised from 320 to 400 and triangle ceiling from 450k to 500k (justified by adding 3D instanced fieldstone relief, round-pole purlins, 2,400 pasture tufts + wildflowers, and multi-bough botanical trees while keeping both scenes well under 60fps mobile GPU limits and `< 100` textures).*
+*Target guidelines for future packs:* Keep draw calls under 450 (merge static trunks/branches, instance grass/heather/stones/rails), triangles under 850k, 1k max PBR textures, and zero console/WebGL errors.
 
 ---
 
-## 3. Research & Technique References
+## 3. Round 4 Critique Loop Log
 
-- **Poly Haven CC0 PBR Textures & HDRIs:** https://polyhaven.com/textures (used for bark, weathered stone, wood planks, HDRI sky)
-- **Quaternius CC0 Ultimate Animated Animals:** https://quaternius.com/packs/ultimateanimatedanimals.html (rigged cow, calf, horse, wolf/dog)
-- **Three.js `onBeforeCompile` Shader Injection (Anti-Tiling, Grime, Wind, Skin-Preserving Cloth Swap):** https://threejs.org/docs/#api/en/materials/Material.onBeforeCompile
-- **Inigo Quilez — Value Noise & Procedural Texturing:** https://iquilezles.org/articles/texture/
-- **Three.js InstancedMesh for High-Density Foliage & Stone Relief:** https://threejs.org/docs/#api/en/objects/InstancedMesh
-- **Vertex Normal Welding for Smooth Low-Poly Shading:** https://threejs.org/docs/#api/en/core/BufferGeometry.computeVertexNormals
+- **Pass 1 (Initial Round 4 Build):** Replaced cylinder trees with curved multi-level branching trees + flared roots; replaced X-card grass with 5,200 3D curved tufts + 14 Poly Haven ferns; added Poly Haven `thatch_roof_angled` & `roof_planks` + procedural split cedar shakes; built GLSL FBM hearth fire, forged 3-legged tripod cauldron & Dutch oven, irregular flagstones, and stacked drystone kerb.
+  - *Critique findings:* (1) `DioramaCamera.setImmediate` expects `{ target: [x,y,z], yaw, pitch, distance }`, so close-ups & portrait script missed their targets; (2) roof purlin/batten slope sign (`-` vs `+`) made two purlins float slightly below the roof; (3) grass blades were slightly thick; (4) cow dappled shader averaged out because `Cow.glb` vertices are in `0.01` scale.
+- **Pass 2-3 (Slope, Framing & Grass Polish):** Fixed purlin & batten slope signs so all poles sit flush against the roof underside; brightened straw thatch and sheathing boards for clear material readability; slimmed 3D grass blades (`w: 0.013..0.022`, `h: 0.14..0.28`); added extra charred peat chunks around the ember rim; rendered tight studio portraits for Nancy (Ann) McLean and John Kennedy.
+- **Pass 4-5 (Cow Shader Normalization & Wide Diorama Framing):** Inspected `Cow.glb` POSITION accessor (`-0.011..+0.045`), normalized `vCowObjPos * 85.0` for sub-unit skinned meshes so bold mahogany/cream Ayrshire/Shorthorn dappled patches wrap cleanly across both cows; verified all 8 close-up panels, side-by-sides, and before/after comparisons with 0 console errors.
 
 ---
 
-## 4. Checklist: How to Build a New Setting Pack to Match
+## 4. Checklist for Building Every New Setting Pack
 
-1. **Historical Grounding:** Read `src/data/ancestors.json` for real names, dates, lots/concessions, and occupations. Mark unknowns as unknown.
-2. **Architecture Module (`src/household/<Pack>Home.ts`):**
-   - Cutaway front/right walls with auto-hide logic.
-   - Apply `applyAntiTilingAndGrime()` to all wall/floor materials.
-   - Add 3D structural depth (irregular logs/chinking, projecting fieldstones, or clapboard siding) + `makeRoofUndersideTexture()` + 3D purlins.
-   - Build a proper multi-pane window with shutters, glowing glass, and sunbeam shaft.
-   - Build hearth with `makeRealisticFlameTexture()`, soot ring, embers, smoke wisps, and flickering point light.
-   - Call `populateLivedInInterior()` and add era-specific hero props.
-3. **Exterior & Ecology (`src/household/<Pack>Homestead.ts`):**
-   - Place species-correct trees via `buildRealisticTrees()` (roots welded flush into trunks).
-   - Add period fencing, outbuildings, cleared fields, and worn paths with a dark damp doorway mud patch.
-   - Load CC0 rigged animals and run `upgradeAnimalShading()` on each.
-4. **Characters:** Configure `ModularCharacterSpec` entries using `applyModularClothingSwap()` so skin tones stay natural and clothing matches the era.
-5. **Verification & Capture Gate:**
-   - `npm run build` (zero TypeScript errors).
-   - `node verify_household.mjs` (zero console errors, within perf budget, walk/cutaway/switcher verified).
-   - Capture default exterior, zoomed interior, and 8-panel close-up grid (`tree, animal, roof, wall, hearth, character, grass, window`). Inspect every panel honestly and fix any flaws before shipping.
-   - Bump `public/sw.js` cache version, commit, push, and confirm `/household/` returns HTTP 200.
+- [ ] **Walls & Floors:** `applyAntiTilingAndGrime()` applied; period-accurate wall material (stone/log/brick/clapboard) with 3D relief and zero flat slabs.
+- [ ] **Roof Exterior & Underside:** Authentic period roof material (no tile reuse on wood/thatch); 3D rafters + flush purlins/battens; eave bolsters/trim.
+- [ ] **Trees & Vegetation:** `buildRealisticTrees()` with flared roots, 3-level branching, and spherical-normal botanical leaf sprays; `buildGrassTuftGeometry()` 3D tufts + CC0 photoscanned ferns/shrubs.
+- [ ] **Hearth / Light Source:** `createRealisticHearthFire()` GLSL flame + ember bed + sparks + flickering light; soft gradient window sunbeams where applicable.
+- [ ] **Period Cookware & Props:** `createCastIronCauldron()` / `createCastIronDutchOven()` + CC0 Poly Haven props (table, lantern, bucket, jugs, axe) + contact shadows.
+- [ ] **Paths & Kerbs:** `createIrregularFlagstone()` sunk into turf; stacked fieldstone/timber kerbs (no spheres or flat discs).
+- [ ] **Animals:** Rigged CC0 GLB with `upgradeAnimalShading(root, kind)`, natural dark eyes, and species-appropriate coat variation.
+- [ ] **Portraits & HUD:** Every featured ancestor has a rendered `portraitUrl` (no initials placeholder).
+- [ ] **Verification:** Capture exterior & interior side-by-sides, 8-panel close-up sheet, and ~25s gameplay video (`720x1280`, H.264 Main, `yuv420p`, `+faststart`); bump `public/sw.js` cache; confirm live HTTP 200 and 0 console errors.

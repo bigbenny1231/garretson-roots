@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export interface ModularCharacterSpec {
   id: string;
@@ -108,95 +109,779 @@ export function getContactShadowTex(): THREE.CanvasTexture {
   if (_contactTex) return _contactTex;
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(64, 64, 12, 64, 64, 62);
-  g.addColorStop(0, "rgba(10, 7, 4, 0.68)");
-  g.addColorStop(0.55, "rgba(14, 10, 6, 0.36)");
-  g.addColorStop(1, "rgba(14, 10, 6, 0.0)");
+  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+  g.addColorStop(0, "rgba(10, 8, 5, 0.72)"); g.addColorStop(0.55, "rgba(10, 8, 5, 0.34)"); g.addColorStop(1, "rgba(10, 8, 5, 0.0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
-  _contactTex = new THREE.CanvasTexture(c); return _contactTex;
+  _contactTex = new THREE.CanvasTexture(c);
+  return _contactTex;
 }
 
 export function addContactShadow(
   parent: THREE.Group, x: number, y: number, z: number, sx: number, sz: number, opacity = 0.68
-): THREE.Mesh {
+): void {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(sx, sz),
     new THREE.MeshBasicMaterial({ map: getContactShadowTex(), transparent: true, opacity, depthWrite: false })
   );
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m;
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); parent.add(m);
 }
 
 export function makeRagRugTexture(palette: string[]): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 256; c.height = 160;
-  const ctx = c.getContext("2d")!; const stripes = 26; const sh = c.height / stripes;
-  for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(0, i * sh, c.width, sh + 1);
-    ctx.fillStyle = "rgba(0,0,0,0.14)";
-    for (let x = (i % 2) * 4; x < c.width; x += 8) ctx.fillRect(x, i * sh, 3, sh);
+  const ctx = c.getContext("2d")!;
+  for (let y = 0; y < 160; y += 6) {
+    ctx.fillStyle = palette[(Math.floor(y / 6) * 3) % palette.length]; ctx.fillRect(0, y, 256, 6);
+    ctx.fillStyle = "rgba(20,14,10,0.16)";
+    for (let x = (y % 12); x < 256; x += 10) ctx.fillRect(x, y, 4, 5);
   }
-  ctx.strokeStyle = "rgba(25,18,12,0.45)"; ctx.lineWidth = 8; ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
 export function makeChinkingTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 256; c.height = 64;
-  const ctx = c.getContext("2d")!; ctx.fillStyle = "#7a6d59"; ctx.fillRect(0, 0, 256, 64);
-  for (let i = 0; i < 650; i++) {
-    const x = (i * 37) % 256; const y = (i * 53) % 64; const r = 2 + (i % 7);
-    ctx.fillStyle = i % 3 === 0 ? "rgba(52,42,30,0.34)" : i % 3 === 1 ? "rgba(154,140,118,0.24)" : "rgba(96,82,64,0.26)";
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  const ctx = c.getContext("2d")!; ctx.fillStyle = "#8a7b66"; ctx.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 900; i++) {
+    const x = (i * 53) % 256; const y = (i * 29) % 64;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(62,50,36,0.34)" : i % 3 === 1 ? "rgba(155,142,122,0.28)" : "rgba(44,35,25,0.26)";
+    ctx.fillRect(x, y, 4 + (i % 6), 2 + (i % 3));
   }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(4, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
+/**
+ * High-resolution weathered hand-split cedar shake PBR set (diffuse + bump + roughness).
+ * Eliminates brick/terracotta tile look on Ontario 1850s log cabins!
+ */
+export function makeSplitCedarShakeTextures(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const W = 512, H = 512;
+  const cDiff = document.createElement("canvas"); cDiff.width = W; cDiff.height = H;
+  const cBump = document.createElement("canvas"); cBump.width = W; cBump.height = H;
+  const cRough = document.createElement("canvas"); cRough.width = W; cRough.height = H;
+  const dCtx = cDiff.getContext("2d")!;
+  const bCtx = cBump.getContext("2d")!;
+  const rCtx = cRough.getContext("2d")!;
+
+  dCtx.fillStyle = "#2b2119"; dCtx.fillRect(0, 0, W, H);
+  bCtx.fillStyle = "#303030"; bCtx.fillRect(0, 0, W, H);
+  rCtx.fillStyle = "#e8e8e8"; rCtx.fillRect(0, 0, W, H);
+
+  let seed = 1852;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  const courses = 8;
+  const courseH = H / courses;
+  const tones = [
+    [98, 79, 63],
+    [84, 68, 54],
+    [110, 91, 74],
+    [76, 65, 55],
+    [92, 78, 66],
+    [68, 57, 48],
+    [104, 88, 73],
+  ];
+
+  for (let row = 0; row < courses; row++) {
+    const y0 = row * courseH;
+    let x = -Math.floor(rnd() * 28);
+    while (x < W) {
+      const sw = 28 + Math.floor(rnd() * 34); // irregular hand-split widths
+      const [r, g, b] = tones[Math.floor(rnd() * tones.length)];
+      const j = (rnd() - 0.5) * 18;
+      const cr = Math.max(35, Math.min(150, Math.round(r + j)));
+      const cg = Math.max(30, Math.min(135, Math.round(g + j * 0.9)));
+      const cb = Math.max(25, Math.min(120, Math.round(b + j * 0.85)));
+
+      // Vertical gradient along each shake (darker near upper overlap, weathered silver-brown near butt)
+      const grad = dCtx.createLinearGradient(0, y0, 0, y0 + courseH);
+      grad.addColorStop(0, `rgb(${Math.round(cr * 0.62)},${Math.round(cg * 0.62)},${Math.round(cb * 0.64)})`);
+      grad.addColorStop(0.28, `rgb(${cr},${cg},${cb})`);
+      grad.addColorStop(0.92, `rgb(${Math.min(165, Math.round(cr * 1.08))},${Math.min(150, Math.round(cg * 1.08))},${Math.min(135, Math.round(cb * 1.1))})`);
+      grad.addColorStop(1, `rgb(${Math.round(cr * 0.45)},${Math.round(cg * 0.45)},${Math.round(cb * 0.45)})`);
+      dCtx.fillStyle = grad;
+      dCtx.fillRect(x + 1, y0, sw - 2, courseH - 2);
+
+      // Bump: sloped thickness toward bottom butt edge
+      const bGrad = bCtx.createLinearGradient(0, y0, 0, y0 + courseH);
+      bGrad.addColorStop(0, "#505050");
+      bGrad.addColorStop(0.88, "#d8d8d8");
+      bGrad.addColorStop(1, "#181818");
+      bCtx.fillStyle = bGrad;
+      bCtx.fillRect(x + 1, y0, sw - 2, courseH - 2);
+
+      // Hand-split vertical cedar grain & split checks
+      for (let gx = x + 3; gx < x + sw - 2; gx += 3) {
+        const dark = rnd() > 0.45;
+        dCtx.strokeStyle = dark ? "rgba(26,18,12,0.28)" : "rgba(170,152,130,0.18)";
+        dCtx.lineWidth = 1;
+        dCtx.beginPath();
+        dCtx.moveTo(gx, y0 + 1);
+        dCtx.lineTo(gx + (rnd() - 0.5) * 2.5, y0 + courseH - 3);
+        dCtx.stroke();
+
+        bCtx.strokeStyle = dark ? "rgba(40,40,40,0.4)" : "rgba(230,230,230,0.3)";
+        bCtx.beginPath();
+        bCtx.moveTo(gx, y0 + 1);
+        bCtx.lineTo(gx + (rnd() - 0.5) * 2.0, y0 + courseH - 3);
+        bCtx.stroke();
+      }
+
+      // Deep dark butt-edge shadow line under every course
+      dCtx.fillStyle = "rgba(14, 10, 6, 0.78)";
+      dCtx.fillRect(x, y0 + courseH - 3, sw, 3);
+      // Irregular vertical split gap between shakes
+      dCtx.fillStyle = "rgba(16, 11, 7, 0.85)";
+      dCtx.fillRect(x, y0, 2, courseH);
+      bCtx.fillStyle = "#121212";
+      bCtx.fillRect(x, y0, 2, courseH);
+
+      // Roughness variation
+      const rv = 205 + Math.floor(rnd() * 38);
+      rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      rCtx.fillRect(x + 1, y0, sw - 2, courseH - 2);
+
+      x += sw;
+    }
+  }
+
+  const prep = (canvas: HTMLCanvasElement, isColor: boolean) => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3.2, 2.0);
+    t.anisotropy = 4;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: prep(cDiff, true), bumpMap: prep(cBump, false), roughnessMap: prep(cRough, false) };
+}
+
 export function makeRoofUndersideTexture(kind: "thatch" | "shake"): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 512; c.height = 512;
   const ctx = c.getContext("2d")!;
+  let seed = kind === "thatch" ? 1841 : 1852;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
   if (kind === "thatch") {
-    ctx.fillStyle = "#221810"; ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 3200; i++) {
-      const x = (i * 79) % 512; const y = (i * 131) % 512; const len = 34 + (i % 46); const lean = ((i % 11) - 5) * 1.4;
-      ctx.strokeStyle = i % 5 === 0 ? "#4d3c28" : i % 5 === 1 ? "#3a2b1c" : i % 5 === 2 ? "#5e4a32" : i % 5 === 3 ? "#2b2016" : "#1a130c";
-      ctx.lineWidth = 1.2 + (i % 3) * 0.65;
+    // Bundled straw & heather thatch over rough turf divots + peat-smoke patina
+    ctx.fillStyle = "#2b2015"; ctx.fillRect(0, 0, 512, 512);
+    // Horizontal bundled straw layers (staggered sheaves)
+    for (let row = 0; row < 12; row++) {
+      const y0 = row * 44;
+      ctx.fillStyle = row % 2 === 0 ? "rgba(74,56,36,0.35)" : "rgba(56,42,27,0.35)";
+      ctx.fillRect(0, y0, 512, 42);
+      ctx.fillStyle = "rgba(18,12,7,0.45)";
+      ctx.fillRect(0, y0 + 40, 512, 4);
+    }
+    // Thousands of fine bundled straw/heather stalks running down the slope
+    for (let i = 0; i < 6500; i++) {
+      const x = rnd() * 512;
+      const y = rnd() * 512;
+      const len = 16 + rnd() * 32;
+      const lean = (rnd() - 0.5) * 6;
+      const palette = ["#6e583b", "#59452d", "#7d6646", "#463522", "#8a724e", "#362819"];
+      ctx.strokeStyle = palette[Math.floor(rnd() * palette.length)];
+      ctx.lineWidth = 0.8 + rnd() * 1.1;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean, y + len); ctx.stroke();
     }
-    const soot = ctx.createRadialGradient(256, 220, 20, 256, 240, 260);
-    soot.addColorStop(0, "rgba(10, 8, 6, 0.72)"); soot.addColorStop(0.55, "rgba(16, 12, 9, 0.36)"); soot.addColorStop(1, "rgba(16, 12, 9, 0.0)");
+    // Peat-smoke soot darkening toward the center/ridge
+    const soot = ctx.createRadialGradient(256, 210, 24, 256, 230, 270);
+    soot.addColorStop(0, "rgba(14, 10, 7, 0.52)");
+    soot.addColorStop(0.6, "rgba(18, 13, 9, 0.22)");
+    soot.addColorStop(1, "rgba(18, 13, 9, 0.0)");
     ctx.fillStyle = soot; ctx.fillRect(0, 0, 512, 512);
   } else {
-    ctx.fillStyle = "#312217"; ctx.fillRect(0, 0, 512, 512);
-    for (let col = 0; col < 18; col++) {
-      const bx = col * 29; const bw = 27 + (col % 3);
-      for (let row = 0; row < 4; row++) {
-        const by = row * 128 + ((col % 2) * 32) - 16;
-        const tones = ["#4a3423", "#3d2a1b", "#573f2b", "#443020", "#352417"];
-        ctx.fillStyle = tones[(col * 3 + row) % tones.length]; ctx.fillRect(bx, by, bw, 126);
-        ctx.strokeStyle = "rgba(18, 12, 7, 0.28)"; ctx.lineWidth = 1;
-        for (let g = 3; g < bw; g += 4) { ctx.beginPath(); ctx.moveTo(bx + g, by); ctx.lineTo(bx + g + ((g % 3) - 1), by + 126); ctx.stroke(); }
-        ctx.fillStyle = "rgba(14, 9, 5, 0.65)"; ctx.fillRect(bx, by + 124, bw, 3);
+    // Underside of split cedar shakes resting on horizontal rough-sawn sheathing boards
+    ctx.fillStyle = "#2d2117"; ctx.fillRect(0, 0, 512, 512);
+    // Horizontal sheathing planks with small gaps showing cedar shakes behind
+    const boardH = 64;
+    for (let row = 0; row < 8; row++) {
+      const y0 = row * boardH;
+      // Narrow gap showing cedar shakes above the sheathing boards
+      ctx.fillStyle = "#18110b"; ctx.fillRect(0, y0, 512, 9);
+      for (let sx = 0; sx < 512; sx += 26) {
+        ctx.fillStyle = sx % 52 === 0 ? "#4d3927" : "#3f2e1f";
+        ctx.fillRect(sx + 1, y0 + 1, 24, 7);
       }
+      // Rough-sawn horizontal sheathing plank
+      const tones = ["#523b28", "#483322", "#5c432e", "#432f1f", "#563e2a"];
+      ctx.fillStyle = tones[row % tones.length];
+      ctx.fillRect(0, y0 + 9, 512, boardH - 11);
+      // Horizontal wood grain lines
+      for (let g = 0; g < 18; g++) {
+        const gy = y0 + 11 + rnd() * (boardH - 15);
+        ctx.strokeStyle = rnd() > 0.5 ? "rgba(22,14,8,0.28)" : "rgba(125,96,68,0.18)";
+        ctx.lineWidth = 1 + rnd() * 1.2;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(512, gy + (rnd() - 0.5) * 4); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(12,8,5,0.65)";
+      ctx.fillRect(0, y0 + boardH - 2, 512, 2);
     }
   }
-  const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2.2, 1.4); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2.4, 1.6); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 export function makeRealisticFlameTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 128; c.height = 192;
   const ctx = c.getContext("2d")!; ctx.clearRect(0, 0, 128, 192);
-  const drawTongue = (cx: number, w: number, h: number, lean: number) => {
-    const g = ctx.createLinearGradient(cx, 186, cx + lean, 186 - h);
-    g.addColorStop(0.0, "rgba(255, 224, 122, 0.92)");
-    g.addColorStop(0.28, "rgba(255, 130, 22, 0.88)");
-    g.addColorStop(0.68, "rgba(214, 52, 8, 0.62)");
-    g.addColorStop(1.0, "rgba(155, 20, 4, 0.0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - w, 186);
-    ctx.quadraticCurveTo(cx - w * 0.9, 186 - h * 0.55, cx + lean, 186 - h);
-    ctx.quadraticCurveTo(cx + w * 0.9, 186 - h * 0.55, cx + w, 186); ctx.closePath(); ctx.fill();
-  };
-  drawTongue(40, 22, 128, -10); drawTongue(86, 20, 118, 12); drawTongue(64, 28, 166, 3);
+  const g = ctx.createRadialGradient(64, 140, 8, 64, 110, 72);
+  g.addColorStop(0.0, "rgba(255, 244, 196, 0.96)");
+  g.addColorStop(0.35, "rgba(255, 148, 36, 0.85)");
+  g.addColorStop(0.75, "rgba(210, 48, 10, 0.35)");
+  g.addColorStop(1.0, "rgba(140, 16, 4, 0.0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 192);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+/**
+ * Custom GLSL volumetric-style animated hearth fire system:
+ * - Multi-octave FBM noise animated flame shells (no cartoon triangles!)
+ * - Glowing cracked ash & molten ember bed + charred peat turves or split hardwood logs
+ * - Rising glowing spark particles + soft smoke wisps + flickering PointLight
+ */
+export interface RealisticHearthFire {
+  group: THREE.Group;
+  light: THREE.PointLight;
+  update: (elapsed: number, dt: number) => void;
+}
+
+function makeEmberBedTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#16110e"; ctx.fillRect(0, 0, 256, 256);
+  let seed = 404;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  // Glowing molten coals clustered toward the center
+  for (let i = 0; i < 220; i++) {
+    const a = rnd() * Math.PI * 2;
+    const dist = Math.pow(rnd(), 0.7) * 108;
+    const x = 128 + Math.cos(a) * dist;
+    const y = 128 + Math.sin(a) * dist;
+    const r = 4 + rnd() * 14;
+    const heat = 1 - dist / 120;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    if (heat > 0.45) {
+      g.addColorStop(0, "rgba(255, 220, 110, 0.95)");
+      g.addColorStop(0.45, "rgba(255, 92, 16, 0.85)");
+      g.addColorStop(1, "rgba(35, 16, 10, 0.0)");
+    } else {
+      g.addColorStop(0, "rgba(220, 62, 12, 0.75)");
+      g.addColorStop(0.55, "rgba(95, 24, 8, 0.45)");
+      g.addColorStop(1, "rgba(28, 22, 18, 0.0)");
+    }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  // Charred grey ash chunks on top
+  for (let i = 0; i < 160; i++) {
+    const a = rnd() * Math.PI * 2;
+    const dist = rnd() * 115;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(28, 24, 22, 0.85)" : "rgba(58, 52, 48, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(128 + Math.cos(a) * dist, 128 + Math.sin(a) * dist, 3 + rnd() * 9, 2 + rnd() * 6, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSparkTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = 32; c.height = 32;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(255, 248, 200, 1.0)");
+  g.addColorStop(0.35, "rgba(255, 148, 32, 0.9)");
+  g.addColorStop(1, "rgba(255, 64, 12, 0.0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
+
+export function createRealisticHearthFire(opts: {
+  style: "peat" | "log";
+  radius?: number;
+  flameHeight?: number;
+  lightIntensity?: number;
+  lightDistance?: number;
+}): RealisticHearthFire {
+  const group = new THREE.Group();
+  const R = opts.radius ?? 0.36;
+  const FH = opts.flameHeight ?? 0.62;
+
+  // 1. Glowing cracked ember & ash mound
+  const emberTex = makeEmberBedTexture();
+  const emberMat = new THREE.MeshStandardMaterial({
+    map: emberTex,
+    emissiveMap: emberTex,
+    emissive: new THREE.Color("#ff7420"),
+    emissiveIntensity: 2.1,
+    roughness: 0.94,
+    metalness: 0.0,
+  });
+  const bedGeo = new THREE.SphereGeometry(R * 0.86, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  bedGeo.scale(1.0, 0.34, 0.92);
+  const bed = new THREE.Mesh(bedGeo, emberMat);
+  bed.position.y = 0.02;
+  group.add(bed);
+
+  // 2. Charred peat turves (Scotland) or split charred logs (Ontario)
+  const charMat = new THREE.MeshStandardMaterial({
+    color: "#231a14",
+    emissive: new THREE.Color("#b83a08"),
+    emissiveIntensity: 0.32,
+    roughness: 0.95,
+  });
+  if (opts.style === "peat") {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.2;
+      const rad = i < 6 ? R * 0.44 : R * 0.78;
+      const turf = new THREE.Mesh(new THREE.BoxGeometry(0.20 + (i % 3) * 0.03, 0.068, 0.10 + (i % 2) * 0.02), charMat);
+      turf.position.set(Math.cos(a) * rad, 0.06 + (i % 2) * 0.035, Math.sin(a) * rad * 0.92);
+      turf.rotation.set(0.26 + (i % 2) * 0.12, a + 0.4, 0.18);
+      group.add(turf);
+    }
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const a = i * 0.85 - 0.6;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.46, 8), charMat);
+      log.position.set((i - 1.5) * 0.05, 0.09 + (i % 2) * 0.045, (i % 2 === 0 ? 0.05 : -0.05));
+      log.rotation.set(0.18, a, Math.PI / 2 - 0.22 + (i % 2) * 0.16);
+      group.add(log);
+    }
+  }
+
+  // 3. Custom GLSL multi-octave FBM volumetric flame shader (5 layered curved shells)
+  const uTime = { value: 0 };
+  const fireMat = new THREE.ShaderMaterial({
+    uniforms: { uTime },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    vertexShader: [
+      "uniform float uTime;",
+      "varying vec2 vUv;",
+      "varying float vSeed;",
+      "attribute float aSeed;",
+      "void main() {",
+      "  vUv = uv;",
+      "  vSeed = aSeed;",
+      "  vec3 p = position;",
+      "  float sway = sin(uTime * 4.8 + vSeed * 6.28 + uv.y * 5.2) * 0.055 * uv.y * uv.y;",
+      "  float swayZ = cos(uTime * 3.9 + vSeed * 9.1 + uv.y * 4.4) * 0.04 * uv.y * uv.y;",
+      "  p.x += sway;",
+      "  p.z += swayZ;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);",
+      "}",
+    ].join("\n"),
+    fragmentShader: [
+      "uniform float uTime;",
+      "varying vec2 vUv;",
+      "varying float vSeed;",
+      "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+      "float noise(vec2 p) {",
+      "  vec2 i = floor(p); vec2 f = fract(p);",
+      "  f = f * f * (3.0 - 2.0 * f);",
+      "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);",
+      "}",
+      "float fbm(vec2 p) {",
+      "  float v = 0.0; float a = 0.52;",
+      "  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.08; a *= 0.5; }",
+      "  return v;",
+      "}",
+      "void main() {",
+      "  vec2 uv = vUv;",
+      "  float x = (uv.x - 0.5) * 2.0;",
+      "  float y = uv.y;",
+      "  float n1 = fbm(vec2(uv.x * 3.2 + vSeed * 5.3, uv.y * 3.8 - uTime * 2.35));",
+      "  float n2 = fbm(vec2(uv.x * 6.4 - vSeed * 3.1, uv.y * 5.5 - uTime * 3.7));",
+      "  float turb = n1 * 0.65 + n2 * 0.35;",
+      "  // Tapered organic teardrop flame envelope",
+      "  float width = mix(0.88, 0.08, pow(y, 0.78));",
+      "  float dx = abs(x + (turb - 0.5) * 0.58 * y) / max(0.06, width);",
+      "  float shape = (1.0 - smoothstep(0.15, 1.0, dx)) * smoothstep(0.0, 0.14, y) * (1.0 - smoothstep(0.45, 0.98, y + (0.5 - turb) * 0.42));",
+      "  float intensity = clamp(shape * (0.78 + turb * 0.65), 0.0, 1.0);",
+      "  if (intensity < 0.03) discard;",
+      "  // Physically inspired blackbody fire ramp (no flat cartoon orange!)",
+      "  vec3 col = mix(vec3(0.68, 0.10, 0.01), vec3(0.98, 0.38, 0.04), smoothstep(0.08, 0.45, intensity));",
+      "  col = mix(col, vec3(1.0, 0.78, 0.28), smoothstep(0.45, 0.78, intensity));",
+      "  col = mix(col, vec3(1.0, 0.97, 0.82), smoothstep(0.78, 0.98, intensity) * (1.0 - y * 0.65));",
+      "  gl_FragColor = vec4(col * 0.88, intensity * 0.72);",
+      "}",
+    ].join("\n"),
+  });
+
+  const flameGeos: THREE.BufferGeometry[] = [];
+  const shellSpecs = [
+    { w: R * 1.45, h: FH * 1.05, ox: 0.0, oz: 0.0, rotY: 0.0, seed: 0.1 },
+    { w: R * 1.38, h: FH * 0.98, ox: 0.02, oz: -0.02, rotY: Math.PI / 3, seed: 1.7 },
+    { w: R * 1.32, h: FH * 0.92, ox: -0.03, oz: 0.02, rotY: (2 * Math.PI) / 3, seed: 3.1 },
+    { w: R * 0.95, h: FH * 0.78, ox: 0.09, oz: 0.06, rotY: 0.55, seed: 4.9 },
+    { w: R * 0.90, h: FH * 0.72, ox: -0.08, oz: -0.05, rotY: 2.15, seed: 6.4 },
+  ];
+  for (const s of shellSpecs) {
+    const g = new THREE.PlaneGeometry(s.w, s.h, 6, 10);
+    g.translate(0, s.h * 0.5, 0);
+    // Subtle concave bow so planes have 3D curvature
+    const pos = g.attributes.position;
+    const seeds = new Float32Array(pos.count).fill(s.seed);
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i);
+      pos.setZ(i, pos.getZ(i) + (px * px) * 0.32);
+    }
+    g.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    g.rotateY(s.rotY);
+    g.translate(s.ox, 0.08, s.oz);
+    flameGeos.push(g);
+  }
+  const mergedFlames = mergeGeometries(flameGeos, false);
+  const flameMesh = new THREE.Mesh(mergedFlames, fireMat);
+  group.add(flameMesh);
+
+  // 4. Rising glowing spark embers
+  const sparkCount = 20;
+  const sparkPos = new Float32Array(sparkCount * 3);
+  const sparkPhases = new Float32Array(sparkCount);
+  const sparkRadii = new Float32Array(sparkCount);
+  for (let i = 0; i < sparkCount; i++) {
+    sparkPhases[i] = i / sparkCount;
+    sparkRadii[i] = 0.04 + (i % 5) * 0.032;
+  }
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+  const sparkMat = new THREE.PointsMaterial({
+    map: makeSparkTexture(),
+    size: 0.065,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    color: new THREE.Color("#ffba52"),
+  });
+  const sparks = new THREE.Points(sparkGeo, sparkMat);
+  group.add(sparks);
+
+  // 5. Warm flickering PointLight
+  const baseIntensity = opts.lightIntensity ?? 10.5;
+  const light = new THREE.PointLight("#ff9842", baseIntensity, opts.lightDistance ?? 11.5, 1.5);
+  light.position.set(0, 0.92, 0);
+  group.add(light);
+
+  const update = (elapsed: number, _dt: number) => {
+    uTime.value = elapsed;
+    const flick = Math.sin(elapsed * 11.7) * 0.14 + Math.sin(elapsed * 19.3) * 0.07 + Math.sin(elapsed * 5.2) * 0.09;
+    light.intensity = baseIntensity + flick * (baseIntensity * 0.22);
+    emberMat.emissiveIntensity = 1.85 + Math.sin(elapsed * 4.5) * 0.28 + flick * 0.35;
+
+    const pAttr = sparkGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < sparkCount; i++) {
+      const t = (elapsed * (0.38 + (i % 4) * 0.08) + sparkPhases[i]) % 1.0;
+      const a = sparkPhases[i] * 18.0 + elapsed * 1.4;
+      const r = sparkRadii[i] * (0.6 + t * 1.4);
+      pAttr.setXYZ(i, Math.cos(a) * r, 0.16 + t * (FH * 1.55), Math.sin(a) * r);
+    }
+    pAttr.needsUpdate = true;
+  };
+
+  return { group, light, update };
+}
+
+/**
+ * Seasoned forged cast-iron micro-pitted bump texture.
+ */
+let _ironBump: THREE.CanvasTexture | null = null;
+function getCastIronBump(): THREE.CanvasTexture {
+  if (_ironBump) return _ironBump;
+  const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 1800; i++) {
+    const x = (i * 67) % 128; const y = (i * 41) % 128;
+    const v = 96 + (i % 64);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  _ironBump = new THREE.CanvasTexture(c);
+  _ironBump.wrapS = THREE.RepeatWrapping; _ironBump.wrapT = THREE.RepeatWrapping;
+  _ironBump.repeat.set(4, 4);
+  return _ironBump;
+}
+
+export function makeCastIronMaterial(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color("#252423"),
+    roughness: 0.56,
+    metalness: 0.76,
+    bumpMap: getCastIronBump(),
+    bumpScale: 0.012,
+    envMapIntensity: 0.95,
+  });
+}
+
+/**
+ * Authentic forged cast-iron 3-legged Scottish kail-pot / pioneer kettle:
+ * Bellied LatheGeometry body with mold-seam band, flared pouring rim,
+ * 3 tapered curved legs, forged side lugs, arched iron bail handle,
+ * optional simmering stew + wooden ladle, and optional 3-legged hearth tripod + chain!
+ */
+export function createCastIronCauldron(opts?: {
+  radius?: number;
+  standing?: boolean;
+  withTripod?: boolean;
+  withStew?: boolean;
+  withChainHeight?: number;
+}): THREE.Group {
+  const R = opts?.radius ?? 0.21;
+  const group = new THREE.Group();
+  const ironMat = makeCastIronMaterial();
+
+  // Bellied cauldron profile via LatheGeometry (bottom at y = 0 in pot local space)
+  const pts: THREE.Vector2[] = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(R * 0.48, R * 0.03),
+    new THREE.Vector2(R * 0.88, R * 0.24),
+    new THREE.Vector2(R * 1.02, R * 0.58),
+    new THREE.Vector2(R * 1.07, R * 0.65), // raised horizontal casting seam rib
+    new THREE.Vector2(R * 1.01, R * 0.72),
+    new THREE.Vector2(R * 0.86, R * 1.06), // concave neck
+    new THREE.Vector2(R * 0.98, R * 1.24), // flared rolled lip
+    new THREE.Vector2(R * 0.90, R * 1.28),
+    new THREE.Vector2(R * 0.80, R * 1.18), // inner wall thickness
+    new THREE.Vector2(R * 0.78, R * 0.72),
+  ];
+  const bodyGeo = new THREE.LatheGeometry(pts, 20);
+  const potGroup = new THREE.Group();
+  const body = new THREE.Mesh(bodyGeo, ironMat);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  potGroup.add(body);
+
+  // 3 tapered curved cast-iron legs underneath (classic Scottish kail-pot)
+  const legH = R * 0.42;
+  if (opts?.standing !== false) {
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.4;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.095, R * 0.055, legH, 7), ironMat);
+      leg.position.set(Math.cos(a) * R * 0.56, -legH * 0.32, Math.sin(a) * R * 0.56);
+      leg.rotation.set(Math.sin(a) * -0.22, 0, Math.cos(a) * 0.22);
+      leg.castShadow = true;
+      potGroup.add(leg);
+    }
+    potGroup.position.y = legH * 0.76;
+  }
+
+  // Two forged side handle lugs (ears) + arched iron bail handle
+  for (const s of [-1, 1]) {
+    const lug = new THREE.Mesh(new THREE.TorusGeometry(R * 0.12, R * 0.036, 6, 10), ironMat);
+    lug.position.set(s * R * 0.94, R * 1.16, 0);
+    lug.rotation.y = Math.PI / 2;
+    potGroup.add(lug);
+  }
+  const bailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-R * 0.96, R * 1.18, 0),
+    new THREE.Vector3(-R * 0.72, R * 1.72, 0),
+    new THREE.Vector3(0, R * 1.94, 0),
+    new THREE.Vector3(R * 0.72, R * 1.72, 0),
+    new THREE.Vector3(R * 0.96, R * 1.18, 0),
+  ]);
+  const bail = new THREE.Mesh(new THREE.TubeGeometry(bailCurve, 16, R * 0.036, 6, false), ironMat);
+  bail.castShadow = true;
+  potGroup.add(bail);
+
+  // Optional simmering broth/stew inside
+  if (opts?.withStew) {
+    const stew = new THREE.Mesh(
+      new THREE.CircleGeometry(R * 0.80, 16),
+      new THREE.MeshStandardMaterial({ color: "#5e3d1e", roughness: 0.28, metalness: 0.05 })
+    );
+    stew.rotation.x = -Math.PI / 2;
+    stew.position.y = R * 1.04;
+    potGroup.add(stew);
+  }
+
+  // Optional hanging chain links
+  if (opts?.withChainHeight && opts.withChainHeight > 0) {
+    const links = Math.max(2, Math.round(opts.withChainHeight / 0.055));
+    for (let i = 0; i < links; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.007, 5, 8), ironMat);
+      link.position.set(0, R * 1.94 + 0.025 + i * 0.044, 0);
+      link.rotation.y = (i % 2) * (Math.PI / 2);
+      potGroup.add(link);
+    }
+  }
+
+  group.add(potGroup);
+
+  // Optional forged 3-legged hearth tripod suspending the cauldron over the fire
+  if (opts?.withTripod) {
+    const apexY = 1.08;
+    const spread = 0.56;
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.5;
+      const foot = new THREE.Vector3(Math.cos(a) * spread, 0.04, Math.sin(a) * spread);
+      const top = new THREE.Vector3(0, apexY, 0);
+      const dir = top.clone().sub(foot);
+      const len = dir.length();
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, len, 6), ironMat);
+      rod.position.copy(foot).addScaledVector(dir, 0.5);
+      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      rod.castShadow = true;
+      group.add(rod);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.011, 6, 12), ironMat);
+    ring.position.set(0, apexY - 0.03, 0);
+    ring.rotation.x = Math.PI / 2;
+    group.add(ring);
+  }
+
+  return group;
+}
+
+/**
+ * Pioneer 3-legged cast-iron Dutch oven with flanged coal-holding lid & loop handle.
+ */
+export function createCastIronDutchOven(radius = 0.16): THREE.Group {
+  const g = new THREE.Group();
+  const ironMat = makeCastIronMaterial();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.04, radius * 0.94, radius * 0.85, 16), ironMat);
+  body.position.y = radius * 0.62;
+  body.castShadow = true;
+  g.add(body);
+  // Flanged lid (designed to hold hot coals on top)
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.08, radius * 1.06, radius * 0.16, 16), ironMat);
+  lid.position.y = radius * 1.1;
+  g.add(lid);
+  const lidRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.04, radius * 0.045, 6, 16), ironMat);
+  lidRim.rotation.x = Math.PI / 2;
+  lidRim.position.y = radius * 1.18;
+  g.add(lidRim);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.24, radius * 0.038, 6, 12, Math.PI), ironMat);
+  handle.position.y = radius * 1.18;
+  g.add(handle);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.09, radius * 0.06, radius * 0.28, 6), ironMat);
+    leg.position.set(Math.cos(a) * radius * 0.68, radius * 0.14, Math.sin(a) * radius * 0.68);
+    g.add(leg);
+  }
+  return g;
+}
+
+/**
+ * Irregular beveled natural flagstone slab (replaces flat disc cylinders!).
+ */
+export function createIrregularFlagstone(seed: number, rx = 0.34, rz = 0.28): THREE.BufferGeometry {
+  let s = (seed * 7919 + 104729) >>> 0;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+  const verts = 9;
+  const shape = new THREE.Shape();
+  for (let i = 0; i < verts; i++) {
+    const a = (i / verts) * Math.PI * 2 + (rnd() - 0.5) * 0.28;
+    const rad = 0.78 + rnd() * 0.36;
+    const x = Math.cos(a) * rx * rad;
+    const y = Math.sin(a) * rz * rad;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.095,
+    bevelEnabled: true,
+    bevelThickness: 0.024,
+    bevelSize: 0.028,
+    bevelSegments: 2,
+    curveSegments: 1,
+  });
+  // Lay flat horizontally with top face at +Y
+  geo.rotateX(-Math.PI / 2);
+
+  // Subtle worn stone surface undulation
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    if (py > 0.05) {
+      const wave = Math.sin(px * 9.5 + seed) * Math.cos(pz * 8.2 - seed) * 0.011;
+      pos.setY(i, py + wave);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * 3D curved tapered grass-blade tuft (7 arched blades per tuft, vertex-colored
+ * dark moist root base -> natural muted olive-sage tips, upward-tilted normals
+ * for seamless ground blending — ZERO flat crossed-card sticker look!).
+ */
+export function buildGrassTuftGeometry(): THREE.BufferGeometry {
+  const blades: THREE.BufferGeometry[] = [];
+  const bladeCount = 7;
+  let seed = 31337;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  const baseCol = new THREE.Color("#2b361a");
+  const midCol = new THREE.Color("#52632f");
+  const tipCol = new THREE.Color("#7c874a");
+
+  for (let b = 0; b < bladeCount; b++) {
+    const angle = (b / bladeCount) * Math.PI * 2 + (rnd() - 0.5) * 0.55;
+    const h = 0.14 + rnd() * 0.14;
+    const w = 0.013 + rnd() * 0.009;
+    const lean = 0.08 + rnd() * 0.13;
+    const ox = Math.cos(angle) * (0.02 + rnd() * 0.06);
+    const oz = Math.sin(angle) * (0.02 + rnd() * 0.06);
+
+    // 3-segment tapered curved blade (7 vertices, 5 triangles)
+    const positions = new Float32Array([
+      -w, 0, 0,
+       w, 0, 0,
+      -w * 0.78, h * 0.36, lean * 0.2,
+       w * 0.78, h * 0.36, lean * 0.2,
+      -w * 0.42, h * 0.72, lean * 0.62,
+       w * 0.42, h * 0.72, lean * 0.62,
+       0, h, lean * 1.15,
+    ]);
+    const uvs = new Float32Array([
+      0, 0,  1, 0,
+      0, 0.36,  1, 0.36,
+      0, 0.72,  1, 0.72,
+      0.5, 1.0,
+    ]);
+    const colors = new Float32Array([
+      baseCol.r, baseCol.g, baseCol.b,
+      baseCol.r, baseCol.g, baseCol.b,
+      midCol.r, midCol.g, midCol.b,
+      midCol.r, midCol.g, midCol.b,
+      tipCol.r, tipCol.g, tipCol.b,
+      tipCol.r, tipCol.g, tipCol.b,
+      tipCol.r, tipCol.g, tipCol.b,
+    ]);
+    // Upward-biased normals so grass blades blend naturally into terrain lighting
+    const normals = new Float32Array([
+      0, 1, 0.15,  0, 1, 0.15,
+      0, 0.96, 0.25,  0, 0.96, 0.25,
+      0, 0.92, 0.35,  0, 0.92, 0.35,
+      0, 0.88, 0.42,
+    ]);
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+    g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
+    g.rotateY(angle);
+    g.translate(ox, -0.015, oz);
+    blades.push(g);
+  }
+  return mergeGeometries(blades, false);
 }
 
 export async function populateLivedInInterior(
@@ -300,118 +985,432 @@ export async function populateLivedInInterior(
   return { candleFlame, candleLight, hazeSprites };
 }
 
-function makeBotanicalLeafSprayTex(palette: [string, string, string], shape: "maple" | "broad" | "pine"): THREE.CanvasTexture {
+
+/**
+ * High-resolution 512x512 painted botanical leaf spray alpha texture:
+ * individual serrated sugar-maple leaves, birch sprays, or Scots pine needle fans
+ * on woody twigs (ZERO blocky cubes or circles!).
+ */
+function makeBotanicalLeafSprayTex(
+  palette: [string, string, string],
+  shape: "maple" | "broad" | "pine"
+): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 512; c.height = 512;
   const ctx = c.getContext("2d")!; ctx.clearRect(0, 0, 512, 512);
-  ctx.strokeStyle = "#3a2819"; ctx.lineWidth = 6; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(256, 470); ctx.quadraticCurveTo(252, 260, 256, 56); ctx.stroke();
+  let seed = shape === "maple" ? 1852 : shape === "pine" ? 1841 : 1860;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  // Delicate dark branching twig skeleton
+  ctx.strokeStyle = "#2d1f15"; ctx.lineCap = "round";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(256, 495); ctx.quadraticCurveTo(252, 330, 256, 95); ctx.stroke();
   for (let b = 0; b < 8; b++) {
-    const side = b % 2 === 0 ? 1 : -1; const y0 = 420 - b * 46; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(256, y0); ctx.quadraticCurveTo(256 + side * 68, y0 - 24, 256 + side * 145, y0 - 72); ctx.stroke();
+    const ty = 135 + b * 42;
+    const dir = b % 2 === 0 ? 1 : -1;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(256, ty);
+    ctx.quadraticCurveTo(256 + dir * 70, ty - 28, 256 + dir * (135 + (b % 3) * 26), ty - 68);
+    ctx.stroke();
   }
-  for (let i = 0; i < 240; i++) {
-    const a = (i * 2.39996) % (Math.PI * 2); const rad = 18 + Math.sqrt(i / 240) * 208;
-    const lx = 256 + Math.cos(a) * rad * 0.96; const ly = 256 + Math.sin(a) * rad * 0.92;
-    ctx.save(); ctx.translate(lx, ly); ctx.rotate(a + ((i % 5) - 2) * 0.25);
-    ctx.fillStyle = palette[i % 3];
-    if (shape === "pine") {
-      ctx.strokeStyle = palette[i % 3]; ctx.lineWidth = 2.2;
-      for (let n = -3; n <= 3; n++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18 + (i % 6), n * 4.5); ctx.stroke(); }
-    } else if (shape === "maple") {
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-2, -13); ctx.lineTo(4, -5); ctx.lineTo(18, -10); ctx.lineTo(12, 0);
-      ctx.lineTo(18, 10); ctx.lineTo(4, 5); ctx.lineTo(-2, 13); ctx.closePath(); ctx.fill();
-    } else {
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(0, -9, 16, 0); ctx.quadraticCurveTo(0, 9, -14, 0); ctx.fill();
-    }
+
+  const drawMapleLeaf = (cx: number, cy: number, r: number, rot: number, col: string) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.42);
+    // 5-lobed serrated maple leaf silhouette
+    ctx.lineTo(-r * 0.48, r * 0.16);
+    ctx.lineTo(-r * 0.92, -r * 0.08);
+    ctx.lineTo(-r * 0.42, -r * 0.20);
+    ctx.lineTo(-r * 0.70, -r * 0.68);
+    ctx.lineTo(-r * 0.24, -r * 0.50);
+    ctx.lineTo(0, -r * 1.05);
+    ctx.lineTo(r * 0.24, -r * 0.50);
+    ctx.lineTo(r * 0.70, -r * 0.68);
+    ctx.lineTo(r * 0.42, -r * 0.20);
+    ctx.lineTo(r * 0.92, -r * 0.08);
+    ctx.lineTo(r * 0.48, r * 0.16);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle dark vein + edge shading
+    ctx.strokeStyle = "rgba(25, 14, 8, 0.26)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.38); ctx.lineTo(0, -r * 0.85);
+    ctx.moveTo(0, 0); ctx.lineTo(-r * 0.55, -r * 0.48);
+    ctx.moveTo(0, 0); ctx.lineTo(r * 0.55, -r * 0.48);
+    ctx.stroke();
     ctx.restore();
+  };
+
+  if (shape === "pine") {
+    // Layered Scots pine needle clusters radiating from twig nodes
+    for (let k = 0; k < 280; k++) {
+      const ty = 75 + rnd() * 380;
+      const spread = (1 - Math.abs(ty - 260) / 230) * 165 + 45;
+      const tx = 256 + (rnd() - 0.5) * spread * 1.65;
+      const col = palette[Math.floor(rnd() * palette.length)];
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.6 + rnd() * 1.4;
+      const a0 = -Math.PI / 2 + (rnd() - 0.5) * 2.4;
+      const len = 30 + rnd() * 32;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(a0) * len, ty + Math.sin(a0) * len); ctx.stroke();
+    }
+  } else if (shape === "maple") {
+    for (let k = 0; k < 68; k++) {
+      const t = k / 68;
+      const a = k * 2.39996;
+      const rad = Math.sqrt(t) * 195;
+      const lx = 256 + Math.cos(a) * rad + (rnd() - 0.5) * 22;
+      const ly = 252 + Math.sin(a) * rad * 0.96 + (rnd() - 0.5) * 22;
+      const size = 34 + rnd() * 26;
+      drawMapleLeaf(lx, ly, size, a + Math.PI / 2 + (rnd() - 0.5) * 0.8, palette[k % 3]);
+    }
+  } else {
+    // Birch / alder serrated ovate leaf cluster
+    for (let k = 0; k < 115; k++) {
+      const t = k / 115;
+      const a = k * 2.39996;
+      const rad = Math.sqrt(t) * 198;
+      const lx = 256 + Math.cos(a) * rad + (rnd() - 0.5) * 18;
+      const ly = 252 + Math.sin(a) * rad * 0.96 + (rnd() - 0.5) * 18;
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(a + (rnd() - 0.5) * 0.8);
+      ctx.fillStyle = palette[k % 3];
+      ctx.beginPath();
+      ctx.moveTo(0, 22);
+      ctx.quadraticCurveTo(-18, 4, 0, -26);
+      ctx.quadraticCurveTo(18, 4, 0, 22);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(25,18,10,0.22)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(0, -22); ctx.stroke();
+      ctx.restore();
+    }
   }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
 }
 
+/**
+ * Builds an organic curved, tapered woody tube with optional 5-lobe root flare at base.
+ * All branches across the grove are merged into 1 single draw call!
+ */
+function buildTaperedBranchGeometry(
+  curve: THREE.CatmullRomCurve3,
+  rBottom: number,
+  rTop: number,
+  tubularSegs: number,
+  radialSegs: number,
+  rootFlareStrength = 0,
+  uvScaleV = 2.0
+): THREE.BufferGeometry {
+  const frames = curve.computeFrenetFrames(tubularSegs, false);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= tubularSegs; i++) {
+    const t = i / tubularSegs;
+    const pt = curve.getPointAt(t);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    const baseR = THREE.MathUtils.lerp(rBottom, rTop, Math.pow(t, 0.82));
+
+    for (let j = 0; j <= radialSegs; j++) {
+      const u = j / radialSegs;
+      const theta = u * Math.PI * 2;
+      // Smooth sinusoidal 5-lobe buttress root flare near the ground (t < 0.24)
+      let r = baseR;
+      if (rootFlareStrength > 0 && t < 0.26) {
+        const f = Math.pow(1 - t / 0.26, 2.0);
+        const lobe = 0.55 + 0.45 * Math.cos(theta * 5.0 + 0.4);
+        r += baseR * rootFlareStrength * f * lobe;
+      }
+      const sin = Math.sin(theta), cos = Math.cos(theta);
+      const nx = cos * N.x + sin * B.x;
+      const ny = cos * N.y + sin * B.y;
+      const nz = cos * N.z + sin * B.z;
+
+      positions.push(pt.x + r * nx, pt.y + r * ny, pt.z + r * nz);
+      normals.push(nx, ny, nz);
+      uvs.push(u * 2.0, t * uvScaleV);
+    }
+  }
+
+  const stride = radialSegs + 1;
+  for (let i = 0; i < tubularSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + (j + 1);
+      const d = i * stride + (j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Multi-plane bowed botanical foliage cluster with outward spherical normals
+ * so light wraps softly across the whole tree crown (zero flat card edges or cubes!).
+ */
+function buildFoliageClusterGeo(size = 1.65): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const specs = [
+    { rx: 0.14, ry: 0.0, rz: 0.08, s: 1.0 },
+    { rx: -0.18, ry: Math.PI / 3, rz: -0.12, s: 0.96 },
+    { rx: 0.22, ry: (2 * Math.PI) / 3, rz: 0.1, s: 0.92 },
+    { rx: Math.PI / 2 - 0.35, ry: 0.5, rz: 0.25, s: 0.85 },
+  ];
+  for (const sp of specs) {
+    const p = new THREE.PlaneGeometry(size * sp.s, size * sp.s, 2, 2);
+    // Gentle dome bow on each card
+    const pos = p.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setZ(i, -(x * x + y * y) * 0.18);
+    }
+    p.rotateX(sp.rx);
+    p.rotateY(sp.ry);
+    p.rotateZ(sp.rz);
+    // Spherical outward normals from cluster center for lush 3D volume shading
+    const norm = p.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      const v = new THREE.Vector3(pos.getX(i), pos.getY(i) + 0.35, pos.getZ(i)).normalize();
+      norm.setXYZ(i, v.x, v.y, v.z);
+    }
+    parts.push(p);
+  }
+  return mergeGeometries(parts, false);
+}
+
+/**
+ * True multi-level curved-branch procedural trees with flared root buttresses,
+ * real Poly Haven bark PBR (diffuse + normal + roughness), and lush spherical-normal
+ * botanical leaf sprays (ZERO plain cylinders, ZERO root stubs, ZERO blocky cubes!).
+ */
 export function buildRealisticTrees(
-  parent: THREE.Object3D, barkTexUrl: string, setting: "scotland" | "ontario", getGroundY: (x: number, z: number) => number
+  parent: THREE.Object3D,
+  barkTexUrl: string,
+  setting: "scotland" | "ontario",
+  getGroundY: (x: number, z: number) => number
 ): { updateWind: (elapsed: number) => void } {
   const loader = new THREE.TextureLoader();
-  const barkMap = loader.load(barkTexUrl);
-  barkMap.wrapS = THREE.RepeatWrapping; barkMap.wrapT = THREE.RepeatWrapping; barkMap.colorSpace = THREE.SRGBColorSpace;
-  const barkMat = new THREE.MeshStandardMaterial({ map: barkMap, color: setting === "scotland" ? "#b4ada0" : "#6e543c", roughness: 0.94, envMapIntensity: 0.68 });
-  const spots: Array<[number, number, number, 0 | 1 | 2]> = setting === "ontario" ? [
-    [-13.5, -10.5, 1.25, 0], [-9.5, -12.6, 1.35, 1], [-5.2, -13.2, 1.18, 0],
-    [-0.8, -13.8, 1.38, 2], [3.8, -13.4, 1.22, 1], [8.4, -12.8, 1.3, 0],
-    [13.5, -11.2, 1.28, 2], [-15.2, -4.5, 1.2, 1], [-15.6, 1.8, 1.15, 0],
-    [15.4, -5.8, 1.26, 0], [15.8, 2.2, 1.18, 2], [-14.2, -15.5, 1.45, 0],
-    [-7.4, -16.8, 1.4, 2], [1.5, -17.5, 1.35, 0], [10.8, -16.5, 1.42, 1],
-  ] : [
-    [-14.5, -7.5, 1.05, 0], [-11.8, -9.8, 0.95, 1], [11.5, -9.2, 1.15, 2],
-    [14.2, -5.4, 1.05, 0], [-15.2, 3.2, 0.92, 1], [13.8, 3.6, 1.1, 2],
-  ];
-  const limbGeo = new THREE.CylinderGeometry(0.095, 0.23, 3.4, 8); limbGeo.translate(0, 1.7, 0);
-  const limbsMesh = new THREE.InstancedMesh(limbGeo, barkMat, spots.length * 9);
-  limbsMesh.castShadow = true; limbsMesh.receiveShadow = true;
-  const cardGeo = new THREE.BufferGeometry(); const s = 1.42;
-  const pos = new Float32Array([-s,-s,0, s,-s,0, s,s,0, -s,s,0, 0,-s,-s, 0,-s,s, 0,s,s, 0,s,-s]);
-  const uv = new Float32Array([0,0,1,0,1,1,0,1, 0,0,1,0,1,1,0,1]);
-  const norm = new Float32Array([0,0.65,0.75, 0,0.65,0.75, 0,0.65,0.75, 0,0.65,0.75, 0.75,0.65,0, 0.75,0.65,0, 0.75,0.65,0, 0.75,0.65,0]);
-  cardGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  cardGeo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  cardGeo.setAttribute("normal", new THREE.BufferAttribute(norm, 3));
-  cardGeo.setIndex([0,1,2,0,2,3, 4,5,6,4,6,7]);
+  const baseUrl = barkTexUrl.replace(/_diff.jpg$/, "");
+  const loadTex = (url: string, isColor: boolean) => {
+    const t = loader.load(url);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+
+  const barkMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+    map: loadTex(barkTexUrl, true),
+    normalMap: loadTex(baseUrl + "_nor.jpg", false),
+    normalScale: new THREE.Vector2(1.4, 1.4),
+    roughnessMap: loadTex(baseUrl + "_rough.jpg", false),
+    color: new THREE.Color(setting === "ontario" ? "#7e6550" : "#6b5a4b"),
+    roughness: 0.94,
+    envMapIntensity: 0.58,
+  }), { grimeHeight: 0.95, grimeStrength: 0.42, noiseScale: 1.6, noiseStrength: 0.16 });
+
   const windUniform = { value: 0 };
-  const speciesCfg: Array<{ pal: [string, string, string]; shape: "maple" | "broad" | "pine" }> = setting === "ontario" ? [
-    { pal: ["#a84f1e", "#c9742a", "#7f3615"], shape: "maple" },
-    { pal: ["#395c28", "#507834", "#28451b"], shape: "broad" },
-    { pal: ["#526b2d", "#728a3a", "#3d5220"], shape: "broad" },
-  ] : [
-    { pal: ["#627a3c", "#839952", "#485e2b"], shape: "broad" },
-    { pal: ["#506632", "#9e4028", "#3e5225"], shape: "broad" },
-    { pal: ["#27422a", "#385738", "#1a301e"], shape: "pine" },
-  ];
-  const leafMats = speciesCfg.map((cfg, idx) => {
-    const m = new THREE.MeshStandardMaterial({ map: makeBotanicalLeafSprayTex(cfg.pal, cfg.shape), alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.86, envMapIntensity: 0.75 });
-    m.onBeforeCompile = (shader) => {
-      shader.uniforms.uWindTime = windUniform;
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float uWindTime;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat wPhase = uWindTime * 1.55 + instanceMatrix[3][0] * 0.45 + instanceMatrix[3][2] * 0.35;\ntransformed.x += sin(wPhase) * 0.10 * (position.y + 1.4) * 0.35;");
-      shader.fragmentShader = shader.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb += vec3(0.06, 0.045, 0.015) * gl_FragColor.rgb;\n#include <dithering_fragment>");
-    };
-    m.customProgramCacheKey = () => "vb-botanical-tree-" + setting + "-" + idx;
-    return m;
-  });
-  const clustersBySpecies: Array<Array<[number, number, number, number, number]>> = [[], [], []];
-  const dummy = new THREE.Object3D(); let lIdx = 0;
-  spots.forEach(([tx, tz, sc, sp], i) => {
-    const gy = getGroundY(tx, tz);
-    dummy.position.set(tx, gy - 0.18, tz); dummy.rotation.set(((i % 3) - 1) * 0.04, i * 1.2, ((i % 2) - 0.5) * 0.04);
-    dummy.scale.set(sc * 1.05, sc * 1.18, sc * 1.05); dummy.updateMatrix(); limbsMesh.setMatrixAt(lIdx++, dummy.matrix);
-    // 4 Flared buttress roots sloping DOWNWARD from lower trunk smoothly into terrain!
-    for (let r = 0; r < 4; r++) {
-      const ra = (r / 4) * Math.PI * 2 + i * 0.5;
-      dummy.position.set(tx + Math.cos(ra) * 0.32 * sc, gy - 0.16, tz + Math.sin(ra) * 0.32 * sc);
-      dummy.rotation.set(Math.sin(ra) * -0.45, ra, Math.cos(ra) * 0.45);
-      dummy.scale.set(sc * 0.58, sc * 0.22, sc * 0.58); dummy.updateMatrix(); limbsMesh.setMatrixAt(lIdx++, dummy.matrix);
-    }
-    for (let b = 0; b < 4; b++) {
-      const a = (b / 4) * Math.PI * 2 + i * 0.7;
-      dummy.position.set(tx, gy + (2.15 + (b % 2) * 0.35) * sc, tz);
-      dummy.rotation.set(Math.sin(a) * 0.68, a, -Math.cos(a) * 0.68);
-      dummy.scale.set(sc * 0.52, sc * 0.66, sc * 0.52); dummy.updateMatrix(); limbsMesh.setMatrixAt(lIdx++, dummy.matrix);
-      clustersBySpecies[sp].push([tx + Math.cos(a) * 1.35 * sc, gy + (3.45 + (b % 2) * 0.45) * sc, tz + Math.sin(a) * 1.35 * sc, sc * 0.86, a]);
-      clustersBySpecies[sp].push([tx + Math.cos(a + 0.42) * 0.95 * sc, gy + (4.25 + (b % 2) * 0.35) * sc, tz + Math.sin(a + 0.42) * 0.95 * sc, sc * 0.78, a + 1.0]);
-      clustersBySpecies[sp].push([tx + Math.cos(a - 0.35) * 1.65 * sc, gy + (3.15 + (b % 2) * 0.3) * sc, tz + Math.sin(a - 0.35) * 1.65 * sc, sc * 0.72, a + 2.1]);
-    }
-    clustersBySpecies[sp].push([tx, gy + 4.95 * sc, tz, sc * 0.92, i * 0.7]);
-  });
-  parent.add(limbsMesh);
-  clustersBySpecies.forEach((list, sp) => {
-    if (!list.length) return; const im = new THREE.InstancedMesh(cardGeo, leafMats[sp], list.length);
-    im.castShadow = true; im.receiveShadow = true;
-    list.forEach(([cx, cy, cz, cs, rot], i) => {
-      dummy.position.set(cx, cy, cz); dummy.rotation.set(((i % 3) - 1) * 0.18, rot, ((i % 2) - 0.5) * 0.16);
-      dummy.scale.set(cs, cs * 0.9, cs); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+  const speciesDefs: Array<{ palette: [string, string, string]; shape: "maple" | "broad" | "pine" }> =
+    setting === "ontario"
+      ? [
+          { palette: ["#b8461c", "#d67724", "#8c2b12"], shape: "maple" },  // autumn sugar maple (crimson-amber)
+          { palette: ["#c99628", "#e0b642", "#9e6d1c"], shape: "broad" },  // golden yellow birch
+          { palette: ["#314b26", "#456333", "#23381b"], shape: "pine" },   // eastern white pine
+        ]
+      : [
+          { palette: ["#2c4223", "#3d5730", "#203319"], shape: "pine" },   // Highland Scots pine
+          { palette: ["#566c33", "#708542", "#3e5225"], shape: "broad" },  // silver birch
+          { palette: ["#965424", "#b87630", "#6e3d1a"], shape: "broad" },  // autumn Highland rowan
+        ];
+
+  const leafMats = speciesDefs.map((s, idx) => {
+    const mat = new THREE.MeshStandardMaterial({
+      map: makeBotanicalLeafSprayTex(s.palette, s.shape),
+      alphaTest: 0.36,
+      side: THREE.DoubleSide,
+      roughness: 0.84,
+      envMapIntensity: 0.72,
     });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTreeWind = windUniform;
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform float uTreeWind;")
+        .replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nfloat tw = sin(uTreeWind * 1.45 + instanceMatrix[3][0] * 0.45 + instanceMatrix[3][2] * 0.35) * 0.085;\ntransformed.x += tw * (uv.y * 0.8 + 0.2);\ntransformed.z += tw * 0.4;"
+        );
+    };
+    mat.customProgramCacheKey = () => "vb-leaf-v4-" + setting + "-" + idx;
+    return mat;
+  });
+
+  const placements: Array<[number, number, number, number]> = setting === "ontario"
+    ? [
+        [-6.6, -7.2, 1.18, 0], [-1.8, -8.5, 1.12, 1], [3.6, -8.0, 1.24, 0], [8.8, -6.5, 1.14, 2],
+        [-11.8, -4.5, 1.15, 2], [-12.6, 1.8, 1.05, 0], [11.8, -1.6, 1.10, 1], [12.4, 5.2, 1.02, 0],
+        [-9.2, -10.8, 1.32, 0], [0.8, -11.6, 1.35, 2], [7.2, -10.5, 1.28, 1], [-14.2, -9.2, 1.25, 2],
+        [14.0, -7.8, 1.22, 0], [-4.5, -12.8, 1.40, 1], [11.0, -11.2, 1.30, 2],
+      ]
+    : [
+        [8.4, -7.4, 1.06, 0], [11.6, -4.2, 1.00, 1], [10.4, -10.2, 1.14, 0],
+        [-12.2, -5.8, 1.02, 1], [13.2, 2.2, 0.94, 2], [-14.0, 1.8, 0.96, 0],
+        [5.8, -11.8, 1.18, 0], [14.5, -8.5, 1.10, 1],
+      ];
+
+  const woodGeos: THREE.BufferGeometry[] = [];
+  const clustersBySpecies: Array<Array<{ pos: THREE.Vector3; scale: number; rot: THREE.Euler; tint: THREE.Color }>> = [[], [], []];
+
+  let seed = setting === "ontario" ? 18521 : 18411;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  placements.forEach(([tx, tz, sc, sp]) => {
+    const gy = getGroundY(tx, tz);
+    const isPine = speciesDefs[sp].shape === "pine";
+    const trunkH = (isPine ? 5.2 : 4.1) * sc;
+    const baseR = (isPine ? 0.24 : 0.29) * sc;
+    const leanX = (rnd() - 0.5) * 0.55 * sc;
+    const leanZ = (rnd() - 0.5) * 0.55 * sc;
+
+    // 1. Curved organic main trunk with true 5-lobe flared root buttress
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(tx, gy - 0.28, tz),
+      new THREE.Vector3(tx + leanX * 0.25, gy + trunkH * 0.34, tz + leanZ * 0.25),
+      new THREE.Vector3(tx + leanX * 0.75, gy + trunkH * 0.70, tz + leanZ * 0.75),
+      new THREE.Vector3(tx + leanX, gy + trunkH, tz + leanZ),
+    ]);
+    woodGeos.push(buildTaperedBranchGeometry(trunkCurve, baseR, baseR * (isPine ? 0.22 : 0.42), 9, 8, 0.88, 3.2));
+
+    // 2. Surface spreading gnarled roots merging smoothly into the soil
+    for (let r = 0; r < 4; r++) {
+      const ra = (r / 4) * Math.PI * 2 + rnd() * 0.7;
+      const rLen = (0.72 + rnd() * 0.48) * sc;
+      const rCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(tx + Math.cos(ra) * baseR * 0.5, gy + 0.26 * sc, tz + Math.sin(ra) * baseR * 0.5),
+        new THREE.Vector3(tx + Math.cos(ra) * rLen * 0.55, gy + 0.05 * sc, tz + Math.sin(ra) * rLen * 0.55),
+        new THREE.Vector3(tx + Math.cos(ra) * rLen, gy - 0.14, tz + Math.sin(ra) * rLen),
+      ]);
+      woodGeos.push(buildTaperedBranchGeometry(rCurve, baseR * 0.44, baseR * 0.10, 4, 5, 0, 1.0));
+    }
+
+    // 3. Multi-level branching (Primary boughs -> Secondary limbs -> Leaf sprig clusters)
+    const boughCount = isPine ? 7 : 5;
+    for (let b = 0; b < boughCount; b++) {
+      const bt = isPine ? 0.38 + (b / boughCount) * 0.56 : 0.56 + (b / boughCount) * 0.38;
+      const origin = trunkCurve.getPointAt(Math.min(0.95, bt));
+      const az = (b / boughCount) * Math.PI * 2 + rnd() * 0.65;
+      const bLen = (isPine ? (2.1 - (bt - 0.35) * 1.9) : (1.9 + rnd() * 0.9)) * sc;
+      const rise = isPine ? (0.15 + rnd() * 0.25) * sc : (1.15 + rnd() * 0.85) * sc;
+
+      const mid = new THREE.Vector3(
+        origin.x + Math.cos(az) * bLen * 0.52,
+        origin.y + rise * 0.58,
+        origin.z + Math.sin(az) * bLen * 0.52
+      );
+      const tip = new THREE.Vector3(
+        origin.x + Math.cos(az) * bLen,
+        origin.y + rise,
+        origin.z + Math.sin(az) * bLen
+      );
+      const bCurve = new THREE.CatmullRomCurve3([origin, mid, tip]);
+      const bRad = baseR * (isPine ? 0.30 : 0.46) * (1.15 - bt * 0.45);
+      woodGeos.push(buildTaperedBranchGeometry(bCurve, bRad, bRad * 0.26, 5, 5, 0, 1.6));
+
+      // Secondary sub-branches forking off each primary bough
+      const subCount = isPine ? 2 : 3;
+      for (let sb = 0; sb < subCount; sb++) {
+        const st = 0.42 + (sb / subCount) * 0.48;
+        const sOrig = bCurve.getPointAt(st);
+        const sAz = az + (sb % 2 === 0 ? 0.65 : -0.65) + (rnd() - 0.5) * 0.35;
+        const sLen = bLen * (0.48 + rnd() * 0.22);
+        const sTip = new THREE.Vector3(
+          sOrig.x + Math.cos(sAz) * sLen,
+          sOrig.y + (isPine ? 0.12 : 0.55 + rnd() * 0.42) * sc,
+          sOrig.z + Math.sin(sAz) * sLen
+        );
+        const sCurve = new THREE.CatmullRomCurve3([
+          sOrig,
+          sOrig.clone().lerp(sTip, 0.5).add(new THREE.Vector3(0, 0.14 * sc, 0)),
+          sTip,
+        ]);
+        woodGeos.push(buildTaperedBranchGeometry(sCurve, bRad * 0.48, bRad * 0.12, 3, 4, 0, 1.0));
+
+        // Botanical leaf cluster anchored at secondary branch tip & mid-crown
+        const shade = 0.84 + rnd() * 0.32;
+        clustersBySpecies[sp].push({
+          pos: sTip.clone(),
+          scale: (isPine ? 0.92 : 1.02) * sc * (0.82 + rnd() * 0.38),
+          rot: new THREE.Euler((rnd() - 0.5) * 0.4, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.4),
+          tint: new THREE.Color(shade, shade * (0.95 + rnd() * 0.1), shade * (0.9 + rnd() * 0.12)),
+        });
+      }
+
+      // Primary bough tip leaf cluster
+      const shade2 = 0.88 + rnd() * 0.26;
+      clustersBySpecies[sp].push({
+        pos: tip.clone(),
+        scale: (isPine ? 1.05 : 1.18) * sc * (0.88 + rnd() * 0.32),
+        rot: new THREE.Euler((rnd() - 0.5) * 0.35, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.35),
+        tint: new THREE.Color(shade2, shade2, shade2),
+      });
+    }
+
+    // Crown apex clusters (full natural dome silhouette)
+    const apex = trunkCurve.getPointAt(1.0);
+    for (let c = 0; c < 3; c++) {
+      const ca = (c / 3) * Math.PI * 2 + rnd();
+      clustersBySpecies[sp].push({
+        pos: apex.clone().add(new THREE.Vector3(Math.cos(ca) * 0.55 * sc, (0.45 + c * 0.25) * sc, Math.sin(ca) * 0.55 * sc)),
+        scale: (isPine ? 0.95 : 1.24) * sc,
+        rot: new THREE.Euler((rnd() - 0.5) * 0.3, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.3),
+        tint: new THREE.Color(1.04, 1.02, 0.98),
+      });
+    }
+  });
+
+  // Single merged draw call for ALL trunks, root buttresses, and multi-level branches!
+  const mergedWood = mergeGeometries(woodGeos, false);
+  const woodMesh = new THREE.Mesh(mergedWood, barkMat);
+  woodMesh.castShadow = true;
+  woodMesh.receiveShadow = true;
+  parent.add(woodMesh);
+
+  // Instanced spherical-normal botanical leaf clusters (1 draw call per species!)
+  const clusterGeo = buildFoliageClusterGeo(1.75);
+  const dummy = new THREE.Object3D();
+  clustersBySpecies.forEach((list, sp) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(clusterGeo, leafMats[sp], list.length);
+    im.castShadow = true;
+    im.receiveShadow = true;
+    list.forEach((item, idx) => {
+      dummy.position.copy(item.pos);
+      dummy.rotation.copy(item.rot);
+      dummy.scale.setScalar(item.scale);
+      dummy.updateMatrix();
+      im.setMatrixAt(idx, dummy.matrix);
+      im.setColorAt(idx, item.tint);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
     parent.add(im);
   });
+
   return { updateWind: (elapsed: number) => { windUniform.value = elapsed; } };
 }
 
@@ -421,8 +1420,8 @@ function getFurBumpTex(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d")!; ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 1600; i++) {
-    const x = (i * 37) % 128; const y = (i * 73) % 128;
-    ctx.strokeStyle = i % 2 === 0 ? "rgba(215,215,215,0.45)" : "rgba(45,45,45,0.45)";
+    const x = (i * 47) % 128; const y = (i * 31) % 128;
+    ctx.strokeStyle = i % 2 === 0 ? "rgba(215,215,215,0.48)" : "rgba(45,45,45,0.48)";
     ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2, y + 6); ctx.stroke();
   }
   _furBump = new THREE.CanvasTexture(c); _furBump.wrapS = THREE.RepeatWrapping; _furBump.wrapT = THREE.RepeatWrapping; _furBump.repeat.set(8, 8);
@@ -448,7 +1447,13 @@ function smoothSplitNormals(geo: THREE.BufferGeometry): void {
   norm.needsUpdate = true;
 }
 
-export function upgradeAnimalShading(root: THREE.Object3D): void {
+/**
+ * Upgrades rigged CC0 animal materials:
+ * - Welded smooth normals + directional fur micro-bump
+ * - Kills cartoon white googly eyes (Eye_White -> dark natural sclera/eyelid)
+ * - Injects 3D dappled heritage Ayrshire/Shorthorn cattle coat FBM shader on cows!
+ */
+export function upgradeAnimalShading(root: THREE.Object3D, kind?: "cow" | "horse" | "dog" | "sheep"): void {
   const furBump = getFurBumpTex();
   root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
@@ -456,12 +1461,81 @@ export function upgradeAnimalShading(root: THREE.Object3D): void {
       if (m.geometry && m.geometry.attributes.position) smoothSplitNormals(m.geometry);
       const mats = Array.isArray(m.material) ? m.material : [m.material];
       for (const mat of mats) {
-        if (mat && "roughness" in mat) {
-          const std = mat as THREE.MeshStandardMaterial;
-          std.flatShading = false; std.bumpMap = furBump; std.bumpScale = 0.018;
-          std.roughness = Math.max(0.86, std.roughness ?? 0.9); std.metalness = 0.0;
-          std.envMapIntensity = 0.72; std.needsUpdate = true;
+        if (!mat || !("roughness" in mat)) continue;
+        const std = mat as THREE.MeshStandardMaterial;
+        const nm = (std.name || "").toLowerCase();
+        std.flatShading = false;
+
+        if (nm.includes("eye_white") || nm.includes("eyewhite")) {
+          // Kill stark white cartoon ping-pong ball sclera -> natural dark bovine eyelid/sclera
+          std.color.set("#261c15");
+          std.roughness = 0.36;
+          std.metalness = 0.0;
+          std.envMapIntensity = 0.9;
+        } else if (nm.includes("eye_black") || nm.includes("eyeblack") || nm.includes("pupil")) {
+          std.color.set("#0a0705");
+          std.roughness = 0.12;
+          std.metalness = 0.05;
+          std.envMapIntensity = 1.45;
+        } else if (nm.includes("muzzle") || nm.includes("nose")) {
+          std.color.set("#4a362d");
+          std.roughness = 0.42;
+          std.bumpMap = furBump; std.bumpScale = 0.01;
+          std.envMapIntensity = 0.95;
+        } else if (nm.includes("hoov") || nm.includes("hoof")) {
+          std.color.set("#241d17");
+          std.roughness = 0.62;
+          std.envMapIntensity = 0.7;
+        } else if (nm.includes("horn")) {
+          std.color.set("#b5a688");
+          std.roughness = 0.54;
+          std.envMapIntensity = 0.85;
+        } else {
+          std.bumpMap = furBump; std.bumpScale = 0.022;
+          std.roughness = Math.max(0.84, std.roughness ?? 0.9);
+          std.metalness = 0.0;
+          std.envMapIntensity = 0.72;
+
+          // Heritage 1850s Ontario Ayrshire/Shorthorn dappled cow coat shader
+          if (kind === "cow" && (nm === "main" || nm === "main_light" || nm === "")) {
+            const isLight = nm === "main_light";
+            std.color.set(isLight ? "#d9cfc0" : "#6e3b1f");
+            std.onBeforeCompile = (shader) => {
+              shader.vertexShader = shader.vertexShader
+                .replace("#include <common>", "#include <common>\nvarying vec3 vCowObjPos;")
+                .replace("#include <begin_vertex>", "#include <begin_vertex>\nvCowObjPos = position;");
+              shader.fragmentShader = shader.fragmentShader
+                .replace("#include <common>", [
+                  "#include <common>",
+                  "varying vec3 vCowObjPos;",
+                  "float cwHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }",
+                  "float cwNoise(vec3 p) {",
+                  "  vec3 i = floor(p); vec3 f = fract(p); f = f*f*(3.0-2.0*f);",
+                  "  return mix(",
+                  "    mix(mix(cwHash(i), cwHash(i+vec3(1,0,0)), f.x), mix(cwHash(i+vec3(0,1,0)), cwHash(i+vec3(1,1,0)), f.x), f.y),",
+                  "    mix(mix(cwHash(i+vec3(0,0,1)), cwHash(i+vec3(1,0,1)), f.x), mix(cwHash(i+vec3(0,1,1)), cwHash(i+vec3(1,1,1)), f.x), f.y), f.z);",
+                  "}",
+                ].join("\n"))
+                .replace("#include <color_fragment>", [
+                  "#include <color_fragment>",
+                  "vec3 cp = length(vCowObjPos) < 0.25 ? vCowObjPos * 85.0 : vCowObjPos * 1.25;",
+                  "float p1 = cwNoise(cp * 1.15 + vec3(1.4, 0.3, 2.2));",
+                  "float p2 = cwNoise(cp * 2.8 + vec3(4.1, 1.7, 0.8));",
+                  "float hair = cwNoise(cp * 28.0);",
+                  "float patchMask = smoothstep(0.43, 0.53, p1 * 0.74 + p2 * 0.26);",
+                  "vec3 mahogany = vec3(0.28, 0.11, 0.04);",
+                  "vec3 chestnut = vec3(0.46, 0.21, 0.08);",
+                  "vec3 cream = vec3(0.90, 0.85, 0.76);",
+                  "vec3 coat = mix(mix(mahogany, chestnut, p2), cream, patchMask * " + (isLight ? "0.96" : "0.90") + ");",
+                  "float bellyAo = mix(0.72, 1.06, smoothstep(-1.5, 2.2, cp.z));",
+                  "coat *= bellyAo * (0.90 + hair * 0.20);",
+                  "diffuseColor.rgb = coat;",
+                ].join("\n"));
+            };
+            std.customProgramCacheKey = () => "vb-ayrshire-cow-" + (isLight ? "light" : "main");
+          }
         }
+        std.needsUpdate = true;
       }
     }
   });

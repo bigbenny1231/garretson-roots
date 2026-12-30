@@ -74,7 +74,7 @@ export class OntarioAnimals {
       if (!gltf) return;
       const root = new THREE.Group();
       const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
-      upgradeAnimalShading(model);
+      upgradeAnimalShading(model, kind);
       model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
       const sz = box.getSize(new THREE.Vector3());

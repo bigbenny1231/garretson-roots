@@ -5,8 +5,12 @@ import {
   applyAntiTilingAndGrime,
   makeChinkingTexture,
   makeRoofUndersideTexture,
+  makeSplitCedarShakeTextures,
   populateLivedInInterior,
-  makeRealisticFlameTexture,
+  createRealisticHearthFire,
+  createCastIronCauldron,
+  createCastIronDutchOven,
+  type RealisticHearthFire,
 } from "./VisualBarHelpers";
 
 function loadPbrTex(
@@ -104,9 +108,8 @@ export class OntarioLogCabin {
   private roofNorthGroup = new THREE.Group();
   private roofSouthOpen = 1;
   private roofNorthOpen = 0;
-  private flames: THREE.Mesh[] = [];
   private smokePuffs: SmokePuff[] = [];
-  private emberMat: THREE.MeshStandardMaterial;
+  private hearthFire!: RealisticHearthFire;
   private mediaBase: string;
   private tableAnchor = new THREE.Group();
   private candleFlame: THREE.Mesh | null = null;
@@ -126,7 +129,8 @@ export class OntarioLogCabin {
 
     const bark = loadPbrTex(loader, ontTex, "bark_brown_02", 2.8, 0.9);
     const planks = loadPbrTex(loader, ontTex, "dark_wooden_planks", 2.6, 2.2);
-    const shakes = loadPbrTex(loader, ontTex, "roof_07", 3.6, 2.4);
+    const roofBoards = loadPbrTex(loader, ontTex, "roof_planks", 3.2, 2.2);
+    const cedarShakes = makeSplitCedarShakeTextures();
     const stone = loadPbrTex(loader, baseTex, "castle_wall_slates", 1.8, 2.2);
 
     const logMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
@@ -148,20 +152,25 @@ export class OntarioLogCabin {
       envMapIntensity: 0.55,
     }), { grimeHeight: 0.7, grimeStrength: 0.45, noiseScale: 2.0, noiseStrength: 0.22 });
 
-    const shakeUnderMat = new THREE.MeshStandardMaterial({
-      map: makeRoofUndersideTexture("shake"),
+    const shakeUnderMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+      map: roofBoards.map,
+      normalMap: roofBoards.normalMap,
+      normalScale: new THREE.Vector2(1.75, 1.75),
+      roughnessMap: roofBoards.roughnessMap,
+      color: new THREE.Color("#8f7054"), // aged rough-sawn roof sheathing boards & split cedar shakes
       roughness: 0.94,
-      envMapIntensity: 0.55,
-    });
-    const shakeMat = new THREE.MeshStandardMaterial({
-      map: shakes.map,
-      normalMap: shakes.normalMap,
-      normalScale: new THREE.Vector2(1.2, 1.2),
-      roughnessMap: shakes.roughnessMap,
-      roughness: 0.9,
-      envMapIntensity: 0.78,
-      color: new THREE.Color("#8a745c"),
-    });
+      envMapIntensity: 0.52,
+    }), { grimeHeight: 0.35, grimeStrength: 0.22, noiseScale: 1.6, noiseStrength: 0.18 });
+
+    const shakeMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+      map: cedarShakes.map,
+      bumpMap: cedarShakes.bumpMap,
+      bumpScale: 0.045,
+      roughnessMap: cedarShakes.roughnessMap,
+      roughness: 0.93,
+      envMapIntensity: 0.65,
+      color: new THREE.Color("#b8a896"), // weathered hand-split cedar shakes (never red brick tiles!)
+    }), { grimeHeight: 0.3, grimeStrength: 0.16, noiseScale: 1.4, noiseStrength: 0.16 });
 
     const woodMat = new THREE.MeshStandardMaterial({
       map: planks.map,
@@ -358,10 +367,28 @@ export class OntarioLogCabin {
       const shutR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.88, 0.045), woodMat);
       shutR.position.set(wx + 0.82, wy, wz + 0.22); shutR.rotation.y = -0.55;
       // Soft diagonal window sunlight shaft spilling into the room!
+      const shaftCanvas = document.createElement("canvas");
+      shaftCanvas.width = 64; shaftCanvas.height = 128;
+      const sctx = shaftCanvas.getContext("2d")!;
+      const sg = sctx.createLinearGradient(0, 0, 0, 128);
+      sg.addColorStop(0.0, "rgba(255, 236, 184, 0.0)");
+      sg.addColorStop(0.18, "rgba(255, 236, 184, 0.24)");
+      sg.addColorStop(0.75, "rgba(255, 232, 172, 0.08)");
+      sg.addColorStop(1.0, "rgba(255, 232, 172, 0.0)");
+      sctx.fillStyle = sg; sctx.fillRect(0, 0, 64, 128);
+      // Soft horizontal edge feathering
+      sctx.globalCompositeOperation = "destination-in";
+      const hg = sctx.createLinearGradient(0, 0, 64, 0);
+      hg.addColorStop(0.0, "rgba(255,255,255,0.0)");
+      hg.addColorStop(0.22, "rgba(255,255,255,1.0)");
+      hg.addColorStop(0.78, "rgba(255,255,255,1.0)");
+      hg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+      sctx.fillStyle = hg; sctx.fillRect(0, 0, 64, 128);
+      const shaftTex = new THREE.CanvasTexture(shaftCanvas);
       const shaft = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.18, 2.35),
+        new THREE.PlaneGeometry(1.38, 2.45),
         new THREE.MeshBasicMaterial({
-          color: "#ffe8b0", transparent: true, opacity: 0.14,
+          map: shaftTex, transparent: true, opacity: 0.72,
           blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
         })
       );
@@ -456,51 +483,24 @@ export class OntarioLogCabin {
     hook.position.set(hearthX + 0.24, 0.94, hearthZ - 0.14);
     this.group.add(hook);
 
-    const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), ironMat);
-    kettle.scale.set(1, 0.85, 1);
-    kettle.position.set(hearthX + 0.24, 0.64, hearthZ - 0.14);
+    const kettle = createCastIronCauldron({ radius: 0.16, standing: false, withStew: true, withChainHeight: 0.12 });
+    kettle.position.set(hearthX + 0.24, 0.52, hearthZ - 0.14);
     this.group.add(kettle);
 
-    const dutchOven = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.16, 12), ironMat);
-    dutchOven.position.set(hearthX + 0.45, 0.23, hearthZ + 0.36);
+    const dutchOven = createCastIronDutchOven(0.16);
+    dutchOven.position.set(hearthX + 0.45, 0.15, hearthZ + 0.36);
     this.group.add(dutchOven);
 
-    // Hearth fire embers, logs, flames, PointLight & chimney smoke
-    this.emberMat = new THREE.MeshStandardMaterial({
-      color: "#2b1208",
-      emissive: "#ff6618",
-      emissiveIntensity: 2.5,
-      roughness: 0.9,
+    this.hearthFire = createRealisticHearthFire({
+      style: "log",
+      radius: 0.36,
+      flameHeight: 0.56,
+      lightIntensity: 12.0,
+      lightDistance: 12.0,
     });
-    const embers = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.1, 10), this.emberMat);
-    embers.position.set(hearthX + 0.16, 0.18, hearthZ);
-    this.group.add(embers);
-
-    for (let i = 0; i < 3; i++) {
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.54, 6), darkWoodMat);
-      log.rotation.set(Math.PI * 0.5, 0, (i - 1) * 0.38);
-      log.position.set(hearthX + 0.18, 0.24, hearthZ + (i - 1) * 0.08);
-      this.group.add(log);
-    }
-
-    const flameTex = makeSoftCircleTex("rgba(255, 252, 220, 1.0)", "rgba(255, 148, 36, 0.88)", "rgba(220, 48, 8, 0.0)");
-    const flameMat = new THREE.MeshBasicMaterial({
-      map: makeRealisticFlameTexture(),
-      transparent: true,
-      depthWrite: false,
-            side: THREE.DoubleSide,
-    });
-    for (let i = 0; i < 3; i++) {
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.78), flameMat);
-      fl.position.set(hearthX + 0.18, 0.52, hearthZ + (i - 1) * 0.09);
-      fl.rotation.y = (i * Math.PI) / 3;
-      this.group.add(fl);
-      this.flames.push(fl);
-    }
-
-    this.hearthLight = new THREE.PointLight("#ff9c44", 9.0, 11.5, 1.45);
-    this.hearthLight.position.set(hearthX + 0.7, 1.25, hearthZ);
-    this.group.add(this.hearthLight);
+    this.hearthFire.group.position.set(hearthX + 0.16, 0.14, hearthZ);
+    this.group.add(this.hearthFire.group);
+    this.hearthLight = this.hearthFire.light;
 
     const smokeTex = makeSoftCircleTex("rgba(235, 234, 232, 0.44)", "rgba(205, 208, 212, 0.2)", "rgba(185, 190, 195, 0.0)");
     for (let i = 0; i < 7; i++) {
@@ -523,17 +523,30 @@ export class OntarioLogCabin {
     const roofAngle = 0.56;
     const ridgeY = this.H + Math.sin(roofAngle) * (slopeLen * 0.5) + 0.85;
 
-    const backSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.15, 0.28, slopeLen), shakeMat);
+    const backSlope = new THREE.Mesh(
+      new THREE.BoxGeometry(this.W + 1.15, 0.28, slopeLen),
+      [shakeMat, shakeMat, shakeMat, shakeUnderMat, shakeMat, shakeMat]
+    );
     backSlope.position.set(0, this.H + 0.82, -1.36);
     backSlope.rotation.x = -roofAngle;
     backSlope.castShadow = true;
     backSlope.receiveShadow = true;
     this.roofNorthGroup.add(backSlope);
-    for (let rx = -3.0; rx <= 3.0; rx += 1.2) {
-      const rafter = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, slopeLen - 0.2, 6), darkWoodMat);
+    for (let rx = -3.0; rx <= 3.05; rx += 1.0) {
+      const rafter = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, slopeLen - 0.2, 7), darkWoodMat);
       rafter.rotation.x = Math.PI * 0.5 - roofAngle;
-      rafter.position.set(rx, this.H + 0.66, -1.3);
+      rafter.position.set(rx, this.H + 0.65, -1.3);
       this.roofNorthGroup.add(rafter);
+    }
+    // Horizontal rough-sawn skip-sheathing lath battens under the split cedar shakes
+    for (let p = 0; p < 6; p++) {
+      const frac = -0.42 + (p / 5) * 0.84;
+      const pz = -1.36 + frac * (slopeLen - 0.4) * Math.cos(roofAngle);
+      const py = this.H + 0.68 + frac * (slopeLen - 0.4) * Math.sin(roofAngle);
+      const batten = new THREE.Mesh(new THREE.BoxGeometry(this.W + 0.75, 0.032, 0.13), darkWoodMat);
+      batten.rotation.x = -roofAngle;
+      batten.position.set(0, py, pz);
+      this.roofNorthGroup.add(batten);
     }
     const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, this.W + 1.1, 8), logMat);
     ridge.rotation.z = Math.PI / 2;
@@ -555,7 +568,10 @@ export class OntarioLogCabin {
     this.roofNorthGroup.add(westG, eastG);
     this.group.add(this.roofNorthGroup);
 
-    const frontSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.15, 0.28, slopeLen), shakeMat);
+    const frontSlope = new THREE.Mesh(
+      new THREE.BoxGeometry(this.W + 1.15, 0.28, slopeLen),
+      [shakeMat, shakeMat, shakeMat, shakeUnderMat, shakeMat, shakeMat]
+    );
     frontSlope.position.set(0, this.H + 0.82, 1.36);
     frontSlope.rotation.x = roofAngle;
     frontSlope.castShadow = true;
@@ -741,16 +757,11 @@ export class OntarioLogCabin {
       this.spinningWheelMesh.rotation.z -= dt * 3.8;
     }
 
-    const flick = Math.sin(elapsed * 11.3) * 0.16 + Math.sin(elapsed * 19.7) * 0.08;
-    this.hearthLight.intensity = 12.2 + flick * 2.6;
+    this.hearthFire.update(elapsed, dt);
     if (this.candleFlame) this.candleFlame.scale.y = 0.86 + Math.sin(elapsed * 16.5) * 0.2;
     if (this.candleLight) this.candleLight.intensity = 1.85 + Math.sin(elapsed * 14.2) * 0.3;
     for (let i = 0; i < this.hazeSprites.length; i++) {
       this.hazeSprites[i].position.y = 1.05 + i * 0.42 + Math.sin(elapsed * 0.9 + i * 1.7) * 0.08;
-    }
-    this.emberMat.emissiveIntensity = 2.0 + flick * 0.5;
-    for (let i = 0; i < this.flames.length; i++) {
-      this.flames[i].scale.y = 0.88 + Math.sin(elapsed * 13 + i * 2.1) * 0.22;
     }
 
     for (const p of this.smokePuffs) {

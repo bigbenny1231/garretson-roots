@@ -4,7 +4,9 @@ import {
   applyAntiTilingAndGrime,
   makeRoofUndersideTexture,
   populateLivedInInterior,
-  makeRealisticFlameTexture,
+  createRealisticHearthFire,
+  createCastIronCauldron,
+  type RealisticHearthFire,
 } from "./VisualBarHelpers";
 
 export type WallMode = "auto" | "down" | "up";
@@ -124,9 +126,8 @@ export class CutawayCroft {
   private roofNorthGroup = new THREE.Group();
   private roofSouthOpen = 1;
   private roofNorthOpen = 0;
-  private flames: THREE.Mesh[] = [];
   private smokePuffs: SmokePuff[] = [];
-  private emberMat: THREE.MeshStandardMaterial;
+  private hearthFire!: RealisticHearthFire;
   private mediaBase: string;
   private tableAnchor = new THREE.Group();
   private candleFlame: THREE.Mesh | null = null;
@@ -145,7 +146,8 @@ export class CutawayCroft {
     const texBase = mediaBase + "textures/";
 
     const stone = loadPbrTex(loader, texBase, "castle_wall_slates", 2.4, 1.1);
-    const thatch = loadPbrTex(loader, texBase, "reed_roof_04", 3.6, 2.4);
+    const thatch = loadPbrTex(loader, texBase, "thatch_roof_angled", 3.8, 2.6);
+    const thatchUnder = loadPbrTex(loader, texBase, "reed_roof_04", 4.2, 2.8);
     const planks = loadPbrTex(loader, texBase, "brown_planks_03", 2, 2);
     const cobble = loadPbrTex(loader, texBase, "dry_river_pebbles", 3.5, 2.5);
 
@@ -308,32 +310,39 @@ export class CutawayCroft {
       g.add(m);
     });
 
-    // Low mossy dry-stone courtyard kerb (built with rounded moss-capped stones, not sharp boxes!)
-    const mossMat = new THREE.MeshStandardMaterial({ color: "#5f703c", roughness: 0.94, envMapIntensity: 0.7 });
-    for (let i = 0; i < 8; i++) {
-      const kx = -3.35 + i * 0.48;
-      const kz = halfD + 1.12 + (i % 2) * 0.06;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 + (i % 3) * 0.04, 1), stoneMat);
-      st.scale.set(1.15, 0.75, 0.95);
-      st.position.set(kx, 0.22, kz);
-      st.rotation.set(0.1 * i, i * 0.7, 0);
-      st.castShadow = true;
-      st.receiveShadow = true;
-      this.group.add(st);
-      if (i % 2 === 0) {
-        const moss = new THREE.Mesh(new THREE.SphereGeometry(0.19, 7, 5), mossMat);
-        moss.scale.set(1.2, 0.45, 1.0);
-        moss.position.set(kx, 0.42, kz);
-        this.group.add(moss);
+    // Low stacked irregular dry-stone courtyard kerb (flat angular fieldstones, never bowling balls!)
+    const mossCapMat = new THREE.MeshStandardMaterial({ color: "#526332", roughness: 0.96, envMapIntensity: 0.58 });
+    for (let course = 0; course < 2; course++) {
+      for (let i = 0; i < 11; i++) {
+        const kx = -3.45 + i * 0.36 + (course * 0.16);
+        const kz = halfD + 1.12 + ((i + course) % 2) * 0.03;
+        const sw = 0.28 + ((i * 7 + course * 3) % 4) * 0.04;
+        const sh = 0.13 + ((i + course) % 3) * 0.025;
+        const sd = 0.26 + ((i * 5) % 3) * 0.035;
+        const st = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), stoneMat);
+        st.position.set(kx, 0.07 + course * 0.145, kz);
+        st.rotation.set(((i % 3) - 1) * 0.04, ((i * 11 + course) % 7 - 3) * 0.08, ((i % 2) - 0.5) * 0.04);
+        st.castShadow = true;
+        st.receiveShadow = true;
+        this.group.add(st);
+        if (course === 1 && i % 3 === 0) {
+          const moss = new THREE.Mesh(new THREE.BoxGeometry(sw * 0.72, 0.035, sd * 0.65), mossCapMat);
+          moss.position.set(kx, 0.07 + course * 0.145 + sh * 0.52, kz);
+          moss.rotation.y = i * 0.4;
+          this.group.add(moss);
+        }
       }
     }
-    for (let i = 0; i < 4; i++) {
-      const kz = halfD + 0.05 + i * 0.36;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), stoneMat);
-      st.scale.set(0.95, 0.78, 1.15);
-      st.position.set(-3.45, 0.22, kz);
-      st.castShadow = true;
-      this.group.add(st);
+    for (let course = 0; course < 2; course++) {
+      for (let i = 0; i < 5; i++) {
+        const kz = halfD + 0.06 + i * 0.27 + course * 0.11;
+        const st = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.25), stoneMat);
+        st.position.set(-3.45, 0.07 + course * 0.145, kz);
+        st.rotation.y = ((i + course) % 3 - 1) * 0.09;
+        st.castShadow = true;
+        st.receiveShadow = true;
+        this.group.add(st);
+      }
     }
 
     // 3. Pitched Thatched Roof with ragged overhanging thatch eaves!
@@ -341,13 +350,18 @@ export class CutawayCroft {
     const roofAngle = 0.62;
     const ridgeY = this.H + Math.sin(roofAngle) * (slopeLen * 0.5) + 0.74;
 
-    const thatchUnderMat = new THREE.MeshStandardMaterial({
-      map: makeRoofUndersideTexture("thatch"),
-      roughness: 0.95,
-      envMapIntensity: 0.5,
-    });
+    const thatchUnderMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+      map: thatchUnder.map,
+      normalMap: thatchUnder.normalMap,
+      normalScale: new THREE.Vector2(1.85, 1.85),
+      roughnessMap: thatchUnder.roughnessMap,
+      color: new THREE.Color("#8b724e"), // warm bundled straw & heather thatch with subtle peat-smoke tone
+      roughness: 0.96,
+      envMapIntensity: 0.45,
+    }), { grimeHeight: 0.3, grimeStrength: 0.18, noiseScale: 1.9, noiseStrength: 0.24 });
+
     const backSlope = new THREE.Mesh(
-      new THREE.BoxGeometry(this.W + 1.15, 0.46, slopeLen),
+      new THREE.BoxGeometry(this.W + 1.15, 0.44, slopeLen),
       [thatchMat, thatchMat, thatchMat, thatchUnderMat, thatchMat, thatchMat]
     );
     backSlope.position.set(0, this.H + 0.86, -1.35);
@@ -356,24 +370,30 @@ export class CutawayCroft {
     backSlope.receiveShadow = true;
     this.roofNorthGroup.add(backSlope);
 
-    // Overhanging ragged thatch fringe on back eave & ridge
-    const backFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.2, 0.65), fringeMat);
-    backFringe.position.set(0, this.H - 0.12, -2.92);
-    backFringe.rotation.x = -0.35;
-    this.roofNorthGroup.add(backFringe);
+    // Thick rounded bundled straw eave bolster (replaces jagged sawtooth comb!)
+    const eaveBolster = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, this.W + 1.18, 10), thatchMat);
+    eaveBolster.rotation.z = Math.PI / 2;
+    eaveBolster.position.set(0, this.H - 0.12, -2.85);
+    this.roofNorthGroup.add(eaveBolster);
 
-    const ridgeFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.1, 0.52), fringeMat);
-    ridgeFringe.position.set(0, ridgeY - 0.15, 0.12);
-    ridgeFringe.rotation.x = 0.25;
-    this.roofNorthGroup.add(ridgeFringe);
-
-    for (let rx = -3.0; rx <= 3.0; rx += 1.2) {
-      const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, slopeLen - 0.35), darkWoodMat);
-      rafter.position.set(rx, this.H + 0.65, -1.25);
-      rafter.rotation.x = -roofAngle;
+    // 3D rough debarked round-pole birch rafters (cabers)
+    for (let rx = -3.1; rx <= 3.15; rx += 1.04) {
+      const rafter = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, slopeLen - 0.25, 7), darkWoodMat);
+      rafter.rotation.x = Math.PI * 0.5 - roofAngle;
+      rafter.position.set(rx, this.H + 0.62, -1.28);
       this.roofNorthGroup.add(rafter);
     }
-    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, this.W + 1.0, 8), thatchMat);
+    // 3D horizontal round-pole hazel purlins & woven heather-wattle laths supporting the straw thatch!
+    for (let p = 0; p < 6; p++) {
+      const frac = -0.42 + (p / 5) * 0.84;
+      const pz = -1.35 + frac * (slopeLen - 0.45) * Math.cos(roofAngle);
+      const py = this.H + 0.64 + frac * (slopeLen - 0.45) * Math.sin(roofAngle);
+      const purlin = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, this.W + 0.55, 7), darkWoodMat);
+      purlin.rotation.z = Math.PI / 2;
+      purlin.position.set(0, py, pz);
+      this.roofNorthGroup.add(purlin);
+    }
+    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, this.W + 1.05, 9), thatchMat);
     ridge.rotation.z = Math.PI / 2;
     ridge.position.set(0, ridgeY - 0.05, 0);
     this.roofNorthGroup.add(ridge);
@@ -401,10 +421,10 @@ export class CutawayCroft {
     frontSlope.castShadow = true;
     frontSlope.receiveShadow = true;
     this.roofSouthGroup.add(frontSlope);
-    const frontFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.2, 0.65), fringeMat);
-    frontFringe.position.set(0, this.H - 0.12, 2.92);
-    frontFringe.rotation.x = 0.35;
-    this.roofSouthGroup.add(frontFringe);
+    const frontBolster = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, this.W + 1.18, 10), thatchMat);
+    frontBolster.rotation.z = Math.PI / 2;
+    frontBolster.position.set(0, this.H - 0.12, 2.85);
+    this.roofSouthGroup.add(frontBolster);
     for (let rx = -3.0; rx <= 3.0; rx += 1.2) {
       const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, slopeLen - 0.35), darkWoodMat);
       rafter.position.set(rx, this.H + 0.65, 1.25);
@@ -424,55 +444,39 @@ export class CutawayCroft {
       st.rotation.y = a;
       this.group.add(st);
     }
-    this.emberMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#2a1208"),
-      emissive: new THREE.Color("#ff6218"),
-      emissiveIntensity: 2.5,
-      roughness: 0.9,
+    // Custom GLSL animated peat hearth fire with glowing ember bed, charred peat turves & rising sparks!
+    this.hearthFire = createRealisticHearthFire({
+      style: "peat",
+      radius: 0.44,
+      flameHeight: 0.64,
+      lightIntensity: 10.5,
+      lightDistance: 11.5,
     });
-    const embers = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 12), this.emberMat);
-    embers.position.set(hearthX, 0.1, hearthZ);
-    this.group.add(embers);
+    this.hearthFire.group.position.set(hearthX, 0.05, hearthZ);
+    this.group.add(this.hearthFire.group);
+    this.hearthLight = this.hearthFire.light;
 
-    for (let i = 0; i < 4; i++) {
-      const log = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.12), darkWoodMat);
-      log.position.set(hearthX + (i - 1.5) * 0.08, 0.18, hearthZ + (i % 2 === 0 ? 0.06 : -0.06));
-      log.rotation.set(0.12, i * 0.85, 0.18);
-      this.group.add(log);
-    }
-
-    const flameTex = makeRealisticFlameTexture();
-    const flameMat = new THREE.MeshBasicMaterial({
-      map: flameTex,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    for (let i = 0; i < 4; i++) {
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.54 - i * 0.04, 0.78 - i * 0.06), flameMat);
-      fl.position.set(hearthX + (i - 1.5) * 0.06, 0.44, hearthZ + (i % 2 === 0 ? 0.04 : -0.04));
-      fl.rotation.y = (i * Math.PI) / 4;
-      this.group.add(fl);
-      this.flames.push(fl);
-    }
     // Dark hearth soot & ash ring around peat fire
     const sootDisc = new THREE.Mesh(
       new THREE.CircleGeometry(0.95, 16),
-      new THREE.MeshBasicMaterial({ color: "#140e0a", transparent: true, opacity: 0.48, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: "#140e0a", transparent: true, opacity: 0.52, depthWrite: false })
     );
     sootDisc.rotation.x = -Math.PI / 2;
     sootDisc.position.set(hearthX, 0.052, hearthZ);
     this.group.add(sootDisc);
 
-    const cauldron = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), ironMat);
-    cauldron.scale.set(1, 0.86, 1);
-    cauldron.position.set(hearthX + 0.64, 0.24, hearthZ + 0.44);
-    cauldron.castShadow = true;
+    // Authentic forged cast-iron 3-legged Scottish kail-pot cauldron suspended on iron tripod over the peat fire!
+    const cauldron = createCastIronCauldron({
+      radius: 0.18,
+      standing: true,
+      withTripod: true,
+      withStew: true,
+      withChainHeight: 0.24,
+    });
+    cauldron.position.set(hearthX, 0.05, hearthZ);
+    // Raise the pot itself slightly so it hangs cleanly above the flames while tripod feet rest on hearth stones
+    if (cauldron.children[0]) cauldron.children[0].position.y = 0.42;
     this.group.add(cauldron);
-
-    this.hearthLight = new THREE.PointLight("#ff9e48", 9.5, 11.0, 1.5);
-    this.hearthLight.position.set(hearthX, 1.12, hearthZ);
-    this.group.add(this.hearthLight);
 
     const smokeTex = makeSoftCircleTex("rgba(235, 232, 228, 0.46)", "rgba(204, 206, 208, 0.22)", "rgba(180, 184, 188, 0.0)");
     for (let i = 0; i < 8; i++) {
@@ -670,17 +674,7 @@ export class CutawayCroft {
     this.roofNorthGroup.position.y = this.roofNorthOpen * 1.4;
     this.roofNorthGroup.scale.setScalar(Math.max(0.01, 1 - this.roofNorthOpen * 0.95));
 
-    const flicker =
-      Math.sin(elapsed * 9.3) * 0.6 +
-      Math.sin(elapsed * 16.7 + 1.2) * 0.35 +
-      Math.cos(elapsed * 5.1) * 0.25;
-    this.hearthLight.intensity = 9.4 + flicker * 1.4;
-    this.emberMat.emissiveIntensity = 2.4 + flicker * 0.35;
-
-    for (let i = 0; i < this.flames.length; i++) {
-      const fl = this.flames[i];
-      fl.scale.set(0.95 + Math.cos(elapsed * 8 + i) * 0.08, 0.88 + Math.sin(elapsed * 11 + i * 1.7) * 0.16, 1);
-    }
+    this.hearthFire.update(elapsed, dt);
 
     for (const p of this.smokePuffs) {
       p.phase = (p.phase + dt * p.speed) % 1;
