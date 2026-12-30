@@ -73,9 +73,9 @@ function makeGrassCardTexture(): THREE.CanvasTexture {
     const lean = ((i % 7) - 3) * 9;
     const h = 38 + ((i * 31) % 62);
     const grad = ctx.createLinearGradient(bx, 128, bx + lean, 128 - h);
-    grad.addColorStop(0, "#2b361a");
-    grad.addColorStop(0.5, i % 3 === 0 ? "#4e5e2c" : "#5c6b32");
-    grad.addColorStop(1, i % 4 === 0 ? "#8a8248" : "#6d7b3a");
+    grad.addColorStop(0, "#4b5e28");
+    grad.addColorStop(0.5, i % 3 === 0 ? "#687d38" : "#788c42");
+    grad.addColorStop(1, i % 4 === 0 ? "#ada458" : "#8fa04c");
     ctx.strokeStyle = grad;
     ctx.lineWidth = 1.8 + (i % 2) * 0.9;
     ctx.lineCap = "round";
@@ -502,11 +502,10 @@ export class HouseholdScene {
     const grassGeo = makeCrossedCardGeo(0.58, 0.36);
     const grassMat = new THREE.MeshStandardMaterial({
       map: makeGrassCardTexture(),
-      alphaTest: 0.32,
-      alphaToCoverage: true,
+      alphaTest: 0.36,
       side: THREE.DoubleSide,
-      roughness: 0.94,
-      envMapIntensity: 0.68,
+      roughness: 0.92,
+      envMapIntensity: 0.78,
     });
     grassMat.onBeforeCompile = (shader) => {
       shader.uniforms.uGrassWind = this.grassWindUniform;
@@ -519,7 +518,7 @@ export class HouseholdScene {
     };
     grassMat.customProgramCacheKey = () => "vb-soft-grass-wind";
 
-    const grassCount = 1400;
+    const grassCount = 2400;
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
     const gCol = new THREE.Color();
@@ -545,12 +544,54 @@ export class HouseholdScene {
       dummy.updateMatrix();
       grass.setMatrixAt(placed, dummy.matrix);
       // Natural color variation (deep moss to warm sunlit olive/straw)
-      gCol.setHSL(0.21 + (rand() - 0.5) * 0.05, 0.34 + rand() * 0.14, 0.34 + rand() * 0.16);
+      gCol.setHSL(0.22 + (rand() - 0.5) * 0.04, 0.36 + rand() * 0.14, 0.44 + rand() * 0.18);
       grass.setColorAt(placed, gCol);
       placed++;
     }
     grass.instanceMatrix.needsUpdate = true;
     this.scene.add(grass);
+
+    // Subtle white clover & golden buttercup wildflowers scattered across the pasture
+    const flowerGeo = new THREE.CircleGeometry(0.055, 6);
+    flowerGeo.rotateX(-Math.PI * 0.5);
+    const flowerMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, side: THREE.DoubleSide });
+    const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, 180);
+    const fCol = new THREE.Color();
+    let fPlaced = 0;
+    while (fPlaced < 180) {
+      const fx = (rand() - 0.5) * 28;
+      const fz = (rand() - 0.5) * 24;
+      if (Math.abs(fx) < 4.5 && Math.abs(fz) < 3.4) continue;
+      const fy = this.getGroundY(fx, fz);
+      if (fy < -0.1) continue;
+      dummy.position.set(fx, fy + 0.09, fz);
+      dummy.rotation.set((rand() - 0.5) * 0.3, rand() * Math.PI, (rand() - 0.5) * 0.3);
+      const fs = 0.7 + rand() * 0.7;
+      dummy.scale.set(fs, fs, fs);
+      dummy.updateMatrix();
+      flowers.setMatrixAt(fPlaced, dummy.matrix);
+      fCol.set(fPlaced % 3 === 0 ? "#f6d860" : "#f5f2e6");
+      flowers.setColorAt(fPlaced, fCol);
+      fPlaced++;
+    }
+    this.scene.add(flowers);
+
+    // Soft feathered damp worn earth & subtle puddle sheen outside doorway (zero hard rim!)
+    const pc = document.createElement("canvas"); pc.width = 128; pc.height = 128;
+    const pctx = pc.getContext("2d")!;
+    const pg = pctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+    pg.addColorStop(0, "rgba(62, 54, 42, 0.65)");
+    pg.addColorStop(0.55, "rgba(74, 62, 48, 0.32)");
+    pg.addColorStop(1, "rgba(74, 62, 48, 0.0)");
+    pctx.fillStyle = pg; pctx.fillRect(0, 0, 128, 128);
+    const pTex = new THREE.CanvasTexture(pc);
+    const puddle = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 1.35),
+      new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.22, metalness: 0.25, transparent: true, depthWrite: false })
+    );
+    puddle.rotation.x = -Math.PI * 0.5;
+    puddle.position.set(2.15, this.getGroundY(2.15, 3.65) + 0.022, 3.65);
+    this.scene.add(puddle);
 
     const heatherGeo = makeCrossedCardGeo(0.78, 0.52);
     const heatherMat = new THREE.MeshStandardMaterial({
@@ -1006,7 +1047,12 @@ export class HouseholdScene {
           ch.facingYaw += diff * Math.min(1, safeDt * 5);
           ch.root.rotation.y = ch.facingYaw;
         }
-        if (!ch.isManualWalk && task.spinsWheel) wheelSpinning = true;
+        if (!ch.isManualWalk && task.spinsWheel) {
+          wheelSpinning = true;
+          ch.root.rotation.z = Math.sin(this.elapsed * 3.4) * 0.028;
+        } else {
+          ch.root.rotation.z *= 0.85;
+        }
         if (ch.peatBasket) ch.peatBasket.visible = !ch.isManualWalk && Boolean(task.carriesPeat);
         ch.taskTimer -= safeDt;
         ch.taskProgress = THREE.MathUtils.clamp(1 - ch.taskTimer / Math.max(1, task.duration), 0.08, 1);

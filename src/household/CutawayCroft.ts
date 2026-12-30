@@ -4,6 +4,7 @@ import {
   applyAntiTilingAndGrime,
   makeRoofUndersideTexture,
   populateLivedInInterior,
+  makeRealisticFlameTexture,
 } from "./VisualBarHelpers";
 
 export type WallMode = "auto" | "down" | "up";
@@ -151,7 +152,7 @@ export class CutawayCroft {
     const stoneMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
       map: stone.map,
       normalMap: stone.normalMap,
-      normalScale: new THREE.Vector2(1.3, 1.3),
+      normalScale: new THREE.Vector2(2.2, 2.2),
       roughnessMap: stone.roughnessMap,
       roughness: 0.92,
       envMapIntensity: 0.78,
@@ -440,21 +441,28 @@ export class CutawayCroft {
       this.group.add(log);
     }
 
-    const flameTex = makeSoftCircleTex("rgba(255, 252, 220, 1.0)", "rgba(255, 148, 36, 0.88)", "rgba(220, 48, 8, 0.0)");
+    const flameTex = makeRealisticFlameTexture();
     const flameMat = new THREE.MeshBasicMaterial({
       map: flameTex,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
     for (let i = 0; i < 4; i++) {
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.62 - i * 0.06, 0.88 - i * 0.08), flameMat);
-      fl.position.set(hearthX + (i - 1.5) * 0.07, 0.5, hearthZ + (i % 2 === 0 ? 0.04 : -0.04));
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.54 - i * 0.04, 0.78 - i * 0.06), flameMat);
+      fl.position.set(hearthX + (i - 1.5) * 0.06, 0.44, hearthZ + (i % 2 === 0 ? 0.04 : -0.04));
       fl.rotation.y = (i * Math.PI) / 4;
       this.group.add(fl);
       this.flames.push(fl);
     }
+    // Dark hearth soot & ash ring around peat fire
+    const sootDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.95, 16),
+      new THREE.MeshBasicMaterial({ color: "#140e0a", transparent: true, opacity: 0.48, depthWrite: false })
+    );
+    sootDisc.rotation.x = -Math.PI / 2;
+    sootDisc.position.set(hearthX, 0.052, hearthZ);
+    this.group.add(sootDisc);
 
     const cauldron = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), ironMat);
     cauldron.scale.set(1, 0.86, 1);
@@ -525,6 +533,53 @@ export class CutawayCroft {
     this.group.add(kist);
 
     // Table anchor (loads real Poly Haven WoodenTable_01 + Lantern_01!)
+    // 3D Instanced projecting fieldstones along inner North & West stone walls for real relief & mortar shadow depth!
+    const reliefGeo = new THREE.DodecahedronGeometry(0.16, 0);
+    const reliefMesh = new THREE.InstancedMesh(reliefGeo, stoneMat, 72);
+    reliefMesh.castShadow = true; reliefMesh.receiveShadow = true;
+    const rd = new THREE.Object3D();
+    let rSeed = 1841;
+    const rRand = () => { rSeed = (rSeed * 1664525 + 1013904223) >>> 0; return rSeed / 4294967296; };
+    for (let i = 0; i < 52; i++) {
+      const rx = -3.1 + rRand() * 6.2;
+      const ry = 0.22 + rRand() * 1.95;
+      rd.position.set(rx, ry, -this.D * 0.5 + 0.31);
+      rd.rotation.set(rRand() * 0.4, rRand() * 0.5, rRand() * 0.3);
+      rd.scale.set(1.1 + rRand() * 0.9, 0.65 + rRand() * 0.45, 0.45 + rRand() * 0.35);
+      rd.updateMatrix();
+      reliefMesh.setMatrixAt(i, rd.matrix);
+    }
+    for (let i = 52; i < 72; i++) {
+      const rz = -2.0 + rRand() * 4.0;
+      const ry = 0.22 + rRand() * 1.95;
+      rd.position.set(-this.W * 0.5 + 0.31, ry, rz);
+      rd.rotation.set(rRand() * 0.4, Math.PI * 0.5 + rRand() * 0.3, rRand() * 0.3);
+      rd.scale.set(1.1 + rRand() * 0.8, 0.65 + rRand() * 0.45, 0.45 + rRand() * 0.35);
+      rd.updateMatrix();
+      reliefMesh.setMatrixAt(i, rd.matrix);
+    }
+    this.group.add(reliefMesh);
+
+    // Horizontal smoke-blackened round-pole purlins under the back thatch roof slope
+    const purlinMat = new THREE.MeshStandardMaterial({ color: "#2b1e14", roughness: 0.94 });
+    for (const [py, pz] of [[this.H + 0.36, -2.08], [this.H + 0.78, -1.42], [this.H + 1.2, -0.76]]) {
+      const purl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, this.W + 0.5, 7), purlinMat);
+      purl.rotation.z = Math.PI * 0.5;
+      purl.position.set(0, py, pz);
+      this.roofNorthGroup.add(purl);
+    }
+    // Exterior Scottish heather thatch-ropes (simmans) weighted with hanging fieldstones along eaves
+    const ropeMat = new THREE.MeshStandardMaterial({ color: "#6b5a3e", roughness: 0.95 });
+    for (let rx = -3.0; rx <= 3.0; rx += 1.5) {
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 3.6, 5), ropeMat);
+      rope.position.set(rx, this.H + 1.12, -1.35);
+      rope.rotation.x = Math.PI * 0.5 - 0.62;
+      this.roofNorthGroup.add(rope);
+      const wtStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), stoneMat);
+      wtStone.position.set(rx, this.H - 0.14, -2.86);
+      this.roofNorthGroup.add(wtStone);
+    }
+
     this.tableAnchor.position.set(2.05, 0.04, -1.05);
     this.group.add(this.tableAnchor);
   }

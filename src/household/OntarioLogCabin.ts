@@ -6,6 +6,7 @@ import {
   makeChinkingTexture,
   makeRoofUndersideTexture,
   populateLivedInInterior,
+  makeRealisticFlameTexture,
 } from "./VisualBarHelpers";
 
 function loadPbrTex(
@@ -484,11 +485,10 @@ export class OntarioLogCabin {
 
     const flameTex = makeSoftCircleTex("rgba(255, 252, 220, 1.0)", "rgba(255, 148, 36, 0.88)", "rgba(220, 48, 8, 0.0)");
     const flameMat = new THREE.MeshBasicMaterial({
-      map: flameTex,
+      map: makeRealisticFlameTexture(),
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+            side: THREE.DoubleSide,
     });
     for (let i = 0; i < 3; i++) {
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.78), flameMat);
