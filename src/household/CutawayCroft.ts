@@ -1,5 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import {
+  applyAntiTilingAndGrime,
+  makeRoofUndersideTexture,
+  populateLivedInInterior,
+} from "./VisualBarHelpers";
 
 export type WallMode = "auto" | "down" | "up";
 
@@ -123,6 +128,9 @@ export class CutawayCroft {
   private emberMat: THREE.MeshStandardMaterial;
   private mediaBase: string;
   private tableAnchor = new THREE.Group();
+  private candleFlame: THREE.Mesh | null = null;
+  private candleLight: THREE.PointLight | null = null;
+  private hazeSprites: THREE.Sprite[] = [];
 
   private readonly W = 7.4;
   private readonly D = 5.0;
@@ -140,15 +148,15 @@ export class CutawayCroft {
     const planks = loadPbrTex(loader, texBase, "brown_planks_03", 2, 2);
     const cobble = loadPbrTex(loader, texBase, "dry_river_pebbles", 3.5, 2.5);
 
-    const stoneMat = new THREE.MeshStandardMaterial({
+    const stoneMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
       map: stone.map,
       normalMap: stone.normalMap,
-      normalScale: new THREE.Vector2(1.15, 1.15),
+      normalScale: new THREE.Vector2(1.3, 1.3),
       roughnessMap: stone.roughnessMap,
-      roughness: 0.9,
-      envMapIntensity: 0.85,
-      color: new THREE.Color("#beb8ad"),
-    });
+      roughness: 0.92,
+      envMapIntensity: 0.78,
+      color: new THREE.Color("#aea79a"),
+    }), { grimeHeight: 0.72, grimeStrength: 0.48, noiseScale: 1.55, noiseStrength: 0.20 });
 
     const stoneCapMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#6e725e"), // mossy top cap
@@ -332,7 +340,15 @@ export class CutawayCroft {
     const roofAngle = 0.62;
     const ridgeY = this.H + Math.sin(roofAngle) * (slopeLen * 0.5) + 0.74;
 
-    const backSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.15, 0.46, slopeLen), thatchMat);
+    const thatchUnderMat = new THREE.MeshStandardMaterial({
+      map: makeRoofUndersideTexture("thatch"),
+      roughness: 0.95,
+      envMapIntensity: 0.5,
+    });
+    const backSlope = new THREE.Mesh(
+      new THREE.BoxGeometry(this.W + 1.15, 0.46, slopeLen),
+      [thatchMat, thatchMat, thatchMat, thatchUnderMat, thatchMat, thatchMat]
+    );
     backSlope.position.set(0, this.H + 0.86, -1.35);
     backSlope.rotation.x = -roofAngle;
     backSlope.castShadow = true;
@@ -549,6 +565,10 @@ export class CutawayCroft {
       tbl.rotation.y = Math.PI * 0.5;
       this.tableAnchor.add(tbl);
     }
+    const clutter = await populateLivedInInterior(this.group, this.mediaBase, "scotland");
+    this.candleFlame = clutter.candleFlame;
+    this.candleLight = clutter.candleLight;
+    this.hazeSprites = clutter.hazeSprites;
     if (lanternGltf) {
       const lan = prep(lanternGltf.scene, 0.28);
       lan.position.set(0.28, 0.78, -0.08);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { buildRealisticTrees } from "./VisualBarHelpers";
 
 function makeWheatCardTex(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -59,6 +60,7 @@ export class OntarioHomestead {
   public readonly group = new THREE.Group();
   private sugarFireLight: THREE.PointLight;
   private sugarFlame: THREE.Mesh;
+  private treeWind: ((elapsed: number) => void) | null = null;
 
   constructor(mediaBase: string, getGroundY: (x: number, z: number) => number) {
     this.group.name = "AldboroughHomesteadGrounds";
@@ -274,67 +276,15 @@ export class OntarioHomestead {
     sugar.add(sapBucket);
     this.group.add(sugar);
 
-    // 6. HARDWOOD FOREST EDGE (Sugar Maple, American Beech, Elm — Instanced trunks & layered canopies!)
-    const treeSpots: Array<[number, number, number, "maple" | "beech" | "elm"]> = [
-      [-13.5, -10.5, 1.25, "maple"], [-9.5, -12.8, 1.35, "beech"], [-5.2, -13.6, 1.18, "maple"],
-      [-0.8, -14.2, 1.4, "elm"], [3.8, -13.8, 1.22, "beech"], [8.4, -13.2, 1.3, "maple"],
-      [13.5, -11.4, 1.28, "elm"], [-15.2, -4.5, 1.2, "beech"], [-15.6, 1.8, 1.15, "maple"],
-      [15.4, -5.8, 1.26, "maple"], [15.8, 2.2, 1.18, "elm"], [-14.2, -15.5, 1.45, "maple"],
-      [-7.4, -16.8, 1.4, "elm"], [1.5, -17.5, 1.35, "maple"], [10.8, -16.5, 1.42, "beech"],
-    ];
-
-    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.3, 3.6, 7);
-    trunkGeo.translate(0, 1.8, 0);
-    const trunks = new THREE.InstancedMesh(trunkGeo, barkMat, treeSpots.length);
-    trunks.castShadow = true;
-
-    const canopyGeo = new THREE.DodecahedronGeometry(1.85, 1);
-    const mapleMat = new THREE.MeshStandardMaterial({ color: "#b8682e", roughness: 0.9, envMapIntensity: 0.7 }); // warm golden-amber sugar maple
-    const beechMat = new THREE.MeshStandardMaterial({ color: "#4e7338", roughness: 0.9, envMapIntensity: 0.7 }); // rich deep beech green
-    const elmMat = new THREE.MeshStandardMaterial({ color: "#68823c", roughness: 0.9, envMapIntensity: 0.7 });   // sunlit elm olive-green
-
-    const canopyGroups = {
-      maple: [] as Array<[number, number, number, number]>,
-      beech: [] as Array<[number, number, number, number]>,
-      elm: [] as Array<[number, number, number, number]>,
-    };
-
-    treeSpots.forEach(([tx, tz, sc, kind], i) => {
-      const gy = getGroundY(tx, tz);
-      dummy.position.set(tx, gy - 0.1, tz);
-      dummy.rotation.set(0, i * 1.3, 0);
-      dummy.scale.set(sc, sc * 1.1, sc);
-      dummy.updateMatrix();
-      trunks.setMatrixAt(i, dummy.matrix);
-
-      // 3 overlapping foliage crowns per tree for lush organic hardwood silhouettes
-      canopyGroups[kind].push([tx, gy + 3.8 * sc, tz, sc * 1.05]);
-      canopyGroups[kind].push([tx + 0.85 * sc, gy + 3.2 * sc, tz + 0.45 * sc, sc * 0.78]);
-      canopyGroups[kind].push([tx - 0.75 * sc, gy + 3.3 * sc, tz - 0.55 * sc, sc * 0.75]);
-    });
-    this.group.add(trunks);
-
-    const addCanopyInst = (list: Array<[number, number, number, number]>, mat: THREE.Material) => {
-      const im = new THREE.InstancedMesh(canopyGeo, mat, list.length);
-      im.castShadow = true;
-      im.receiveShadow = true;
-      list.forEach(([cx, cy, cz, cs], i) => {
-        dummy.position.set(cx, cy, cz);
-        dummy.rotation.set(i * 0.4, i * 1.1, 0);
-        dummy.scale.set(cs * 1.15, cs * 0.82, cs * 1.1);
-        dummy.updateMatrix();
-        im.setMatrixAt(i, dummy.matrix);
-      });
-      this.group.add(im);
-    };
-    addCanopyInst(canopyGroups.maple, mapleMat);
-    addCanopyInst(canopyGroups.beech, beechMat);
-    addCanopyInst(canopyGroups.elm, elmMat);
+    // 6. REALISTIC MULTI-BRANCH HARDWOOD FOREST EDGE (Sugar Maple, Beech, Elm with GPU wind sway!)
+    const trees = buildRealisticTrees(this.group, ontTex + "bark_brown_02_diff.jpg", "ontario", getGroundY);
+    this.treeWind = trees.updateWind;
   }
 
   public update(_dt: number, elapsed: number): void {
     const f = 0.85 + Math.sin(elapsed * 12.0) * 0.18;
     this.sugarFlame.scale.set(1, f, 1);
     this.sugarFireLight.intensity = 4.2 + Math.sin(elapsed * 10.4) * 0.9;
+    if (this.treeWind) this.treeWind(elapsed);
   }
 }

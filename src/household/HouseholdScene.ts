@@ -6,6 +6,11 @@ import { DioramaAnimals } from "./DioramaAnimals";
 import { OntarioLogCabin } from "./OntarioLogCabin";
 import { OntarioHomestead } from "./OntarioHomestead";
 import { OntarioAnimals } from "./OntarioAnimals";
+import {
+  applyModularClothingSwap,
+  buildRealisticTrees,
+  type ModularCharacterSpec,
+} from "./VisualBarHelpers";
 
 export type HouseholdSetting = "scotland" | "ontario";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
@@ -62,20 +67,21 @@ function makeGrassCardTexture(): THREE.CanvasTexture {
   c.width = 128; c.height = 128;
   const ctx = c.getContext("2d")!;
   ctx.clearRect(0, 0, 128, 128);
-  for (let i = 0; i < 24; i++) {
-    const bx = 14 + (i / 23) * 100;
-    const lean = ((i % 5) - 2) * 12;
-    const h = 58 + ((i * 29) % 58);
+  // 44 fine, tapered, naturally curving meadow blades in deep natural olive/moss tones (no pale spiky cutouts!)
+  for (let i = 0; i < 44; i++) {
+    const bx = 10 + (i / 43) * 108 + ((i % 3) - 1) * 2;
+    const lean = ((i % 7) - 3) * 9;
+    const h = 38 + ((i * 31) % 62);
     const grad = ctx.createLinearGradient(bx, 128, bx + lean, 128 - h);
-    grad.addColorStop(0, "#3b4722");
-    grad.addColorStop(0.55, i % 3 === 0 ? "#6e7e3c" : "#808c44");
-    grad.addColorStop(1, i % 4 === 0 ? "#b89f54" : "#9ba34d");
+    grad.addColorStop(0, "#2b361a");
+    grad.addColorStop(0.5, i % 3 === 0 ? "#4e5e2c" : "#5c6b32");
+    grad.addColorStop(1, i % 4 === 0 ? "#8a8248" : "#6d7b3a");
     ctx.strokeStyle = grad;
-    ctx.lineWidth = 4 + (i % 3);
+    ctx.lineWidth = 1.8 + (i % 2) * 0.9;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(bx, 128);
-    ctx.quadraticCurveTo(bx + lean * 0.45, 128 - h * 0.55, bx + lean, 128 - h);
+    ctx.quadraticCurveTo(bx + lean * 0.5, 128 - h * 0.55, bx + lean, 128 - h);
     ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
@@ -140,6 +146,8 @@ export class HouseholdScene {
   public readonly croft: CutawayCroft | OntarioLogCabin;
   public readonly animals: DioramaAnimals | OntarioAnimals;
   private ontarioHomestead: OntarioHomestead | null = null;
+  private scotlandTreeWind: ((elapsed: number) => void) | null = null;
+  private grassWindUniform = { value: 0 };
   public readonly characters: HouseholdCharacter[] = [];
   public selectedCharId = "annabella-mcpherson";
   public timeOfDay = 0.56;
@@ -303,6 +311,8 @@ export class HouseholdScene {
       this.croft = new CutawayCroft(this.mediaBase);
       this.scene.add(this.croft.group);
 
+      const scTrees = buildRealisticTrees(this.scene, this.mediaBase + "textures/ontario/bark_brown_02_diff.jpg", "scotland", (x, z) => this.getGroundY(x, z));
+      this.scotlandTreeWind = scTrees.updateWind;
       this.animals = new DioramaAnimals((x, z) => this.getGroundY(x, z));
       this.scene.add(this.animals.group);
     }
@@ -489,18 +499,30 @@ export class HouseholdScene {
 
   private buildInstancedFoliage(): void {
     // Alpha-tested crossed-card grass & purple heather (zero sorting cost, organic silhouette!)
-    const grassGeo = makeCrossedCardGeo(0.72, 0.56);
+    const grassGeo = makeCrossedCardGeo(0.58, 0.36);
     const grassMat = new THREE.MeshStandardMaterial({
       map: makeGrassCardTexture(),
-      alphaTest: 0.42,
+      alphaTest: 0.32,
       alphaToCoverage: true,
       side: THREE.DoubleSide,
-      roughness: 0.9,
-      envMapIntensity: 0.75,
+      roughness: 0.94,
+      envMapIntensity: 0.68,
     });
-    const grassCount = 520;
+    grassMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uGrassWind = this.grassWindUniform;
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform float uGrassWind;")
+        .replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nfloat gw = sin(uGrassWind * 1.9 + instanceMatrix[3][0] * 0.6 + instanceMatrix[3][2] * 0.5) * 0.06 * uv.y;\ntransformed.x += gw;"
+        );
+    };
+    grassMat.customProgramCacheKey = () => "vb-soft-grass-wind";
+
+    const grassCount = 1400;
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
+    const gCol = new THREE.Color();
 
     let seed = 1841;
     const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -509,16 +531,23 @@ export class HouseholdScene {
     while (placed < grassCount) {
       const x = (rand() - 0.5) * 44;
       const z = (rand() - 0.5) * 38;
-      if (Math.abs(x) < 4.3 && Math.abs(z) < 3.2) continue;
+      if (Math.abs(x) < 4.35 && Math.abs(z) < 3.25) continue;
       if (x > -7.5 && x < -3.7 && z > 3.1 && z < 6.1) continue;
+      // Keep worn dirt footpath clear from doorway toward yard
+      const pathDist = Math.abs(x - (1.6 + Math.max(0, z - 2.4) * 0.2));
+      if (z > 2.2 && z < 9.5 && pathDist < 0.9) continue;
       const y = this.getGroundY(x, z);
       if (y < -0.18) continue;
-      dummy.position.set(x, y - 0.03, z);
+      dummy.position.set(x, y - 0.04, z);
       dummy.rotation.set(0, rand() * Math.PI, 0);
-      const s = 0.7 + rand() * 0.85;
-      dummy.scale.set(s, s * (0.75 + rand() * 0.55), s);
+      const s = 0.65 + rand() * 0.72;
+      dummy.scale.set(s, s * (0.65 + rand() * 0.55), s);
       dummy.updateMatrix();
-      grass.setMatrixAt(placed++, dummy.matrix);
+      grass.setMatrixAt(placed, dummy.matrix);
+      // Natural color variation (deep moss to warm sunlit olive/straw)
+      gCol.setHSL(0.21 + (rand() - 0.5) * 0.05, 0.34 + rand() * 0.14, 0.34 + rand() * 0.16);
+      grass.setColorAt(placed, gCol);
+      placed++;
     }
     grass.instanceMatrix.needsUpdate = true;
     this.scene.add(grass);
@@ -692,7 +721,7 @@ export class HouseholdScene {
       (this.scene as any).environmentIntensity = 0.72;
     }
 
-    const mountRig = (char: HouseholdCharacter | undefined, gltf: any, targetHeight: number, settlerTint?: string) => {
+    const mountRig = (char: HouseholdCharacter | undefined, gltf: any, targetHeight: number, modularSpec?: ModularCharacterSpec) => {
       if (!char || !gltf) return;
       const model = gltf.scene as THREE.Group;
       model.updateMatrixWorld(true);
@@ -707,12 +736,12 @@ export class HouseholdScene {
           const mats = Array.isArray(m.material) ? m.material : [m.material];
           for (const mat of mats) {
             if (mat && "envMapIntensity" in mat) {
-              const std = (settlerTint ? mat.clone() : mat) as THREE.MeshStandardMaterial;
-              std.envMapIntensity = 0.95;
-              std.roughness = Math.max(0.62, std.roughness ?? 0.78);
-              if (settlerTint) {
-                std.color.multiply(new THREE.Color(settlerTint));
-                if (!Array.isArray(m.material)) m.material = std;
+              const baseStd = mat as THREE.MeshStandardMaterial;
+              baseStd.envMapIntensity = 0.92;
+              baseStd.roughness = Math.max(0.66, baseStd.roughness ?? 0.78);
+              if (modularSpec) {
+                const swapped = applyModularClothingSwap(baseStd, modularSpec);
+                if (!Array.isArray(m.material)) m.material = swapped;
               }
             }
           }
@@ -732,8 +761,38 @@ export class HouseholdScene {
     };
 
     // Slightly larger diorama scale (1.88m / 1.98m) so characters read clearly on phones!
-    mountRig(this.characters[0], annGltf, 1.88, isOnt ? "#8ca8cf" : undefined);
-    mountRig(this.characters[1], dugGltf, 1.98, isOnt ? "#9da9b5" : undefined);
+    mountRig(
+      this.characters[0],
+      annGltf,
+      1.88,
+      isOnt
+        ? {
+            id: "nancy-ann-mclean",
+            body: "female_rigged_base",
+            eraOutfit: "ontario_1850s_pioneer_woman",
+            primaryClothHex: "#3e5878",   // 1850s indigo-blue pioneer calico
+            secondaryClothHex: "#e8dfc8", // warm unbleached cream linen apron & cap
+            skinWarmth: 1.04,
+            age: "middle",
+          }
+        : undefined
+    );
+    mountRig(
+      this.characters[1],
+      dugGltf,
+      1.98,
+      isOnt
+        ? {
+            id: "john-kennedy",
+            body: "male_rigged_base",
+            eraOutfit: "ontario_1850s_pioneer_man",
+            primaryClothHex: "#4d453d",   // dark charcoal/walnut homespun coat
+            secondaryClothHex: "#8c9aa8", // muted slate-blue pioneer shirt
+            skinWarmth: 1.03,
+            age: "middle",
+          }
+        : undefined
+    );
 
     const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06, clone = false) => {
       if (!gltf) return;
@@ -907,7 +966,9 @@ export class HouseholdScene {
     this.dioramaCam.update(safeDt, this.camera);
     this.croft.update(safeDt, this.elapsed, this.camera.position);
     this.animals.update(safeDt, this.elapsed, (x, z) => this.getGroundY(x, z));
+    this.grassWindUniform.value = this.elapsed;
     if (this.ontarioHomestead) this.ontarioHomestead.update(safeDt, this.elapsed);
+    if (this.scotlandTreeWind) this.scotlandTreeWind(this.elapsed);
 
     let wheelSpinning = false;
     for (const ch of this.characters) {

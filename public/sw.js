@@ -1,4 +1,4 @@
-const CACHE = "garretson-roots-v9-ontario-pack";
+const CACHE = "garretson-roots-v10-visual-bar";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

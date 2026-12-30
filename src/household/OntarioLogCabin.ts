@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { WallMode } from "./CutawayCroft";
+import {
+  applyAntiTilingAndGrime,
+  makeChinkingTexture,
+  makeRoofUndersideTexture,
+  populateLivedInInterior,
+} from "./VisualBarHelpers";
 
 function loadPbrTex(
   loader: THREE.TextureLoader,
@@ -102,6 +108,9 @@ export class OntarioLogCabin {
   private emberMat: THREE.MeshStandardMaterial;
   private mediaBase: string;
   private tableAnchor = new THREE.Group();
+  private candleFlame: THREE.Mesh | null = null;
+  private candleLight: THREE.PointLight | null = null;
+  private hazeSprites: THREE.Sprite[] = [];
 
   private readonly W = 7.4;
   private readonly D = 5.2;
@@ -119,24 +128,30 @@ export class OntarioLogCabin {
     const shakes = loadPbrTex(loader, ontTex, "roof_07", 3.6, 2.4);
     const stone = loadPbrTex(loader, baseTex, "castle_wall_slates", 1.8, 2.2);
 
-    const logMat = new THREE.MeshStandardMaterial({
+    const logMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
       map: bark.map,
       normalMap: bark.normalMap,
-      normalScale: new THREE.Vector2(1.2, 1.2),
+      normalScale: new THREE.Vector2(1.35, 1.35),
       roughnessMap: bark.roughnessMap,
-      roughness: 0.9,
-      envMapIntensity: 0.78,
-      color: new THREE.Color("#a67d56"),
-    });
+      roughness: 0.92,
+      envMapIntensity: 0.72,
+      color: new THREE.Color("#8c6544"),
+    }), { grimeHeight: 0.65, grimeStrength: 0.44, noiseScale: 1.5, noiseStrength: 0.18 });
 
     
 
-    const chinkMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#d5cab4"), // lime-and-clay chinking between logs
-      roughness: 0.96,
-      envMapIntensity: 0.65,
-    });
+    const chinkMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
+      map: makeChinkingTexture(),
+      color: new THREE.Color("#8b7d68"), // weathered earthy mud-and-lime chinking (never bright white!)
+      roughness: 0.98,
+      envMapIntensity: 0.55,
+    }), { grimeHeight: 0.7, grimeStrength: 0.45, noiseScale: 2.0, noiseStrength: 0.22 });
 
+    const shakeUnderMat = new THREE.MeshStandardMaterial({
+      map: makeRoofUndersideTexture("shake"),
+      roughness: 0.94,
+      envMapIntensity: 0.55,
+    });
     const shakeMat = new THREE.MeshStandardMaterial({
       map: shakes.map,
       normalMap: shakes.normalMap,
@@ -163,14 +178,14 @@ export class OntarioLogCabin {
       color: new THREE.Color("#6e4d30"),
     });
 
-    const stoneMat = new THREE.MeshStandardMaterial({
+    const stoneMat = applyAntiTilingAndGrime(new THREE.MeshStandardMaterial({
       map: stone.map,
       normalMap: stone.normalMap,
       roughnessMap: stone.roughnessMap,
-      roughness: 0.92,
-      envMapIntensity: 0.8,
-      color: new THREE.Color("#b6b0a4"),
-    });
+      roughness: 0.94,
+      envMapIntensity: 0.72,
+      color: new THREE.Color("#9e978b"),
+    }), { grimeHeight: 0.75, grimeStrength: 0.48, noiseScale: 1.6, noiseStrength: 0.2 });
 
     const ironMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#26262a"),
@@ -244,32 +259,39 @@ export class OntarioLogCabin {
     let curChinks: THREE.Matrix4[] = [];
     const wallDummy = new THREE.Object3D();
 
-    const addLogCourseX = (_g: THREE.Group, xStart: number, xEnd: number, z: number, y: number, overhang = 0.32) => {
-      const len = xEnd - xStart + overhang * 2;
+    let logSeed = 1852;
+    const lRand = () => { logSeed = (logSeed * 1664525 + 1013904223) >>> 0; return logSeed / 4294967296; };
+
+    const addLogCourseX = (_g: THREE.Group, xStart: number, xEnd: number, z: number, y: number, overhang = 0.38) => {
+      const len = xEnd - xStart + overhang * 2 + (lRand() - 0.5) * 0.14;
       const cx = (xStart + xEnd) * 0.5;
-      wallDummy.position.set(cx, y, z);
-      wallDummy.rotation.set(0, 0, 0);
-      wallDummy.scale.set(len, 1, 1);
+      const rVar = 0.88 + lRand() * 0.24;
+      wallDummy.position.set(cx, y + (lRand() - 0.5) * 0.015, z + (lRand() - 0.5) * 0.02);
+      wallDummy.rotation.set((lRand() - 0.5) * 0.04, 0, (lRand() - 0.5) * 0.012);
+      wallDummy.scale.set(len, rVar, rVar * (0.94 + lRand() * 0.12));
       wallDummy.updateMatrix();
       curLogs.push(wallDummy.matrix.clone());
 
       wallDummy.position.set(cx, y + courseStep * 0.5, z);
-      wallDummy.scale.set(Math.max(0.2, xEnd - xStart - 0.1), 1, 1);
+      wallDummy.rotation.set(0, 0, 0);
+      wallDummy.scale.set(Math.max(0.2, xEnd - xStart - 0.18), 0.78 + lRand() * 0.35, 0.78);
       wallDummy.updateMatrix();
       curChinks.push(wallDummy.matrix.clone());
     };
 
-    const addLogCourseZ = (_g: THREE.Group, zStart: number, zEnd: number, x: number, y: number, overhang = 0.32) => {
-      const len = zEnd - zStart + overhang * 2;
+    const addLogCourseZ = (_g: THREE.Group, zStart: number, zEnd: number, x: number, y: number, overhang = 0.38) => {
+      const len = zEnd - zStart + overhang * 2 + (lRand() - 0.5) * 0.14;
       const cz = (zStart + zEnd) * 0.5;
-      wallDummy.position.set(x, y, cz);
-      wallDummy.rotation.set(0, Math.PI / 2, 0);
-      wallDummy.scale.set(len, 1, 1);
+      const rVar = 0.88 + lRand() * 0.24;
+      wallDummy.position.set(x + (lRand() - 0.5) * 0.02, y + (lRand() - 0.5) * 0.015, cz);
+      wallDummy.rotation.set((lRand() - 0.5) * 0.012, Math.PI / 2, (lRand() - 0.5) * 0.04);
+      wallDummy.scale.set(len, rVar, rVar * (0.94 + lRand() * 0.12));
       wallDummy.updateMatrix();
       curLogs.push(wallDummy.matrix.clone());
 
       wallDummy.position.set(x, y + courseStep * 0.5, cz);
-      wallDummy.scale.set(Math.max(0.2, zEnd - zStart - 0.1), 1, 1);
+      wallDummy.rotation.set(0, Math.PI / 2, 0);
+      wallDummy.scale.set(Math.max(0.2, zEnd - zStart - 0.18), 0.78 + lRand() * 0.35, 0.78);
       wallDummy.updateMatrix();
       curChinks.push(wallDummy.matrix.clone());
     };
@@ -306,15 +328,48 @@ export class OntarioLogCabin {
           addLogCourseX(g, -halfW, halfW, -halfD, y, 0.35);
         }
       }
-      // Window frame & mullions
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.96, 0.32), darkWoodMat);
-      frame.position.set(0.05, 1.4, -halfD);
+      // Open 6-pane pioneer window with glowing daylight glass, wooden mullions, shutters & sunbeam shaft!
+      const wx = 0.05, wy = 1.42, wz = -halfD;
+      const topSill = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.34), darkWoodMat);
+      topSill.position.set(wx, wy + 0.48, wz);
+      const botSill = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.1, 0.38), darkWoodMat);
+      botSill.position.set(wx, wy - 0.48, wz);
+      const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.96, 0.34), darkWoodMat);
+      leftJamb.position.set(wx - 0.61, wy, wz);
+      const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.96, 0.34), darkWoodMat);
+      rightJamb.position.set(wx + 0.61, wy, wz);
+      // 6-pane mullions (2 vertical, 1 horizontal)
+      const hMul = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.045, 0.08), darkWoodMat);
+      hMul.position.set(wx, wy, wz + 0.02);
+      const vMul1 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.92, 0.08), darkWoodMat);
+      vMul1.position.set(wx - 0.2, wy, wz + 0.02);
+      const vMul2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.92, 0.08), darkWoodMat);
+      vMul2.position.set(wx + 0.2, wy, wz + 0.02);
+      // Glowing sunlit daylight glass (warm sky-gold!)
       const glass = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.06, 0.8),
-        new THREE.MeshBasicMaterial({ color: "#ffe7bd", transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        new THREE.PlaneGeometry(1.14, 0.88),
+        new THREE.MeshBasicMaterial({ color: "#fff0c8", transparent: true, opacity: 0.78, side: THREE.DoubleSide })
       );
-      glass.position.set(0.05, 1.4, -halfD + 0.04);
-      g.add(frame, glass);
+      glass.position.set(wx, wy, wz);
+      // Open hinged interior wooden shutters
+      const shutL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.88, 0.045), woodMat);
+      shutL.position.set(wx - 0.82, wy, wz + 0.22); shutL.rotation.y = 0.55;
+      const shutR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.88, 0.045), woodMat);
+      shutR.position.set(wx + 0.82, wy, wz + 0.22); shutR.rotation.y = -0.55;
+      // Soft diagonal window sunlight shaft spilling into the room!
+      const shaft = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.18, 2.35),
+        new THREE.MeshBasicMaterial({
+          color: "#ffe8b0", transparent: true, opacity: 0.14,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        })
+      );
+      shaft.position.set(wx, wy - 0.55, wz + 1.05);
+      shaft.rotation.x = -0.78;
+      // Subtle warm daylight bounce light right inside the window
+      const winLight = new THREE.PointLight("#ffe9c2", 2.4, 5.5, 1.8);
+      winLight.position.set(wx, wy - 0.1, wz + 0.65);
+      g.add(topSill, botSill, leftJamb, rightJamb, hMul, vMul1, vMul2, glass, shutL, shutR, shaft, winLight);
     });
 
     // South wall (+Z) with doorway at x=1.45
@@ -649,6 +704,10 @@ export class OntarioLogCabin {
       });
       this.tableAnchor.add(t);
     }
+    const clutter = await populateLivedInInterior(this.group, this.mediaBase, "ontario");
+    this.candleFlame = clutter.candleFlame;
+    this.candleLight = clutter.candleLight;
+    this.hazeSprites = clutter.hazeSprites;
     if (lanternGltf) {
       const l = lanternGltf.scene as THREE.Group;
       l.scale.setScalar(0.9);
@@ -683,7 +742,12 @@ export class OntarioLogCabin {
     }
 
     const flick = Math.sin(elapsed * 11.3) * 0.16 + Math.sin(elapsed * 19.7) * 0.08;
-    this.hearthLight.intensity = 10.5 + flick * 2.2;
+    this.hearthLight.intensity = 12.2 + flick * 2.6;
+    if (this.candleFlame) this.candleFlame.scale.y = 0.86 + Math.sin(elapsed * 16.5) * 0.2;
+    if (this.candleLight) this.candleLight.intensity = 1.85 + Math.sin(elapsed * 14.2) * 0.3;
+    for (let i = 0; i < this.hazeSprites.length; i++) {
+      this.hazeSprites[i].position.y = 1.05 + i * 0.42 + Math.sin(elapsed * 0.9 + i * 1.7) * 0.08;
+    }
     this.emberMat.emissiveIntensity = 2.0 + flick * 0.5;
     for (let i = 0; i < this.flames.length; i++) {
       this.flames[i].scale.y = 0.88 + Math.sin(elapsed * 13 + i * 2.1) * 0.22;

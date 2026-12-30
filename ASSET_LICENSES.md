@@ -33,3 +33,13 @@ Authored directly in TypeScript/Three.js inside `src/household/`:
 - *Pen Pictures of Early Pioneer Life in Upper Canada* (Chapter 3: The Old Log Houses and Barns, Fireplaces, Felling & Stumping): https://electricscotland.com/hiStory/pen/chapter3.htm
 - *Building and Furnishing the Log Cabin* (TOTA): https://www.tota.world/article/2141
 - Genealogy & local records: `src/data/ancestors.json` (John Kennedy & Nancy (Ann) McLean, Lot 5, Concession 2, Aldborough Township, Elgin County, Ontario).
+
+## 4. Visual Bar CC0 Interior Clutter Props (Poly Haven — Zero Cost)
+All released under **CC0 1.0 Universal** (https://polyhaven.com/license):
+| Asset | Source URL | License | Used For |
+|---|---|---|---|
+| `public/media/props/wooden_bucket_01/` | https://polyhaven.com/a/wooden_bucket_01 | **CC0 1.0** | Pioneer & croft water bucket by doorway |
+| `public/media/props/ceramic_pot/` | https://polyhaven.com/a/ceramic_pot | **CC0 1.0** | Stoneware crock by hearth |
+| `public/media/props/jug_01/` | https://polyhaven.com/a/jug_01 | **CC0 1.0** | Ceramic pitcher on cabin/croft table |
+| `public/media/props/wooden_bowl_01/` | https://polyhaven.com/a/wooden_bowl_01 | **CC0 1.0** | Turned wooden bowl on table |
+| `public/media/props/wooden_axe_02/` | https://polyhaven.com/a/wooden_axe_02 | **CC0 1.0** | Splitting axe beside hearth firewood pile |

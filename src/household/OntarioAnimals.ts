@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
+import { upgradeAnimalShading } from "./VisualBarHelpers";
 
 interface RiggedAnimal {
   root: THREE.Group;
@@ -73,6 +74,7 @@ export class OntarioAnimals {
       if (!gltf) return;
       const root = new THREE.Group();
       const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+      upgradeAnimalShading(model);
       model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
       const sz = box.getSize(new THREE.Vector3());
