@@ -47,7 +47,7 @@ const chrome = spawn("/usr/bin/google-chrome", [
   "--use-angle=swiftshader",
   "--enable-unsafe-swiftshader",
   "--ignore-gpu-blocklist",
-  "--remote-debugging-port=9233",
+  "--remote-debugging-port=9433",
   "--window-size=720,1280",
   "about:blank",
 ], { stdio: "ignore" });
@@ -55,7 +55,7 @@ const chrome = spawn("/usr/bin/google-chrome", [
 let wsUrl = "";
 for (let i = 0; i < 40; i++) {
   try {
-    const res = await fetch("http://127.0.0.1:9233/json");
+    const res = await fetch("http://127.0.0.1:9433/json");
     const list = await res.json();
     const page = list.find((p) => p.type === "page");
     if (page && page.webSocketDebuggerUrl) { wsUrl = page.webSocketDebuggerUrl; break; }
@@ -100,7 +100,7 @@ await new Promise((r) => setTimeout(r, 1200));
 
 await evalJs("window.__HOUSEHOLD_CAPTURE__.ready()");
 // Advance a few frames so cutaway walls settle smoothly
-for (let i = 0; i < 20; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+for (let i = 0; i < 5; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
 
 const perf = await evalJs("window.__HOUSEHOLD_CAPTURE__.getPerf()");
 console.log("PERF:", JSON.stringify(perf));
@@ -132,9 +132,9 @@ const touchTest = await evalJs(`(() => {
 assert.equal(touchTest, true);
 
 // Reset camera for clean preview shots
-await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, -0.35], yaw: 0.28, pitch: 0.27, distance: 15.2 })");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, 0.2], yaw: 0.26, pitch: 0.34, distance: 21.5 })");
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('auto')");
-for (let i = 0; i < 15; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+for (let i = 0; i < 4; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
 
 const shot = async (name) => {
   const res = await send("Page.captureScreenshot", { format: "png" });
@@ -144,6 +144,18 @@ const shot = async (name) => {
 };
 
 await shot("preview_01_diorama.png");
+await shot("scotland_exterior.png");
+
+// Matched Scotland interior close-up framing (walls down, looking straight into hearth/table/bed)
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('down')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [-0.4, 1.2, -0.15], yaw: 0.14, pitch: 0.42, distance: 8.8 })");
+for (let i = 0; i < 4; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
+await shot("scotland_interior.png");
+
+// Restore camera for remaining Scotland checks
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('auto')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, -0.35], yaw: 0.28, pitch: 0.27, distance: 15.2 })");
+for (let i = 0; i < 2; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
 
 // Test 2: Select Annabella & walk to yard
 await evalJs("window.__HOUSEHOLD_CAPTURE__.selectCharacter('annabella-mcpherson')");
@@ -153,7 +165,7 @@ assert.equal(st1.selected, "Annabella McPherson");
 
 await evalJs("window.__HOUSEHOLD_CAPTURE__.hideSpeech()");
 await evalJs("window.__HOUSEHOLD_CAPTURE__.walkTo(2.4, 4.5)");
-for (let i = 0; i < 45; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+for (let i = 0; i < 15; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
 const st2 = await evalJs("window.__HOUSEHOLD_CAPTURE__.getState()");
 console.log("WALK STATE:", JSON.stringify(st2));
 assert(st2.pos[0] > -1.0, "Annabella should have moved toward doorway/yard");
@@ -162,7 +174,7 @@ await shot("preview_02_walking.png");
 // Test 3: Open Family Tree + Scrub Timeline to Dusk
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setTreeOpen(true)");
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setTimelineYear(1877)");
-for (let i = 0; i < 10; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+for (let i = 0; i < 3; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
 await shot("preview_03_tree_dusk.png");
 
 // Test 4: GEDCOM sample import
@@ -172,6 +184,42 @@ assert.equal(gedCount, 4);
 const st3 = await evalJs("window.__HOUSEHOLD_CAPTURE__.getState()");
 console.log("POST-GEDCOM STATE:", JSON.stringify(st3));
 assert.equal(st3.treeCount, 4);
+
+// Test 5: Switch to Ontario 1850s ($0 CC0 + Procedural Pack) & capture matched side-by-side stills!
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setTreeOpen(false)");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setHousehold('ontario')");
+for (let i = 0; i < 5; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
+
+const ontPerf = await evalJs("window.__HOUSEHOLD_CAPTURE__.getPerf()");
+console.log("ONTARIO PERF:", JSON.stringify(ontPerf));
+assert(ontPerf.triangles <= 350000, "Ontario triangles should stay within phone budget (<= 350k), got " + ontPerf.triangles);
+assert(ontPerf.calls <= 280, "Ontario draw calls should stay within phone budget (<= 280), got " + ontPerf.calls);
+
+// Matched Ontario exterior cutaway framing (identical camera & golden hour as Scotland!)
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setTimeOfDay(0.56)");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('auto')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, 0.2], yaw: 0.26, pitch: 0.34, distance: 21.5 })");
+for (let i = 0; i < 4; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
+await shot("ontario_exterior.png");
+
+// Matched Ontario interior close-up framing (identical camera as Scotland interior!)
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('down')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [-0.4, 1.2, -0.15], yaw: 0.14, pitch: 0.42, distance: 8.8 })");
+for (let i = 0; i < 4; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
+await shot("ontario_interior.png");
+
+// Test Ontario selection & walk command
+await evalJs("window.__HOUSEHOLD_CAPTURE__.selectCharacter('john-kennedy')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+const ontSt1 = await evalJs("window.__HOUSEHOLD_CAPTURE__.getState()");
+console.log("ONTARIO SELECTED:", JSON.stringify(ontSt1));
+assert.equal(ontSt1.setting, "ontario");
+assert.equal(ontSt1.selected, "John Kennedy");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.walkTo(4.6, 3.8)");
+for (let i = 0; i < 10; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)");
+const ontSt2 = await evalJs("window.__HOUSEHOLD_CAPTURE__.getState()");
+console.log("ONTARIO WALK:", JSON.stringify(ontSt2));
 
 console.log("ERRORS:", errors.length ? errors : "NONE");
 assert.equal(errors.length, 0, "Expected zero runtime/console errors");

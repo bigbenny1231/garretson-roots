@@ -1,6 +1,6 @@
 import "./household.css";
 import rawAncestors from "../data/ancestors.json";
-import { HouseholdScene, type HouseholdCharacter } from "./HouseholdScene";
+import { HouseholdScene, type HouseholdCharacter, type HouseholdSetting } from "./HouseholdScene";
 import type { WallMode } from "./CutawayCroft";
 import {
   buildSampleGedcomFromAncestors,
@@ -36,9 +36,15 @@ const annabella =
   defaultPeople.find((p) => p.id === "annabella-mcpherson") || defaultPeople[0];
 const dugald =
   defaultPeople.find((p) => p.id === "dugald-mclean") || defaultPeople[1] || defaultPeople[0];
+const nancy =
+  defaultPeople.find((p) => p.id === "nancy-ann-mclean") || annabella;
+const johnKennedy =
+  defaultPeople.find((p) => p.id === "john-kennedy") || dugald;
 
 const params = new URLSearchParams(window.location.search);
 const captureMode = params.get("capture") === "1";
+let activeSetting: HouseholdSetting =
+  params.get("household") === "ontario" ? "ontario" : "scotland";
 
 const mount = document.getElementById("scene-mount")!;
 const timelineSlider = document.getElementById("timeline-slider") as HTMLInputElement;
@@ -64,6 +70,8 @@ const btnTree = document.getElementById("btn-tree")!;
 const btnGedcom = document.getElementById("btn-gedcom")!;
 const btnTod = document.getElementById("btn-tod")!;
 const todLbl = document.getElementById("tod-lbl")!;
+const btnSetScotland = document.getElementById("btn-set-scotland")!;
+const btnSetOntario = document.getElementById("btn-set-ontario")!;
 
 const treePanel = document.getElementById("tree-panel")!;
 const treePanelTitle = document.getElementById("tree-panel-title")!;
@@ -134,12 +142,10 @@ function loadCleanPortrait(url: string, cb: (dataUrl: string) => void): void {
 }
 
 function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0].toUpperCase())
-    .join("") || "?";
+  const parts = name.replace(/\([^)]*\)/g, "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function showSpeech(speaker: string, text: string, ms = 6500): void {
@@ -176,27 +182,35 @@ function updatePortraitCard(ch: HouseholdCharacter): void {
   }
 }
 
-const householdScene = new HouseholdScene(
-  mount,
-  [annabella, dugald],
-  {
-    onSelectCharacter: (ch) => {
-      updatePortraitCard(ch);
-      showSpeech(ch.person.name, ch.spokenLine);
-      hintToast.classList.add("hidden");
-    },
-    onCharacterActivity: (ch) => {
-      if (ch.id === householdScene.selectedCharId) {
+function getCoupleForSetting(s: HouseholdSetting): [HouseholdPerson, HouseholdPerson] {
+  return s === "ontario" ? [nancy, johnKennedy] : [annabella, dugald];
+}
+
+function createScene(setting: HouseholdSetting): HouseholdScene {
+  return new HouseholdScene(
+    mount,
+    getCoupleForSetting(setting),
+    {
+      onSelectCharacter: (ch) => {
         updatePortraitCard(ch);
-      }
+        showSpeech(ch.person.name, ch.spokenLine);
+        hintToast.classList.add("hidden");
+      },
+      onCharacterActivity: (ch) => {
+        if (ch.id === householdScene.selectedCharId) {
+          updatePortraitCard(ch);
+        }
+      },
+      onGroundWalkCommand: (ch) => {
+        hintToast.classList.add("hidden");
+        updatePortraitCard(ch);
+      },
     },
-    onGroundWalkCommand: (ch) => {
-      hintToast.classList.add("hidden");
-      updatePortraitCard(ch);
-    },
-  },
-  { captureMode, mediaBase: "../media/" }
-);
+    { captureMode, mediaBase: "../media/", setting }
+  );
+}
+
+let householdScene = createScene(activeSetting);
 
 updatePortraitCard(householdScene.getSelectedCharacter());
 if (!captureMode) {
@@ -212,6 +226,12 @@ if (!captureMode) {
 
 // Timeline Scrubber (1790–1940)
 function getEraInfo(year: number): { pill: string; note: string } {
+  if (activeSetting === "ontario") {
+    if (year < 1848) return { pill: `Aldborough, Ontario · ${year}`, note: "Early Upper Canada settlement — John Kennedy & Nancy McLean arrive from Scotland" };
+    if (year <= 1865) return { pill: `Aldborough, Ontario · ${year}`, note: "Lot 5, Con. 2 (Clachan PO) — Log cabin, cleared wheat field & 6 children" };
+    if (year <= 1890) return { pill: `Aldborough, Ontario · ${year}`, note: "John Kennedy d. 25 Jan 1887 · Nancy (Ann) McLean d. 24 Jan 1890" };
+    return { pill: `Elgin & Michigan · ${year}`, note: "Later generations — Roderick moved to Novesta, Tuscola Co., Michigan (1881)" };
+  }
   if (year < 1815) return { pill: `Kilmartin, Argyll · ${year}`, note: "Early Argyll parish era — Dugald & Annabella born c. 1791–1797" };
   if (year < 1841) return { pill: `Kilmartin, Argyll · ${year}`, note: "Raising family in Argyll (Nancy/Ann born c. 1820–1824)" };
   if (year <= 1848) return { pill: `Kilmartin, Argyll · ${year}`, note: "1841 Scotland Census — Torranmore croft (Dugald, Annabella, John, Jane)" };
@@ -239,6 +259,37 @@ function setTimelineYear(year: number): void {
     }
   }
   if (closestEl) closestEl.classList.add("active");
+}
+
+function updateSettingPills(): void {
+  btnSetScotland.classList.toggle("active", activeSetting === "scotland");
+  btnSetScotland.setAttribute("aria-selected", String(activeSetting === "scotland"));
+  btnSetOntario.classList.toggle("active", activeSetting === "ontario");
+  btnSetOntario.setAttribute("aria-selected", String(activeSetting === "ontario"));
+  document.title =
+    activeSetting === "ontario"
+      ? "Aldborough Homestead 1850s — Garretson Roots"
+      : "Kilmartin Household 1841 — Garretson Roots";
+}
+
+async function switchHousehold(setting: HouseholdSetting): Promise<void> {
+  if (setting === activeSetting) return;
+  activeSetting = setting;
+  updateSettingPills();
+  speechBubble.classList.add("hidden");
+  householdScene.dispose();
+  householdScene = createScene(activeSetting);
+  updatePortraitCard(householdScene.getSelectedCharacter());
+  setTimelineYear(activeSetting === "ontario" ? 1852 : 1841);
+  renderTreePanel();
+  await householdScene.ready();
+}
+
+btnSetScotland.addEventListener("click", () => { void switchHousehold("scotland"); });
+btnSetOntario.addEventListener("click", () => { void switchHousehold("ontario"); });
+updateSettingPills();
+if (activeSetting === "ontario") {
+  setTimelineYear(1852);
 }
 
 timelineSlider.addEventListener("input", () => setTimelineYear(Number(timelineSlider.value)));
@@ -494,6 +545,8 @@ document.getElementById("btn-reset-tree")!.addEventListener("click", () => {
     updatePortraitCard(householdScene.getSelectedCharacter());
   },
   getPerf: () => householdScene.getPerfStats(),
+  getSetting: () => activeSetting,
+  setHousehold: (s: HouseholdSetting) => switchHousehold(s),
   setCameraDesired: (s: any) => householdScene.dioramaCam.setDesired(s),
   setCameraImmediate: (s: any) => {
     householdScene.dioramaCam.setImmediate(s);
@@ -511,6 +564,7 @@ document.getElementById("btn-reset-tree")!.addEventListener("click", () => {
     return applyGedcomText(sample, "kilmartin_sample.ged");
   },
   getState: () => ({
+    setting: activeSetting,
     selected: householdScene.getSelectedCharacter().person.name,
     activity: householdScene.getSelectedCharacter().activityText,
     pos: householdScene.getSelectedCharacter().root.position.toArray(),

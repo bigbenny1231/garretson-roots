@@ -3,6 +3,11 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { CutawayCroft, type WallMode } from "./CutawayCroft";
 import { DioramaAnimals } from "./DioramaAnimals";
+import { OntarioLogCabin } from "./OntarioLogCabin";
+import { OntarioHomestead } from "./OntarioHomestead";
+import { OntarioAnimals } from "./OntarioAnimals";
+
+export type HouseholdSetting = "scotland" | "ontario";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
 import type { HouseholdPerson } from "./gedcomParser";
 
@@ -131,8 +136,10 @@ export class HouseholdScene {
   public readonly scene: THREE.Scene;
   public readonly camera: THREE.PerspectiveCamera;
   public readonly dioramaCam: DioramaCamera;
-  public readonly croft: CutawayCroft;
-  public readonly animals: DioramaAnimals;
+  public readonly setting: HouseholdSetting;
+  public readonly croft: CutawayCroft | OntarioLogCabin;
+  public readonly animals: DioramaAnimals | OntarioAnimals;
+  private ontarioHomestead: OntarioHomestead | null = null;
   public readonly characters: HouseholdCharacter[] = [];
   public selectedCharId = "annabella-mcpherson";
   public timeOfDay = 0.56;
@@ -161,10 +168,11 @@ export class HouseholdScene {
     container: HTMLElement,
     initialCouple: [HouseholdPerson, HouseholdPerson],
     callbacks: HouseholdCallbacks,
-    options?: { captureMode?: boolean; mediaBase?: string }
+    options?: { captureMode?: boolean; mediaBase?: string; setting?: HouseholdSetting }
   ) {
     this.container = container;
     this.callbacks = callbacks;
+    this.setting = options?.setting ?? "scotland";
     this.captureMode = Boolean(options?.captureMode);
     this.mediaBase = options?.mediaBase ?? "../media/";
 
@@ -277,16 +285,27 @@ export class HouseholdScene {
     this.scene.add(this.groundMesh);
     this.waterMesh = this.buildLoch();
     this.scene.add(this.waterMesh);
-    this.buildDistantHills();
-    this.buildKailyardAndPath();
-    this.buildInstancedFoliage();
-    this.buildMist();
+    if (this.setting === "ontario") {
+      this.buildDistantHills();
+      this.buildInstancedFoliage();
+      this.croft = new OntarioLogCabin(this.mediaBase);
+      this.scene.add(this.croft.group);
+      this.ontarioHomestead = new OntarioHomestead(this.mediaBase, (x, z) => this.getGroundY(x, z));
+      this.scene.add(this.ontarioHomestead.group);
+      this.animals = new OntarioAnimals((x, z) => this.getGroundY(x, z));
+      this.scene.add(this.animals.group);
+    } else {
+      this.buildDistantHills();
+      this.buildKailyardAndPath();
+      this.buildInstancedFoliage();
+      this.buildMist();
 
-    this.croft = new CutawayCroft(this.mediaBase);
-    this.scene.add(this.croft.group);
+      this.croft = new CutawayCroft(this.mediaBase);
+      this.scene.add(this.croft.group);
 
-    this.animals = new DioramaAnimals((x, z) => this.getGroundY(x, z));
-    this.scene.add(this.animals.group);
+      this.animals = new DioramaAnimals((x, z) => this.getGroundY(x, z));
+      this.scene.add(this.animals.group);
+    }
 
     // Crisp delicate double-ring golden selection marker
     this.selectionGroup = new THREE.Group();
@@ -353,8 +372,8 @@ export class HouseholdScene {
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cMeadow = new THREE.Color("#9aa868");
-    const cHeather = new THREE.Color("#9b6f93");
+    const cMeadow = new THREE.Color(this.setting === "ontario" ? "#7b9352" : "#9aa868");
+    const cHeather = new THREE.Color(this.setting === "ontario" ? "#8c9c56" : "#9b6f93");
     const cPath = new THREE.Color("#7f6c56");
     const cShore = new THREE.Color("#6b6252");
     const tmp = new THREE.Color();
@@ -513,6 +532,7 @@ export class HouseholdScene {
       roughness: 0.92,
       envMapIntensity: 0.75,
     });
+    if (this.setting === "ontario") return;
     const heatherCount = 260;
     const heather = new THREE.InstancedMesh(heatherGeo, heatherMat, heatherCount);
     let hPlaced = 0;
@@ -558,10 +578,40 @@ export class HouseholdScene {
   }
 
   private initCharacters(couple: [HouseholdPerson, HouseholdPerson]): void {
-    const [annabella, dugald] = couple;
-    const defs = [
+    const [personA, personB] = couple;
+    const defs = this.setting === "ontario" ? [
       {
-        person: annabella,
+        person: personA,
+        roleLabel: "Lot 5, Con. 2 · Aldborough, 1850s",
+        portraitUrl: undefined as string | undefined,
+        spokenLine:
+          "I am Nancy (Ann) McLean, daughter of Dugald McLean and Annabella McPherson (likely born in Kilmartin Parish, Scotland, abt. 1820–1824). Around 1848 I married John Kennedy, and we cleared this homestead at Lot 5, Concession 2 in Aldborough Township, Elgin County, Ontario, raising our six children.",
+        startPos: [-1.42, 0.56] as [number, number],
+        tasks: [
+          { label: "Spinning wool by the stone hearth", x: -1.42, z: 0.56, duration: 7.5, faceX: -1.1, faceZ: 0.55, spinsWheel: true },
+          { label: "Churning butter in the cabin", x: -2.05, z: -1.05, duration: 5.5, faceX: -2.4, faceZ: -1.35 },
+          { label: "Drawing water at the well sweep", x: -4.2, z: 2.3, duration: 6.0, faceX: -5.6, faceZ: 1.6 },
+          { label: "Checking the hearth iron crane", x: -2.15, z: 0.05, duration: 5.5, faceX: -3.2, faceZ: 0.0 },
+        ] as CharacterTask[],
+      },
+      {
+        person: personB,
+        roleLabel: "Farmer · Lot 5, Con. 2, Aldborough",
+        portraitUrl: undefined as string | undefined,
+        spokenLine:
+          "I am John Kennedy, born in Scotland about 1811 to 1817 — my exact Scottish parish and parents remain unproven in records. On this Aldborough Township farm near Clachan and Lake Erie, Nancy and I cleared the maple and beech woods, fenced our wheat field, and raised Donald, Mary, Dougald, Margaret, Roderick, and Malcolm John.",
+        startPos: [2.25, 3.35] as [number, number],
+        tasks: [
+          { label: "Tending the maple-sugar kettle", x: 4.5, z: -0.2, duration: 6.5, faceX: 5.5, faceZ: -0.8 },
+          { label: "Checking the cleared wheat & stump field", x: -3.8, z: 5.2, duration: 6.0, faceX: -7.0, faceZ: 5.5 },
+          { label: "Tending the horse & milk cows", x: 4.8, z: 4.6, duration: 6.0, faceX: 5.2, faceZ: 5.2 },
+          { label: "Warming by the cabin hearth", x: -1.9, z: -0.35, duration: 5.0, faceX: -3.2, faceZ: 0.0 },
+        ] as CharacterTask[],
+      },
+    ] : [
+      // Scotland 1841 (Torranmore)
+      {
+        person: personA,
         roleLabel: "Torranmore · 1841 census",
         portraitUrl: this.mediaBase + "npc_annabella.jpg",
         spokenLine:
@@ -574,7 +624,7 @@ export class HouseholdScene {
         ] as CharacterTask[],
       },
       {
-        person: dugald,
+        person: personB,
         roleLabel: "Farmer · Torranmore, 1841",
         portraitUrl: this.mediaBase + "npc_dugald.jpg",
         spokenLine:
@@ -617,18 +667,19 @@ export class HouseholdScene {
     const props = this.mediaBase + "props/";
     const loadSafe = (url: string) => loader.loadAsync(url).catch(() => null);
 
+    const isOnt = this.setting === "ontario";
     const [
       hdrEnv, annGltf, dugGltf, stone1, stone2, stone3, peatGltf, dykeGltf, boatGltf, boulderGltf, fernGltf,
     ] = await Promise.all([
       rgbe.loadAsync(this.mediaBase + "hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr").catch(() => null),
       loadSafe(fal + "npc_annabella_mcpherson.glb"),
       loadSafe(fal + "npc_dugald_mclean.glb"),
-      loadSafe(fal + "standing_stone_1.glb"),
-      loadSafe(fal + "standing_stone_2.glb"),
-      loadSafe(fal + "standing_stone_3.glb"),
-      loadSafe(fal + "peat_stack.glb"),
-      loadSafe(fal + "dry_stone_dyke.glb"),
-      loadSafe(fal + "rowing_boat.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "standing_stone_1.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "standing_stone_2.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "standing_stone_3.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "peat_stack.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "dry_stone_dyke.glb"),
+      isOnt ? Promise.resolve(null) : loadSafe(fal + "rowing_boat.glb"),
       Promise.resolve(null),
       loadSafe(props + "fern_02/fern_02_1k.gltf"),
       this.animals.loadModels(this.mediaBase),
@@ -641,7 +692,7 @@ export class HouseholdScene {
       (this.scene as any).environmentIntensity = 0.72;
     }
 
-    const mountRig = (char: HouseholdCharacter | undefined, gltf: any, targetHeight: number) => {
+    const mountRig = (char: HouseholdCharacter | undefined, gltf: any, targetHeight: number, settlerTint?: string) => {
       if (!char || !gltf) return;
       const model = gltf.scene as THREE.Group;
       model.updateMatrixWorld(true);
@@ -656,9 +707,13 @@ export class HouseholdScene {
           const mats = Array.isArray(m.material) ? m.material : [m.material];
           for (const mat of mats) {
             if (mat && "envMapIntensity" in mat) {
-              const std = mat as THREE.MeshStandardMaterial;
+              const std = (settlerTint ? mat.clone() : mat) as THREE.MeshStandardMaterial;
               std.envMapIntensity = 0.95;
               std.roughness = Math.max(0.62, std.roughness ?? 0.78);
+              if (settlerTint) {
+                std.color.multiply(new THREE.Color(settlerTint));
+                if (!Array.isArray(m.material)) m.material = std;
+              }
             }
           }
         }
@@ -677,8 +732,8 @@ export class HouseholdScene {
     };
 
     // Slightly larger diorama scale (1.88m / 1.98m) so characters read clearly on phones!
-    mountRig(this.characters[0], annGltf, 1.88);
-    mountRig(this.characters[1], dugGltf, 1.98);
+    mountRig(this.characters[0], annGltf, 1.88, isOnt ? "#8ca8cf" : undefined);
+    mountRig(this.characters[1], dugGltf, 1.98, isOnt ? "#9da9b5" : undefined);
 
     const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06, clone = false) => {
       if (!gltf) return;
@@ -852,6 +907,7 @@ export class HouseholdScene {
     this.dioramaCam.update(safeDt, this.camera);
     this.croft.update(safeDt, this.elapsed, this.camera.position);
     this.animals.update(safeDt, this.elapsed, (x, z) => this.getGroundY(x, z));
+    if (this.ontarioHomestead) this.ontarioHomestead.update(safeDt, this.elapsed);
 
     let wheelSpinning = false;
     for (const ch of this.characters) {
@@ -948,6 +1004,6 @@ export class HouseholdScene {
   public dispose(): void {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener("resize", this.handleResize);
-    this.dioramaCam.detach(); this.renderer.dispose();
+    this.dioramaCam.detach(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
