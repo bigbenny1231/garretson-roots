@@ -1,60 +1,129 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { CutawayCroft, type WallMode } from "./CutawayCroft";
 import { DioramaAnimals } from "./DioramaAnimals";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
 import type { HouseholdPerson } from "./gedcomParser";
 
 export interface CharacterTask {
-  label: string;
-  x: number;
-  z: number;
-  duration: number;
-  faceX?: number;
-  faceZ?: number;
-  spinsWheel?: boolean;
-  carriesPeat?: boolean;
+  label: string; x: number; z: number; duration: number;
+  faceX?: number; faceZ?: number; spinsWheel?: boolean; carriesPeat?: boolean;
 }
 
 export interface HouseholdCharacter {
-  id: string;
-  person: HouseholdPerson;
-  roleLabel: string;
-  portraitUrl?: string;
-  spokenLine: string;
-  root: THREE.Group;
-  hitbox: THREE.Mesh;
-  peatBasket?: THREE.Mesh;
-  mixer: THREE.AnimationMixer | null;
-  idleAction: THREE.AnimationAction | null;
-  walkAction: THREE.AnimationAction | null;
-  activeAnim: "idle" | "walk";
-  tasks: CharacterTask[];
-  taskIdx: number;
-  taskTimer: number;
-  waypoints: Array<[number, number]>;
-  isManualWalk: boolean;
-  activityText: string;
-  facingYaw: number;
-  warmth: number;
-  energy: number;
-  taskProgress: number;
+  id: string; person: HouseholdPerson; roleLabel: string; portraitUrl?: string; spokenLine: string;
+  root: THREE.Group; hitbox: THREE.Mesh; peatBasket?: THREE.Mesh;
+  mixer: THREE.AnimationMixer | null; idleAction: THREE.AnimationAction | null; walkAction: THREE.AnimationAction | null;
+  activeAnim: "idle" | "walk"; tasks: CharacterTask[]; taskIdx: number; taskTimer: number;
+  waypoints: Array<[number, number]>; isManualWalk: boolean; activityText: string; facingYaw: number;
+  warmth: number; energy: number; taskProgress: number;
 }
 
 export interface ScenePerfStats {
-  calls: number;
-  triangles: number;
-  geometries: number;
-  textures: number;
-  dpr: number;
-  width: number;
-  height: number;
+  calls: number; triangles: number; geometries: number; textures: number; dpr: number; width: number; height: number;
 }
 
 export interface HouseholdCallbacks {
   onSelectCharacter: (char: HouseholdCharacter) => void;
   onCharacterActivity: (char: HouseholdCharacter) => void;
   onGroundWalkCommand: (char: HouseholdCharacter, x: number, z: number) => void;
+}
+
+function makeCrossedCardGeo(w: number, h: number): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  const hw = w * 0.5;
+  const pos = new Float32Array([
+    -hw, 0, 0,  hw, 0, 0,  hw, h, 0,  -hw, h, 0,
+    0, 0, -hw,  0, 0, hw,  0, h, hw,  0, h, -hw,
+  ]);
+  const uv = new Float32Array([
+    0, 0, 1, 0, 1, 1, 0, 1,
+    0, 0, 1, 0, 1, 1, 0, 1,
+  ]);
+  const norm = new Float32Array([
+    0, 0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7,
+    0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7, 0,
+  ]);
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setAttribute("normal", new THREE.BufferAttribute(norm, 3));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  return g;
+}
+
+function makeGrassCardTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.clearRect(0, 0, 128, 128);
+  for (let i = 0; i < 24; i++) {
+    const bx = 14 + (i / 23) * 100;
+    const lean = ((i % 5) - 2) * 12;
+    const h = 58 + ((i * 29) % 58);
+    const grad = ctx.createLinearGradient(bx, 128, bx + lean, 128 - h);
+    grad.addColorStop(0, "#3b4722");
+    grad.addColorStop(0.55, i % 3 === 0 ? "#6e7e3c" : "#808c44");
+    grad.addColorStop(1, i % 4 === 0 ? "#b89f54" : "#9ba34d");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 4 + (i % 3);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bx, 128);
+    ctx.quadraticCurveTo(bx + lean * 0.45, 128 - h * 0.55, bx + lean, 128 - h);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeHeatherCardTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.clearRect(0, 0, 128, 128);
+  for (let i = 0; i < 18; i++) {
+    const bx = 20 + (i / 17) * 88;
+    const lean = ((i % 5) - 2) * 13;
+    const h = 52 + ((i * 23) % 54);
+    ctx.strokeStyle = "#484d2a";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(bx, 128);
+    ctx.quadraticCurveTo(bx + lean * 0.5, 128 - h * 0.5, bx + lean, 128 - h);
+    ctx.stroke();
+    for (let b = 0; b < 5; b++) {
+      const t = 0.42 + b * 0.14;
+      const px = bx + lean * t + ((b % 2) * 4 - 2);
+      const py = 128 - h * t;
+      ctx.fillStyle = b % 2 === 0 ? "#9c629a" : "#bd7eb8";
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5 + (b % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeCabbageTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#4b753e";
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 10; i++) {
+    ctx.strokeStyle = i % 2 === 0 ? "#7da868" : "#3a5c2f";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(64, 64, 12 + i * 5.5, i * 0.4, i * 0.4 + Math.PI * 1.4);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 export class HouseholdScene {
@@ -79,7 +148,7 @@ export class HouseholdScene {
   private waterMesh: THREE.Mesh;
   private mistSprites: Array<{ sprite: THREE.Sprite; baseX: number; baseZ: number; speed: number; phase: number }> = [];
   private groundMesh: THREE.Mesh;
-  private selectionRing: THREE.Mesh;
+  private selectionGroup: THREE.Group;
   private destRipple: THREE.Mesh;
   private destRippleAge = 99;
   private raycaster = new THREE.Raycaster();
@@ -108,36 +177,42 @@ export class HouseholdScene {
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(container.clientWidth || 390, container.clientHeight || 844);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.22;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.fog = new THREE.FogExp2("#8b7462", 0.0115);
+    this.fog = new THREE.FogExp2("#bfa58a", 0.0078);
     this.scene.fog = this.fog;
 
+    // Narrow-FOV closer three-quarter diorama camera matching Concept Image 1
     const aspect = (container.clientWidth || 390) / Math.max(1, container.clientHeight || 844);
-    this.camera = new THREE.PerspectiveCamera(36, aspect, 0.4, 240);
+    this.camera = new THREE.PerspectiveCamera(34, aspect, 0.4, 260);
     this.dioramaCam = new DioramaCamera({
-      target: [0.0, 1.55, -0.4],
-      yaw: 0.34,
-      pitch: 0.34,
-      distance: 19.2,
+      target: [0.2, 1.55, 0.25],
+      yaw: 0.26,
+      pitch: 0.30,
+      distance: 17.2,
     });
+    this.dioramaCam.minPitch = 0.20;
+    this.dioramaCam.minDist = 6.8;
     this.dioramaCam.attach(this.renderer.domElement, (ev) => this.handleTap(ev));
     this.dioramaCam.update(1, this.camera);
 
+    // Dramatic Golden-Hour Cloudy Sky Dome with Sunbeams
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color("#2b3646") },
-        uMidColor: { value: new THREE.Color("#7f6e66") },
-        uHorizonColor: { value: new THREE.Color("#f0b575") },
-        uSunDir: { value: new THREE.Vector3(0.62, 0.24, -0.74).normalize() },
-        uSunColor: { value: new THREE.Color("#ffe2a8") },
+        uTopColor: { value: new THREE.Color("#3b495c") },
+        uMidColor: { value: new THREE.Color("#9e8b7d") },
+        uHorizonColor: { value: new THREE.Color("#f7cfa0") },
+        uSunDir: { value: new THREE.Vector3(0.42, 0.26, -0.87).normalize() },
+        uSunColor: { value: new THREE.Color("#fff1cc") },
+        uCloudTint: { value: new THREE.Color("#4e5968") },
+        uTime: { value: 0 },
       },
       vertexShader: [
         "varying vec3 vWorldPos;",
@@ -148,31 +223,44 @@ export class HouseholdScene {
         "}"
       ].join("\n"),
       fragmentShader: [
-        "uniform vec3 uTopColor;",
-        "uniform vec3 uMidColor;",
-        "uniform vec3 uHorizonColor;",
-        "uniform vec3 uSunDir;",
-        "uniform vec3 uSunColor;",
+        "uniform vec3 uTopColor; uniform vec3 uMidColor; uniform vec3 uHorizonColor;",
+        "uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uCloudTint; uniform float uTime;",
         "varying vec3 vWorldPos;",
+        "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }",
+        "float noise(vec2 p){",
+        "  vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);",
+        "  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);",
+        "}",
+        "float fbm(vec2 p){",
+        "  float v = 0.0; float a = 0.5;",
+        "  for(int i=0;i<4;i++){ v += a*noise(p); p *= 2.04; a *= 0.5; }",
+        "  return v;",
+        "}",
         "void main() {",
         "  vec3 dir = normalize(vWorldPos);",
         "  float h = clamp(dir.y, 0.0, 1.0);",
-        "  vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));",
-        "  col = mix(col, uTopColor, smoothstep(0.22, 0.78, h));",
+        "  vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.24, h));",
+        "  col = mix(col, uTopColor, smoothstep(0.18, 0.68, h));",
+        "  vec2 uv = dir.xz / (abs(dir.y) + 0.22) * 1.85 + vec2(uTime * 0.006, 0.0);",
+        "  float c = fbm(uv);",
+        "  float cloudMask = smoothstep(0.36, 0.74, c) * smoothstep(0.0, 0.08, h);",
         "  float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);",
-        "  col += uSunColor * pow(sunDot, 22.0) * 0.55;",
-        "  col += uSunColor * pow(sunDot, 220.0) * 1.1;",
+        "  vec3 cloudCol = mix(uCloudTint, uSunColor, pow(sunDot, 2.5) * 0.82 + 0.14);",
+        "  col = mix(col, cloudCol, cloudMask * 0.72);",
+        "  col += uSunColor * pow(sunDot, 12.0) * 0.52;",
+        "  col += uSunColor * pow(sunDot, 140.0) * 1.15;",
         "  gl_FragColor = vec4(col, 1.0);",
         "}"
       ].join("\n"),
     });
-    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), this.skyMat));
+    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 28, 18), this.skyMat));
 
-    this.hemiLight = new THREE.HemisphereLight("#ffd8a8", "#2d353d", 0.85);
+    // Warm Key Sun + Cool Sky Fill
+    this.hemiLight = new THREE.HemisphereLight("#dce8f8", "#4d543c", 1.25);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight("#ffcf92", 2.4);
-    this.sunLight.position.set(16, 11, -14);
+    this.sunLight = new THREE.DirectionalLight("#ffe0a8", 3.45);
+    this.sunLight.position.set(14, 10, -18);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(1024, 1024);
     this.sunLight.shadow.camera.near = 2;
@@ -182,7 +270,7 @@ export class HouseholdScene {
     this.sunLight.shadow.camera.top = 16;
     this.sunLight.shadow.camera.bottom = -16;
     this.sunLight.shadow.bias = -0.0005;
-    this.sunLight.shadow.normalBias = 0.035;
+    this.sunLight.shadow.normalBias = 0.03;
     this.scene.add(this.sunLight);
 
     this.groundMesh = this.buildTerrain();
@@ -191,7 +279,7 @@ export class HouseholdScene {
     this.scene.add(this.waterMesh);
     this.buildDistantHills();
     this.buildKailyardAndPath();
-    this.buildInstancedVegetation();
+    this.buildInstancedFoliage();
     this.buildMist();
 
     this.croft = new CutawayCroft(this.mediaBase);
@@ -200,17 +288,25 @@ export class HouseholdScene {
     this.animals = new DioramaAnimals((x, z) => this.getGroundY(x, z));
     this.scene.add(this.animals.group);
 
-    this.selectionRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.46, 0.58, 28),
-      new THREE.MeshBasicMaterial({ color: "#f2c97d", transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
+    // Crisp delicate double-ring golden selection marker
+    this.selectionGroup = new THREE.Group();
+    const outerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.46, 0.51, 32),
+      new THREE.MeshBasicMaterial({ color: "#f6d48b", transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })
     );
-    this.selectionRing.rotation.x = -Math.PI / 2;
-    this.selectionRing.position.y = 0.06;
-    this.scene.add(this.selectionRing);
+    outerRing.rotation.x = -Math.PI / 2;
+    const innerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.385, 32),
+      new THREE.MeshBasicMaterial({ color: "#fff2cc", transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
+    );
+    innerRing.rotation.x = -Math.PI / 2;
+    this.selectionGroup.add(outerRing, innerRing);
+    this.selectionGroup.position.y = 0.06;
+    this.scene.add(this.selectionGroup);
 
     this.destRipple = new THREE.Mesh(
-      new THREE.RingGeometry(0.22, 0.34, 24),
-      new THREE.MeshBasicMaterial({ color: "#ffe09a", transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.RingGeometry(0.24, 0.31, 28),
+      new THREE.MeshBasicMaterial({ color: "#ffe4a3", transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
     );
     this.destRipple.rotation.x = -Math.PI / 2;
     this.destRipple.visible = false;
@@ -218,36 +314,34 @@ export class HouseholdScene {
 
     this.initCharacters(initialCouple);
     this.applyTimeOfDay(this.timeOfDay);
-    this.loadPromise = this.loadFalAssets();
+    this.loadPromise = this.loadAllAssets();
 
     window.addEventListener("resize", this.handleResize);
     if (!this.captureMode) this.startLoop();
   }
 
-  public ready(): Promise<void> {
-    return this.loadPromise;
-  }
+  public ready(): Promise<void> { return this.loadPromise; }
 
   public getGroundY(x: number, z: number): number {
     const distCroft = Math.hypot(x * 0.85, z * 0.95);
-    const flatBlend = THREE.MathUtils.smoothstep(distCroft, 5.4, 13.5);
-    const ridge = Math.exp(-Math.pow((x + 14) / 11, 2) - Math.pow((z + 15) / 10, 2)) * 4.4;
-    const hill = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 1.4 + Math.sin((x + z) * 0.16) * 0.45;
+    const flatBlend = THREE.MathUtils.smoothstep(distCroft, 5.2, 12.5);
+    // Left-rear standing stone ridge (lowered slightly so sky & clouds shine above!)
+    const ridge = Math.exp(-Math.pow((x + 11) / 9.5, 2) - Math.pow((z + 14) / 8.0, 2)) * 2.55;
+    // Broad open right-rear valley dipping down into the sunlit Loch
     const lochDip =
-      x > 8 && z < -4
-        ? -THREE.MathUtils.smoothstep(Math.hypot(x - 22, z + 18), 18, 5) * 2.6
+      x > 2 && z < -6
+        ? -THREE.MathUtils.smoothstep(Math.hypot(x - 16, z + 22), 20, 4) * 2.5
         : 0;
-    return (ridge + hill + lochDip) * flatBlend;
+    const gentle = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 0.65;
+    return (ridge + gentle + lochDip) * flatBlend;
   }
 
   private buildTerrain(): THREE.Mesh {
     const loader = new THREE.TextureLoader();
     const prep = (url: string, isColor: boolean) => {
       const t = loader.load(url);
-      t.wrapS = THREE.RepeatWrapping;
-      t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(14, 14);
-      t.anisotropy = 4;
+      t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(16, 16); t.anisotropy = 4;
       if (isColor) t.colorSpace = THREE.SRGBColorSpace;
       return t;
     };
@@ -255,117 +349,117 @@ export class HouseholdScene {
     const nor = prep(this.mediaBase + "textures/aerial_grass_rock_nor.jpg", false);
     const rough = prep(this.mediaBase + "textures/aerial_grass_rock_rough.jpg", false);
 
-    const geo = new THREE.PlaneGeometry(96, 96, 72, 72);
+    const geo = new THREE.PlaneGeometry(110, 110, 76, 76);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cMeadow = new THREE.Color("#88945e");
-    const cHeather = new THREE.Color("#8d6580");
-    const cPath = new THREE.Color("#665645");
-    const cShore = new THREE.Color("#524a3e");
+    const cMeadow = new THREE.Color("#9aa868");
+    const cHeather = new THREE.Color("#9b6f93");
+    const cPath = new THREE.Color("#7f6c56");
+    const cShore = new THREE.Color("#6b6252");
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
+      const x = pos.getX(i); const z = pos.getZ(i);
       const y = this.getGroundY(x, z);
       pos.setY(i, y);
       tmp.copy(cMeadow);
-      const heatherPatch = Math.sin(x * 0.24 + 1.1) * Math.cos(z * 0.22 - 0.6);
-      if (heatherPatch > 0.15 && Math.hypot(x, z) > 5.5) {
-        tmp.lerp(cHeather, THREE.MathUtils.clamp((heatherPatch - 0.15) * 0.85, 0, 0.55));
+      const heatherPatch = Math.sin(x * 0.22 + 0.9) * Math.cos(z * 0.21 - 0.5);
+      if (heatherPatch > 0.1 && Math.hypot(x, z) > 5.0) {
+        tmp.lerp(cHeather, THREE.MathUtils.clamp((heatherPatch - 0.1) * 0.9, 0, 0.55));
       }
-      const pathDist = Math.abs(x - (1.6 + Math.max(0, z - 2.4) * 0.22));
-      if (z > 2.2 && z < 12 && pathDist < 1.3) {
-        tmp.lerp(cPath, (1 - pathDist / 1.3) * 0.72);
-      }
-      if (y < -0.25) tmp.lerp(cShore, 0.75);
-      colors[i * 3] = tmp.r;
-      colors[i * 3 + 1] = tmp.g;
-      colors[i * 3 + 2] = tmp.b;
+      const pathDist = Math.abs(x - (1.6 + Math.max(0, z - 2.4) * 0.2));
+      if (z > 2.2 && z < 12 && pathDist < 1.25) tmp.lerp(cPath, (1 - pathDist / 1.25) * 0.65);
+      if (y < -0.2) tmp.lerp(cShore, 0.72);
+      colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
 
-    const mat = new THREE.MeshStandardMaterial({
-      map: diff,
-      normalMap: nor,
-      normalScale: new THREE.Vector2(0.85, 0.85),
-      roughnessMap: rough,
-      roughness: 0.94,
-      vertexColors: true,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({
+        map: diff, normalMap: nor, normalScale: new THREE.Vector2(0.85, 0.85),
+        roughnessMap: rough, roughness: 0.92, envMapIntensity: 0.75, vertexColors: true,
+      })
+    );
     mesh.receiveShadow = true;
     mesh.name = "KilmartinTerrain";
     return mesh;
   }
 
   private buildLoch(): THREE.Mesh {
-    const geo = new THREE.PlaneGeometry(42, 34, 16, 16);
+    const geo = new THREE.PlaneGeometry(54, 42, 20, 20);
     geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#2b4252"),
-      roughness: 0.18,
-      metalness: 0.52,
-      transparent: true,
-      opacity: 0.92,
-    });
-    const water = new THREE.Mesh(geo, mat);
-    water.position.set(22, -0.42, -18);
+    const water = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color("#68869a"),
+        roughness: 0.14,
+        metalness: 0.68,
+        envMapIntensity: 1.35,
+        transparent: true,
+        opacity: 0.94,
+      })
+    );
+    water.position.set(16, -0.35, -24);
     water.receiveShadow = true;
     return water;
   }
 
   private buildDistantHills(): void {
-    const hillMat = new THREE.MeshStandardMaterial({ color: new THREE.Color("#3a424c"), roughness: 0.96 });
-    const specs: Array<[number, number, number, number, number]> = [
-      [-38, -56, 34, 8.5, 22],
-      [-4, -64, 42, 10.0, 24],
-      [36, -58, 36, 9.0, 22],
-      [-52, -16, 26, 7.0, 32],
-      [52, -14, 24, 7.0, 30],
+    const hillNear = new THREE.MeshStandardMaterial({ color: "#68706a", roughness: 0.95, envMapIntensity: 0.5 });
+    const hillFar = new THREE.MeshStandardMaterial({ color: "#7d8896", roughness: 0.96, envMapIntensity: 0.45 });
+    const specs: Array<[number, number, number, number, number, boolean]> = [
+      [-42, -52, 34, 7.2, 20, false],
+      [-8, -62, 40, 8.2, 22, true],
+      [30, -58, 36, 7.6, 20, true],
+      [58, -42, 28, 6.8, 24, false],
+      [-56, -20, 26, 6.4, 28, false],
     ];
-    for (const [x, z, sx, sy, sz] of specs) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), hillMat);
+    for (const [x, z, sx, sy, sz, isFar] of specs) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), isFar ? hillFar : hillNear);
       m.scale.set(sx, sy, sz);
-      m.position.set(x, -1.2, z);
-      m.rotation.y = x * 0.13;
+      m.position.set(x, -3.4, z);
       this.scene.add(m);
     }
   }
 
   private buildKailyardAndPath(): void {
-    const stoneMat = new THREE.MeshStandardMaterial({ color: "#76736c", roughness: 0.92 });
+    const stTex = new THREE.TextureLoader().load(this.mediaBase + "textures/castle_wall_slates_diff.jpg"); stTex.colorSpace = THREE.SRGBColorSpace;
+    const stoneMat = new THREE.MeshStandardMaterial({ map: stTex, color: "#736e62", roughness: 0.94, envMapIntensity: 0.55 });
     for (let i = 0; i < 8; i++) {
-      const z = 2.9 + i * 0.95;
-      const x = 1.55 + i * 0.22 + (i % 2 === 0 ? -0.14 : 0.16);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 7), stoneMat);
-      st.scale.set(1.15, 1, 0.82);
+      const z = 2.85 + i * 0.92;
+      const x = 1.55 + i * 0.2 + (i % 2 === 0 ? -0.14 : 0.16);
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 9), stoneMat);
+      st.scale.set(1.18, 1, 0.82);
       st.position.set(x, this.getGroundY(x, z) + 0.03, z);
       st.rotation.y = i * 0.9;
       st.receiveShadow = true;
       this.scene.add(st);
     }
 
-    const soilMat = new THREE.MeshStandardMaterial({ color: "#473526", roughness: 0.96 });
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 2.6), soilMat);
+    const bed = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.14, 2.6),
+      new THREE.MeshStandardMaterial({ color: "#57412e", roughness: 0.96 })
+    );
     bed.position.set(-5.6, this.getGroundY(-5.6, 4.6) + 0.04, 4.6);
     bed.receiveShadow = true;
     this.scene.add(bed);
 
-    const cabbageGeo = new THREE.DodecahedronGeometry(0.22, 0);
-    const cabbageMat = new THREE.MeshStandardMaterial({ color: "#4f7a44", roughness: 0.85 });
+    const cabbageGeo = new THREE.SphereGeometry(0.24, 10, 8);
+    const cabbageMat = new THREE.MeshStandardMaterial({
+      map: makeCabbageTexture(), roughness: 0.82, envMapIntensity: 0.75,
+    });
     const cabbages = new THREE.InstancedMesh(cabbageGeo, cabbageMat, 18);
     cabbages.castShadow = true;
     const dummy = new THREE.Object3D();
     let idx = 0;
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 6; c++) {
-        const cx = -6.8 + c * 0.48;
-        const cz = 3.8 + r * 0.78;
+        const cx = -6.8 + c * 0.48; const cz = 3.8 + r * 0.78;
         dummy.position.set(cx, this.getGroundY(cx, cz) + 0.2, cz);
-        dummy.scale.set(1.1, 0.72, 1.1);
+        dummy.scale.set(1.15, 0.68, 1.15);
         dummy.rotation.y = idx * 1.1;
         dummy.updateMatrix();
         cabbages.setMatrixAt(idx++, dummy.matrix);
@@ -374,54 +468,64 @@ export class HouseholdScene {
     this.scene.add(cabbages);
   }
 
-  private buildInstancedVegetation(): void {
-    const bladeGeo = new THREE.DodecahedronGeometry(0.22, 0);
-    bladeGeo.scale(1.15, 0.58, 1.15);
-    bladeGeo.translate(0, 0.1, 0);
-    const grassMat = new THREE.MeshStandardMaterial({ color: "#7f8c4e", roughness: 0.92 });
-    const grassCount = 380;
-    const grass = new THREE.InstancedMesh(bladeGeo, grassMat, grassCount);
+  private buildInstancedFoliage(): void {
+    // Alpha-tested crossed-card grass & purple heather (zero sorting cost, organic silhouette!)
+    const grassGeo = makeCrossedCardGeo(0.72, 0.56);
+    const grassMat = new THREE.MeshStandardMaterial({
+      map: makeGrassCardTexture(),
+      alphaTest: 0.42,
+      alphaToCoverage: true,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      envMapIntensity: 0.75,
+    });
+    const grassCount = 520;
+    const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
 
-    let seed = 731;
-    const rand = () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
+    let seed = 1841;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
     let placed = 0;
     while (placed < grassCount) {
       const x = (rand() - 0.5) * 44;
-      const z = (rand() - 0.5) * 40;
-      if (Math.abs(x) < 4.5 && Math.abs(z) < 3.4) continue;
-      if (x > -7.6 && x < -3.6 && z > 3.0 && z < 6.2) continue;
+      const z = (rand() - 0.5) * 38;
+      if (Math.abs(x) < 4.3 && Math.abs(z) < 3.2) continue;
+      if (x > -7.5 && x < -3.7 && z > 3.1 && z < 6.1) continue;
       const y = this.getGroundY(x, z);
-      if (y < -0.2) continue;
-      dummy.position.set(x, y - 0.02, z);
-      dummy.rotation.set((rand() - 0.5) * 0.25, rand() * Math.PI * 2, (rand() - 0.5) * 0.25);
-      const s = 0.65 + rand() * 0.85;
-      dummy.scale.set(s, s * (0.8 + rand() * 0.6), s);
+      if (y < -0.18) continue;
+      dummy.position.set(x, y - 0.03, z);
+      dummy.rotation.set(0, rand() * Math.PI, 0);
+      const s = 0.7 + rand() * 0.85;
+      dummy.scale.set(s, s * (0.75 + rand() * 0.55), s);
       dummy.updateMatrix();
       grass.setMatrixAt(placed++, dummy.matrix);
     }
     grass.instanceMatrix.needsUpdate = true;
     this.scene.add(grass);
 
-    const heatherGeo = new THREE.DodecahedronGeometry(0.28, 0);
-    const heatherMat = new THREE.MeshStandardMaterial({ color: "#7f5579", roughness: 0.94 });
-    const heatherCount = 150;
+    const heatherGeo = makeCrossedCardGeo(0.78, 0.52);
+    const heatherMat = new THREE.MeshStandardMaterial({
+      map: makeHeatherCardTexture(),
+      alphaTest: 0.42,
+      alphaToCoverage: true,
+      side: THREE.DoubleSide,
+      roughness: 0.92,
+      envMapIntensity: 0.75,
+    });
+    const heatherCount = 260;
     const heather = new THREE.InstancedMesh(heatherGeo, heatherMat, heatherCount);
     let hPlaced = 0;
     while (hPlaced < heatherCount) {
       const x = (rand() - 0.5) * 46;
-      const z = (rand() - 0.5) * 42;
-      if (Math.hypot(x, z) < 5.6) continue;
+      const z = (rand() - 0.5) * 40;
+      if (Math.hypot(x, z) < 5.2) continue;
       const y = this.getGroundY(x, z);
       if (y < -0.15) continue;
-      dummy.position.set(x, y + 0.08, z);
-      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-      const s = 0.65 + rand() * 0.95;
-      dummy.scale.set(s * 1.25, s * 0.55, s * 1.1);
+      dummy.position.set(x, y - 0.02, z);
+      dummy.rotation.set(0, rand() * Math.PI, 0);
+      const s = 0.75 + rand() * 0.95;
+      dummy.scale.set(s, s * (0.8 + rand() * 0.4), s);
       dummy.updateMatrix();
       heather.setMatrixAt(hPlaced++, dummy.matrix);
     }
@@ -431,61 +535,30 @@ export class HouseholdScene {
 
   private buildMist(): void {
     const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
+    c.width = 128; c.height = 128;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
-    g.addColorStop(0, "rgba(235, 226, 212, 0.24)");
-    g.addColorStop(0.55, "rgba(210, 206, 202, 0.1)");
-    g.addColorStop(1, "rgba(200, 200, 200, 0.0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
+    g.addColorStop(0, "rgba(248, 238, 224, 0.30)");
+    g.addColorStop(0.55, "rgba(225, 218, 210, 0.14)");
+    g.addColorStop(1, "rgba(215, 210, 205, 0.0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
     const tex = new THREE.CanvasTexture(c);
 
     const spots: Array<[number, number, number]> = [
-      [-12, 3.2, -13], [-4, 2.8, -16], [6, 2.4, -15],
-      [16, 1.8, -14], [-16, 3.6, -9], [11, 2.2, -19],
+      [-11, 2.8, -13], [-3, 2.4, -17], [7, 2.0, -18], [16, 1.8, -20], [-15, 3.0, -11],
     ];
     for (let i = 0; i < spots.length; i++) {
       const [mx, my, mz] = spots[i];
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.42 });
-      const sp = new THREE.Sprite(mat);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.52 }));
       sp.position.set(mx, my, mz);
-      sp.scale.set(14 + (i % 3) * 4, 5.5 + (i % 2) * 2, 1);
+      sp.scale.set(16 + (i % 3) * 4, 5.2 + (i % 2) * 1.8, 1);
       this.scene.add(sp);
-      this.mistSprites.push({ sprite: sp, baseX: mx, baseZ: mz, speed: 0.16 + i * 0.03, phase: i * 1.3 });
+      this.mistSprites.push({ sprite: sp, baseX: mx, baseZ: mz, speed: 0.14 + i * 0.03, phase: i * 1.3 });
     }
   }
 
   private initCharacters(couple: [HouseholdPerson, HouseholdPerson]): void {
     const [annabella, dugald] = couple;
-
-    const makePlaceholder = (coatColor: string, accentColor: string): THREE.Group => {
-      const g = new THREE.Group();
-      g.name = "PlaceholderRig";
-      const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.22, 0.72, 6, 10),
-        new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.88 })
-      );
-      body.position.y = 0.78;
-      body.castShadow = true;
-      g.add(body);
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 10, 8),
-        new THREE.MeshStandardMaterial({ color: "#d8b394", roughness: 0.82 })
-      );
-      head.position.y = 1.46;
-      head.castShadow = true;
-      g.add(head);
-      const hat = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.17, 0.19, 0.1, 10),
-        new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.9 })
-      );
-      hat.position.y = 1.58;
-      g.add(hat);
-      return g;
-    };
-
     const defs = [
       {
         person: annabella,
@@ -493,11 +566,9 @@ export class HouseholdScene {
         portraitUrl: this.mediaBase + "npc_annabella.jpg",
         spokenLine:
           "On the 1841 Scotland census at Torranmore in Kilmartin Parish, Dugald and I are recorded here with John and Jane. Years later in Aldborough Township, Ontario, my stone names me Annabella McPherson, native of Kilmartin Parish.",
-        startPos: [-1.55, 0.56] as [number, number],
-        coat: "#6a3a35",
-        accent: "#d6cebe",
+        startPos: [-1.52, 0.58] as [number, number],
         tasks: [
-          { label: "Spinning wool by the peat hearth", x: -1.55, z: 0.56, duration: 7.5, faceX: -1.1, faceZ: 0.5, spinsWheel: true },
+          { label: "Spinning wool by the peat hearth", x: -1.52, z: 0.58, duration: 7.5, faceX: -1.1, faceZ: 0.55, spinsWheel: true },
           { label: "Tending the kailyard cabbages", x: -4.6, z: 4.5, duration: 6.5, faceX: -5.6, faceZ: 4.6 },
           { label: "Checking the hearth cauldron", x: 0.88, z: 0.62, duration: 5.5, faceX: 0.25, faceZ: 0.15 },
         ] as CharacterTask[],
@@ -508,13 +579,11 @@ export class HouseholdScene {
         portraitUrl: this.mediaBase + "npc_dugald.jpg",
         spokenLine:
           "I am Dugald McLean, farmer at Torranmore in Kilmartin Parish on the 1841 census. Before 1849 we crossed to Aldborough Township, Elgin County, Ontario, where my 1877 estate file 711 names our daughter Ann, wife of John Kennedy.",
-        startPos: [2.2, 3.2] as [number, number],
-        coat: "#2b4257",
-        accent: "#28394f",
+        startPos: [2.05, 3.05] as [number, number],
         tasks: [
-          { label: "Carrying peat to the croft doorway", x: 2.2, z: 3.2, duration: 5.0, faceX: 1.5, faceZ: 2.2, carriesPeat: true },
+          { label: "Carrying peat to the croft doorway", x: 2.05, z: 3.05, duration: 5.0, faceX: 1.45, faceZ: 2.1, carriesPeat: true },
           { label: "Gathering peat at the peat stack", x: 5.6, z: -1.4, duration: 6.5, faceX: 6.6, faceZ: -2.2, carriesPeat: true },
-          { label: "Tending the sheep & collie", x: 4.8, z: 5.0, duration: 6.0, faceX: 6.0, faceZ: 5.2 },
+          { label: "Tending the sheep & collie", x: 4.5, z: 4.8, duration: 6.0, faceX: 4.0, faceZ: 5.4 },
           { label: "Warming by the peat hearth", x: 1.15, z: -0.25, duration: 5.0, faceX: 0.25, faceZ: 0.15 },
         ] as CharacterTask[],
       },
@@ -523,90 +592,75 @@ export class HouseholdScene {
     for (const d of defs) {
       const root = new THREE.Group();
       root.position.set(d.startPos[0], this.getGroundY(d.startPos[0], d.startPos[1]), d.startPos[1]);
-      root.add(makePlaceholder(d.coat, d.accent));
-
-      const hitbox = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.68, 0.68, 2.0, 10),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      hitbox.position.y = 1.0;
+      const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 10), new THREE.MeshBasicMaterial({ visible: false }));
+      hitbox.position.y = 1.1;
       hitbox.userData.charId = d.person.id;
       root.add(hitbox);
 
-      let peatBasket: THREE.Mesh | undefined;
-      if (d.person.id === "dugald-mclean") {
-        peatBasket = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.24, 0.18, 0.42, 8),
-          new THREE.MeshStandardMaterial({ color: "#5e452b", roughness: 0.94 })
-        );
-        peatBasket.position.set(0, 1.12, -0.26);
-        peatBasket.castShadow = true;
-        root.add(peatBasket);
-      }
+      const peatBasket: THREE.Mesh | undefined = undefined;
 
       this.scene.add(root);
       this.characters.push({
-        id: d.person.id,
-        person: d.person,
-        roleLabel: d.roleLabel,
-        portraitUrl: d.portraitUrl,
-        spokenLine: d.spokenLine,
-        root,
-        hitbox,
-        peatBasket,
-        mixer: null,
-        idleAction: null,
-        walkAction: null,
-        activeAnim: "idle",
-        tasks: d.tasks,
-        taskIdx: 0,
-        taskTimer: d.tasks[0].duration,
-        waypoints: [],
-        isManualWalk: false,
-        activityText: d.tasks[0].label,
-        facingYaw: 0,
-        warmth: 0.84,
-        energy: 0.78,
-        taskProgress: 0.35,
+        id: d.person.id, person: d.person, roleLabel: d.roleLabel, portraitUrl: d.portraitUrl, spokenLine: d.spokenLine,
+        root, hitbox, peatBasket, mixer: null, idleAction: null, walkAction: null, activeAnim: "idle",
+        tasks: d.tasks, taskIdx: 0, taskTimer: d.tasks[0].duration, waypoints: [], isManualWalk: false,
+        activityText: d.tasks[0].label, facingYaw: 0, warmth: 0.86, energy: 0.8, taskProgress: 0.35,
       });
     }
     this.selectedCharId = this.characters[0].id;
   }
 
-  private async loadFalAssets(): Promise<void> {
+  private async loadAllAssets(): Promise<void> {
     const loader = new GLTFLoader();
+    const rgbe = new RGBELoader();
     const fal = this.mediaBase + "fal/";
-    const loadSafe = (file: string) => loader.loadAsync(fal + file).catch(() => null);
+    const props = this.mediaBase + "props/";
+    const loadSafe = (url: string) => loader.loadAsync(url).catch(() => null);
 
-    const [annGltf, dugGltf, stone1, stone2, stone3, peatGltf, dykeGltf, boatGltf] = await Promise.all([
-      loadSafe("npc_annabella_mcpherson.glb"),
-      loadSafe("npc_dugald_mclean.glb"),
-      loadSafe("standing_stone_1.glb"),
-      loadSafe("standing_stone_2.glb"),
-      loadSafe("standing_stone_3.glb"),
-      loadSafe("peat_stack.glb"),
-      loadSafe("dry_stone_dyke.glb"),
-      loadSafe("rowing_boat.glb"),
+    const [
+      hdrEnv, annGltf, dugGltf, stone1, stone2, stone3, peatGltf, dykeGltf, boatGltf, boulderGltf, fernGltf,
+    ] = await Promise.all([
+      rgbe.loadAsync(this.mediaBase + "hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr").catch(() => null),
+      loadSafe(fal + "npc_annabella_mcpherson.glb"),
+      loadSafe(fal + "npc_dugald_mclean.glb"),
+      loadSafe(fal + "standing_stone_1.glb"),
+      loadSafe(fal + "standing_stone_2.glb"),
+      loadSafe(fal + "standing_stone_3.glb"),
+      loadSafe(fal + "peat_stack.glb"),
+      loadSafe(fal + "dry_stone_dyke.glb"),
+      loadSafe(fal + "rowing_boat.glb"),
+      Promise.resolve(null),
+      loadSafe(props + "fern_02/fern_02_1k.gltf"),
+      this.animals.loadModels(this.mediaBase),
+      this.croft.loadProps(),
     ]);
+
+    if (hdrEnv) {
+      hdrEnv.mapping = THREE.EquirectangularReflectionMapping;
+      this.scene.environment = hdrEnv;
+      (this.scene as any).environmentIntensity = 0.72;
+    }
 
     const mountRig = (char: HouseholdCharacter | undefined, gltf: any, targetHeight: number) => {
       if (!char || !gltf) return;
-      const ph = char.root.getObjectByName("PlaceholderRig");
-      if (ph) char.root.remove(ph);
       const model = gltf.scene as THREE.Group;
       model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
-      const size = box.getSize(new THREE.Vector3());
-      model.scale.setScalar(targetHeight / Math.max(0.1, size.y));
+      model.scale.setScalar(targetHeight / Math.max(0.1, box.getSize(new THREE.Vector3()).y));
       model.updateMatrixWorld(true);
-      const scaledBox = new THREE.Box3().setFromObject(model);
-      model.position.y = -scaledBox.min.y;
+      model.position.y = -new THREE.Box3().setFromObject(model).min.y;
       model.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) {
           const m = o as THREE.Mesh;
-          m.castShadow = true;
-          m.receiveShadow = true;
-          m.frustumCulled = false;
+          m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          for (const mat of mats) {
+            if (mat && "envMapIntensity" in mat) {
+              const std = mat as THREE.MeshStandardMaterial;
+              std.envMapIntensity = 0.95;
+              std.roughness = Math.max(0.62, std.roughness ?? 0.78);
+            }
+          }
         }
       });
       char.root.add(model);
@@ -622,67 +676,78 @@ export class HouseholdScene {
       }
     };
 
-    mountRig(this.characters[0], annGltf, 1.68);
-    mountRig(this.characters[1], dugGltf, 1.8);
+    // Slightly larger diorama scale (1.88m / 1.98m) so characters read clearly on phones!
+    mountRig(this.characters[0], annGltf, 1.88);
+    mountRig(this.characters[1], dugGltf, 1.98);
 
-    const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06) => {
+    const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06, clone = false) => {
       if (!gltf) return;
-      const root = gltf.scene as THREE.Group;
+      const root = (clone ? gltf.scene.clone(true) : gltf.scene) as THREE.Group;
       root.scale.setScalar(scale);
       root.rotation.y = rotY;
       root.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(root);
       const c = b.getCenter(new THREE.Vector3());
       root.position.set(x - c.x, this.getGroundY(x, z) - b.min.y + yOffset, z - c.z);
-      root.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) {
-          (o as THREE.Mesh).castShadow = true;
-          (o as THREE.Mesh).receiveShadow = true;
-        }
-      });
+      root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = true; (o as THREE.Mesh).receiveShadow = true; } });
       this.scene.add(root);
     };
 
-    placeProp(stone1, -11.5, -13.5, 2.3, 0.3, -0.15);
-    placeProp(stone2, -14.4, -14.8, 2.8, 1.1, -0.15);
-    placeProp(stone3, -8.8, -14.6, 2.0, -0.4, -0.15);
-    if (stone1) {
-      const clone = stone1.scene.clone(true);
-      clone.position.set(-16.8, this.getGroundY(-16.8, -13.2) - 0.1, -13.2);
-      clone.scale.setScalar(1.8);
-      clone.rotation.y = 2.1;
-      this.scene.add(clone);
-    }
-    placeProp(peatGltf, 6.8, -2.2, 1.45, 0.52, -0.08);
-    placeProp(dykeGltf, 8.6, 3.6, 2.0, 1.25, -0.1);
+    // 5 Standing stones silhouetted along left-rear misty ridge (matching Concept Image 1!)
+    placeProp(stone1, -8.2, -13.2, 2.35, 0.3, -0.18);
+    placeProp(stone2, -11.4, -14.2, 2.95, 1.1, -0.18);
+    placeProp(stone3, -5.6, -14.0, 2.05, -0.4, -0.18);
+    placeProp(stone1, -14.2, -13.4, 2.1, 2.1, -0.18, true);
+    placeProp(stone3, -3.2, -14.8, 1.75, 0.8, -0.18, true);
+
+    // Peat stack & dry-stone dyke
+    placeProp(peatGltf, 6.4, -2.0, 1.45, 0.52, -0.08);
+    placeProp(dykeGltf, 7.8, 3.2, 2.0, 1.25, -0.1);
+
+    // Rowing boat on the sunlit Loch
     if (boatGltf) {
       const boat = boatGltf.scene as THREE.Group;
-      boat.scale.setScalar(1.7);
-      boat.position.set(15.2, -0.35, -13.8);
+      boat.scale.setScalar(1.9);
+      boat.position.set(11.5, -0.28, -17.5);
       boat.rotation.y = -0.65;
       this.scene.add(boat);
     }
+
+    // Real Poly Haven boulders & bracken ferns framing the moorland & courtyard
+    const rockTex = new THREE.TextureLoader().load(this.mediaBase + "textures/castle_wall_slates_diff.jpg");
+    rockTex.colorSpace = THREE.SRGBColorSpace;
+    const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: "#8e8b82", roughness: 0.94, envMapIntensity: 0.7 });
+    for (const [bx, bz, bs, br] of [[-5.2, -6.2, 0.75, 0.4], [5.8, 2.6, 0.55, 1.8], [-4.4, 2.4, 0.46, 2.7], [-7.2, -11.5, 0.85, 0.9]]) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(bs, 1), rockMat);
+      rock.scale.set(1.25, 0.68, 1.0);
+      rock.position.set(bx, this.getGroundY(bx, bz) + bs * 0.28, bz);
+      rock.rotation.set(0.15, br, 0.1);
+      rock.castShadow = true; rock.receiveShadow = true;
+      this.scene.add(rock);
+    }
+    if (fernGltf) {
+      for (const [fx, fz, fs, fr] of [[-4.2, 3.1, 1.2, 0.3], [-3.8, 5.8, 1.35, 1.4], [4.6, 2.8, 1.25, 2.2], [5.9, 6.2, 1.3, 0.8], [-5.8, -4.2, 1.4, 1.9]]) {
+        placeProp(fernGltf, fx, fz, fs, fr, -0.02, true);
+      }
+    }
   }
 
-  public setWallMode(mode: WallMode): void {
-    this.croft.wallMode = mode;
-  }
+  public setWallMode(mode: WallMode): void { this.croft.wallMode = mode; }
 
   public applyTimeOfDay(t: number): void {
     this.timeOfDay = THREE.MathUtils.clamp(t, 0, 1);
     type Key = {
-      t: number; top: string; mid: string; hor: string; sunCol: string; sunInt: number;
-      hemiSky: string; hemiGnd: string; hemiInt: number; fogCol: string; sunAz: number; sunEl: number; exp: number;
+      t: number; top: string; mid: string; hor: string; cloud: string; sunCol: string; sunInt: number;
+      hemiSky: string; hemiGnd: string; hemiInt: number; fogCol: string; sunAz: number; sunEl: number; exp: number; envInt: number;
     };
     const keys: Key[] = [
-      { t: 0.0, top: "#243048", mid: "#706b82", hor: "#e6a78a", sunCol: "#ffbe8c", sunInt: 1.5, hemiSky: "#d8b4a8", hemiGnd: "#2a313a", hemiInt: 0.72, fogCol: "#6d6066", sunAz: -0.9, sunEl: 0.22, exp: 0.98 },
-      { t: 0.28, top: "#3a618c", mid: "#8ea8bd", hor: "#d8e0df", sunCol: "#fff4de", sunInt: 2.3, hemiSky: "#d2e5f5", hemiGnd: "#3e4a38", hemiInt: 1.05, fogCol: "#8fa2ad", sunAz: -0.2, sunEl: 0.76, exp: 1.04 },
-      { t: 0.56, top: "#2c394b", mid: "#8c7668", hor: "#f5bd7a", sunCol: "#ffd699", sunInt: 3.15, hemiSky: "#ffe0b4", hemiGnd: "#3e4644", hemiInt: 1.22, fogCol: "#8b7462", sunAz: 0.62, sunEl: 0.25, exp: 1.15 },
-      { t: 0.78, top: "#192338", mid: "#5c435a", hor: "#d87e55", sunCol: "#ff9254", sunInt: 1.55, hemiSky: "#b88480", hemiGnd: "#232833", hemiInt: 0.68, fogCol: "#48394a", sunAz: 1.08, sunEl: 0.14, exp: 1.02 },
-      { t: 1.0, top: "#0b1120", mid: "#172236", hor: "#27354a", sunCol: "#9cb8e8", sunInt: 0.55, hemiSky: "#4c6282", hemiGnd: "#12171e", hemiInt: 0.38, fogCol: "#141d2b", sunAz: 1.45, sunEl: 0.42, exp: 0.86 },
+      { t: 0.0, top: "#2d3c56", mid: "#857a8e", hor: "#f0b698", cloud: "#625b70", sunCol: "#ffca96", sunInt: 2.1, hemiSky: "#e6c8bc", hemiGnd: "#3c4440", hemiInt: 0.95, fogCol: "#968582", sunAz: -0.75, sunEl: 0.24, exp: 1.08, envInt: 0.62 },
+      { t: 0.28, top: "#426f9e", mid: "#9cb6cb", hor: "#e6ecec", cloud: "#c5d2dc", sunCol: "#fff6e2", sunInt: 3.1, hemiSky: "#dff0ff", hemiGnd: "#4e5c42", hemiInt: 1.35, fogCol: "#a8bcc8", sunAz: -0.15, sunEl: 0.72, exp: 1.12, envInt: 0.85 },
+      { t: 0.56, top: "#384658", mid: "#9c8778", hor: "#f8cfa0", cloud: "#505a68", sunCol: "#ffe0a8", sunInt: 3.45, hemiSky: "#dce8f8", hemiGnd: "#4d543c", hemiInt: 1.25, fogCol: "#bfa58a", sunAz: 0.45, sunEl: 0.26, exp: 1.22, envInt: 0.74 },
+      { t: 0.78, top: "#1e2a42", mid: "#6c4e64", hor: "#e68e5e", cloud: "#3b354a", sunCol: "#ff9d5c", sunInt: 1.75, hemiSky: "#c89690", hemiGnd: "#2a3038", hemiInt: 0.76, fogCol: "#634c59", sunAz: 0.82, sunEl: 0.14, exp: 1.06, envInt: 0.48 },
+      { t: 1.0, top: "#0d1526", mid: "#1d2b44", hor: "#344662", cloud: "#1a2438", sunCol: "#a8c4f0", sunInt: 0.7, hemiSky: "#5a7498", hemiGnd: "#161c24", hemiInt: 0.48, fogCol: "#1e2a3d", sunAz: 1.15, sunEl: 0.38, exp: 0.94, envInt: 0.3 },
     ];
-    let a = keys[0];
-    let b = keys[keys.length - 1];
+    let a = keys[0]; let b = keys[keys.length - 1];
     for (let i = 0; i < keys.length - 1; i++) {
       if (this.timeOfDay >= keys[i].t && this.timeOfDay <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; break; }
     }
@@ -691,6 +756,7 @@ export class HouseholdScene {
     this.skyMat.uniforms.uTopColor.value.copy(lerpCol(a.top, b.top));
     this.skyMat.uniforms.uMidColor.value.copy(lerpCol(a.mid, b.mid));
     this.skyMat.uniforms.uHorizonColor.value.copy(lerpCol(a.hor, b.hor));
+    this.skyMat.uniforms.uCloudTint.value.copy(lerpCol(a.cloud, b.cloud));
     this.skyMat.uniforms.uSunColor.value.copy(lerpCol(a.sunCol, b.sunCol));
     const az = THREE.MathUtils.lerp(a.sunAz, b.sunAz, f);
     const el = THREE.MathUtils.lerp(a.sunEl, b.sunEl, f);
@@ -704,15 +770,14 @@ export class HouseholdScene {
     this.hemiLight.intensity = THREE.MathUtils.lerp(a.hemiInt, b.hemiInt, f);
     this.fog.color.copy(lerpCol(a.fogCol, b.fogCol));
     this.renderer.toneMappingExposure = THREE.MathUtils.lerp(a.exp, b.exp, f);
+    (this.scene as any).environmentIntensity = THREE.MathUtils.lerp(a.envInt, b.envInt, f);
   }
 
   public applyTimelineYear(year: number): void {
     if (year <= 1841) {
-      const f = THREE.MathUtils.clamp((year - 1790) / (1841 - 1790), 0, 1);
-      this.applyTimeOfDay(THREE.MathUtils.lerp(0.18, 0.56, f));
+      this.applyTimeOfDay(THREE.MathUtils.lerp(0.22, 0.56, THREE.MathUtils.clamp((year - 1790) / (1841 - 1790), 0, 1)));
     } else {
-      const f = THREE.MathUtils.clamp((year - 1841) / (1940 - 1841), 0, 1);
-      this.applyTimeOfDay(THREE.MathUtils.lerp(0.56, 0.9, f));
+      this.applyTimeOfDay(THREE.MathUtils.lerp(0.56, 0.88, THREE.MathUtils.clamp((year - 1841) / (1940 - 1841), 0, 1)));
     }
   }
 
@@ -733,12 +798,9 @@ export class HouseholdScene {
     const clampedX = THREE.MathUtils.clamp(x, -12, 12);
     const clampedZ = THREE.MathUtils.clamp(z, -9, 11);
     ch.waypoints = this.buildPathWaypoints(ch.root.position.x, ch.root.position.z, clampedX, clampedZ);
-    ch.isManualWalk = true;
-    ch.taskTimer = 5.5;
-    ch.activityText = "Walking to selected spot";
+    ch.isManualWalk = true; ch.taskTimer = 5.5; ch.activityText = "Walking to selected spot";
     this.destRipple.position.set(clampedX, this.getGroundY(clampedX, clampedZ) + 0.08, clampedZ);
-    this.destRipple.visible = true;
-    this.destRippleAge = 0;
+    this.destRipple.visible = true; this.destRippleAge = 0;
     this.callbacks.onGroundWalkCommand(ch, clampedX, clampedZ);
     this.callbacks.onCharacterActivity(ch);
   }
@@ -746,14 +808,10 @@ export class HouseholdScene {
   public applyImportedHousehold(people: HouseholdPerson[]): void {
     if (people.length === 0) return;
     const first = people[0];
-    const second =
-      (first.spouses && first.spouses.length > 0 ? people.find((p) => p.id === first.spouses![0]) : null) ||
-      people[1] ||
-      first;
+    const second = (first.spouses?.length ? people.find((p) => p.id === first.spouses![0]) : null) || people[1] || first;
     const pair = [first, second];
     for (let i = 0; i < Math.min(2, this.characters.length); i++) {
-      const ch = this.characters[i];
-      const p = pair[i];
+      const ch = this.characters[i]; const p = pair[i];
       ch.person = p;
       ch.roleLabel = p.occupation || (p.places[0] && p.places[0] !== "Unknown" ? p.places[0] : "Imported GEDCOM");
       ch.spokenLine = p.story || p.name + " — imported from local GEDCOM file.";
@@ -762,32 +820,20 @@ export class HouseholdScene {
     this.callbacks.onSelectCharacter(this.getSelectedCharacter());
   }
 
-  private isInsideCroft(x: number, z: number): boolean {
-    return Math.abs(x) < 3.45 && Math.abs(z) < 2.25;
-  }
+  private isInsideCroft(x: number, z: number): boolean { return Math.abs(x) < 3.45 && Math.abs(z) < 2.25; }
 
   private buildPathWaypoints(sx: number, sz: number, tx: number, tz: number): Array<[number, number]> {
-    const startIn = this.isInsideCroft(sx, sz);
-    const endIn = this.isInsideCroft(tx, tz);
-    if (startIn !== endIn) {
-      return startIn ? [[1.45, 1.8], [1.45, 3.0], [tx, tz]] : [[1.45, 3.0], [1.45, 1.8], [tx, tz]];
-    }
+    const startIn = this.isInsideCroft(sx, sz); const endIn = this.isInsideCroft(tx, tz);
+    if (startIn !== endIn) return startIn ? [[1.45, 1.8], [1.45, 3.0], [tx, tz]] : [[1.45, 3.0], [1.45, 1.8], [tx, tz]];
     return [[tx, tz]];
   }
 
   public handleTap(ev: TapEvent): void {
     this.raycaster.setFromCamera(new THREE.Vector2(ev.ndcX, ev.ndcY), this.camera);
-    const hitboxes = this.characters.map((c) => c.hitbox);
-    const charHits = this.raycaster.intersectObjects(hitboxes, false);
-    if (charHits.length > 0) {
-      const charId = charHits[0].object.userData.charId as string;
-      if (charId) { this.selectCharacter(charId); return; }
-    }
+    const charHits = this.raycaster.intersectObjects(this.characters.map((c) => c.hitbox), false);
+    if (charHits.length > 0 && charHits[0].object.userData.charId) { this.selectCharacter(charHits[0].object.userData.charId); return; }
     const groundHits = this.raycaster.intersectObject(this.groundMesh, false);
-    if (groundHits.length > 0) {
-      const pt = groundHits[0].point;
-      this.commandWalkTo(pt.x, pt.z);
-    }
+    if (groundHits.length > 0) this.commandWalkTo(groundHits[0].point.x, groundHits[0].point.z);
   }
 
   private setCharAnim(ch: HouseholdCharacter, anim: "idle" | "walk"): void {
@@ -796,13 +842,13 @@ export class HouseholdScene {
     if (!ch.idleAction || !ch.walkAction) return;
     const from = anim === "walk" ? ch.idleAction : ch.walkAction;
     const to = anim === "walk" ? ch.walkAction : ch.idleAction;
-    to.reset().fadeIn(0.22).play();
-    from.fadeOut(0.22);
+    to.reset().fadeIn(0.22).play(); from.fadeOut(0.22);
   }
 
   public step(dt: number): void {
     const safeDt = Math.min(Math.max(dt, 0.001), 0.1);
     this.elapsed += safeDt;
+    this.skyMat.uniforms.uTime.value = this.elapsed;
     this.dioramaCam.update(safeDt, this.camera);
     this.croft.update(safeDt, this.elapsed, this.camera.position);
     this.animals.update(safeDt, this.elapsed, (x, z) => this.getGroundY(x, z));
@@ -812,16 +858,14 @@ export class HouseholdScene {
       if (ch.mixer) ch.mixer.update(safeDt);
       if (ch.waypoints.length > 0) {
         const [wx, wz] = ch.waypoints[0];
-        const dx = wx - ch.root.position.x;
-        const dz = wz - ch.root.position.z;
+        const dx = wx - ch.root.position.x; const dz = wz - ch.root.position.z;
         const dist = Math.hypot(dx, dz);
         if (dist > 0.14) {
-          const move = Math.min(dist, 1.65 * safeDt);
+          const move = Math.min(dist, 1.72 * safeDt);
           ch.root.position.x += (dx / dist) * move;
           ch.root.position.z += (dz / dist) * move;
           ch.root.position.y = this.getGroundY(ch.root.position.x, ch.root.position.z);
-          const targetYaw = Math.atan2(dx, dz);
-          let diff = targetYaw - ch.facingYaw;
+          let diff = Math.atan2(dx, dz) - ch.facingYaw;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           ch.facingYaw += diff * Math.min(1, safeDt * 8);
@@ -839,8 +883,7 @@ export class HouseholdScene {
         this.setCharAnim(ch, "idle");
         const task = ch.tasks[ch.taskIdx];
         if (!ch.isManualWalk && task.faceX !== undefined && task.faceZ !== undefined) {
-          const targetYaw = Math.atan2(task.faceX - ch.root.position.x, task.faceZ - ch.root.position.z);
-          let diff = targetYaw - ch.facingYaw;
+          let diff = Math.atan2(task.faceX - ch.root.position.x, task.faceZ - ch.root.position.z) - ch.facingYaw;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           ch.facingYaw += diff * Math.min(1, safeDt * 5);
@@ -867,63 +910,44 @@ export class HouseholdScene {
     this.croft.isWheelSpinning = wheelSpinning;
 
     const sel = this.getSelectedCharacter();
-    this.selectionRing.position.set(sel.root.position.x, sel.root.position.y + 0.07, sel.root.position.z);
-    const pulse = 1 + Math.sin(this.elapsed * 3.6) * 0.06;
-    this.selectionRing.scale.set(pulse, pulse, 1);
+    this.selectionGroup.position.set(sel.root.position.x, sel.root.position.y + 0.07, sel.root.position.z);
+    const pulse = 1 + Math.sin(this.elapsed * 3.4) * 0.05;
+    this.selectionGroup.scale.set(pulse, 1, pulse);
 
     if (this.destRipple.visible) {
       this.destRippleAge += safeDt;
       const t = this.destRippleAge / 1.1;
       if (t >= 1) this.destRipple.visible = false;
-      else {
-        const s = 0.7 + t * 1.9;
-        this.destRipple.scale.set(s, s, 1);
-        (this.destRipple.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.85;
-      }
+      else { const s = 0.7 + t * 1.9; this.destRipple.scale.set(s, s, 1); (this.destRipple.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.85; }
     }
 
-    for (const m of this.mistSprites) {
-      m.sprite.position.x = m.baseX + Math.sin(this.elapsed * m.speed + m.phase) * 2.4;
-    }
-    (this.waterMesh.material as THREE.MeshStandardMaterial).roughness = 0.16 + Math.sin(this.elapsed * 1.9) * 0.04;
+    for (const m of this.mistSprites) m.sprite.position.x = m.baseX + Math.sin(this.elapsed * m.speed + m.phase) * 2.2;
+    (this.waterMesh.material as THREE.MeshStandardMaterial).roughness = 0.13 + Math.sin(this.elapsed * 1.8) * 0.03;
     this.renderer.render(this.scene, this.camera);
   }
 
   public getPerfStats(): ScenePerfStats {
     return {
-      calls: this.renderer.info.render.calls,
-      triangles: this.renderer.info.render.triangles,
-      geometries: this.renderer.info.memory.geometries,
-      textures: this.renderer.info.memory.textures,
-      dpr: this.renderer.getPixelRatio(),
-      width: this.renderer.domElement.width,
-      height: this.renderer.domElement.height,
+      calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles,
+      geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures,
+      dpr: this.renderer.getPixelRatio(), width: this.renderer.domElement.width, height: this.renderer.domElement.height,
     };
   }
 
   private startLoop(): void {
     this.lastTs = performance.now();
-    const tick = (now: number) => {
-      this.rafId = requestAnimationFrame(tick);
-      const dt = (now - this.lastTs) / 1000;
-      this.lastTs = now;
-      this.step(dt);
-    };
+    const tick = (now: number) => { this.rafId = requestAnimationFrame(tick); const dt = (now - this.lastTs) / 1000; this.lastTs = now; this.step(dt); };
     this.rafId = requestAnimationFrame(tick);
   }
 
   private handleResize = (): void => {
-    const w = this.container.clientWidth || window.innerWidth;
-    const h = this.container.clientHeight || window.innerHeight;
-    this.camera.aspect = w / Math.max(1, h);
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
+    const w = this.container.clientWidth || window.innerWidth; const h = this.container.clientHeight || window.innerHeight;
+    this.camera.aspect = w / Math.max(1, h); this.camera.updateProjectionMatrix(); this.renderer.setSize(w, h);
   };
 
   public dispose(): void {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener("resize", this.handleResize);
-    this.dioramaCam.detach();
-    this.renderer.dispose();
+    this.dioramaCam.detach(); this.renderer.dispose();
   }
 }

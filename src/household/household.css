@@ -28,7 +28,7 @@ html, body {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10, 13, 18, 0.42) 0%, rgba(10, 13, 18, 0) 18%, rgba(10, 13, 18, 0) 80%, rgba(10, 13, 18, 0.56) 100%),
+    linear-gradient(180deg, rgba(14, 16, 22, 0.28) 0%, rgba(14, 16, 22, 0) 15%, rgba(14, 16, 22, 0) 82%, rgba(14, 16, 22, 0.44) 100%),
     radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(8, 10, 14, 0.36) 100%);
   z-index: 2;
 }
@@ -567,3 +567,7 @@ html, body {
 #hint-toast.hidden {
   opacity: 0;
 }
+
+.dock-btn svg { width: 19px; height: 19px; color: #e8c98a; }
+.dock-btn.active svg { color: #fff2cc; }
+.crest-stem { width: 1px; height: 8px; background: rgba(236, 204, 146, 0.55); margin-top: 2px; }

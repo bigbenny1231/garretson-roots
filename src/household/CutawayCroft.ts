@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export type WallMode = "auto" | "down" | "up";
 
@@ -19,9 +20,9 @@ function loadPbrTex(
     return t;
   };
   return {
-    map: prep(`${baseUrl}${name}_diff.jpg`, true),
-    normalMap: prep(`${baseUrl}${name}_nor.jpg`, false),
-    roughnessMap: prep(`${baseUrl}${name}_rough.jpg`, false),
+    map: prep(baseUrl + name + "_diff.jpg", true),
+    normalMap: prep(baseUrl + name + "_nor.jpg", false),
+    roughnessMap: prep(baseUrl + name + "_rough.jpg", false),
   };
 }
 
@@ -30,23 +31,19 @@ function makeTartanTexture(): THREE.CanvasTexture {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#5c1b18";
+  ctx.fillStyle = "#7a221d";
   ctx.fillRect(0, 0, 256, 256);
-
-  // Dark forest green bands
-  ctx.fillStyle = "rgba(24, 58, 38, 0.78)";
+  ctx.fillStyle = "rgba(26, 72, 46, 0.8)";
   for (let i = 0; i < 256; i += 64) {
     ctx.fillRect(i, 0, 24, 256);
     ctx.fillRect(0, i, 256, 24);
   }
-  // Charcoal overchecks
-  ctx.fillStyle = "rgba(18, 20, 24, 0.65)";
+  ctx.fillStyle = "rgba(18, 20, 24, 0.6)";
   for (let i = 28; i < 256; i += 64) {
     ctx.fillRect(i, 0, 8, 256);
     ctx.fillRect(0, i, 256, 8);
   }
-  // Ochre/gold thin stripes
-  ctx.fillStyle = "rgba(218, 168, 72, 0.85)";
+  ctx.fillStyle = "rgba(232, 182, 82, 0.88)";
   for (let i = 10; i < 256; i += 64) {
     ctx.fillRect(i, 0, 3, 256);
     ctx.fillRect(0, i, 256, 3);
@@ -56,6 +53,26 @@ function makeTartanTexture(): THREE.CanvasTexture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeThatchFringeTex(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.clearRect(0, 0, 256, 128);
+  for (let i = 0; i < 160; i++) {
+    const x = (i / 160) * 256;
+    const len = 54 + ((i * 37) % 62);
+    const w = 2.5 + (i % 3);
+    ctx.fillStyle = i % 3 === 0 ? "#8a6f45" : i % 3 === 1 ? "#6e5634" : "#a38758";
+    ctx.fillRect(x, 0, w, len);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.set(5, 1);
   return tex;
 }
 
@@ -77,7 +94,7 @@ function makeSoftCircleTex(inner: string, mid: string, outer: string): THREE.Can
 
 interface WallPiece {
   group: THREE.Group;
-  normal: THREE.Vector3; // outward normal in world XZ
+  normal: THREE.Vector3;
   currentScaleY: number;
 }
 
@@ -93,78 +110,94 @@ export class CutawayCroft {
   public readonly group = new THREE.Group();
   public wallMode: WallMode = "auto";
   public readonly hearthLight: THREE.PointLight;
-  public readonly spinningWheelMesh: THREE.Group;
+  public readonly spinningWheelPivot = new THREE.Group();
   public isWheelSpinning = false;
 
   private walls: WallPiece[] = [];
   private roofSouthGroup = new THREE.Group();
   private roofNorthGroup = new THREE.Group();
-  private roofSouthOpen = 1; // 1 = hidden/cutaway, 0 = full
+  private roofSouthOpen = 1;
   private roofNorthOpen = 0;
   private flames: THREE.Mesh[] = [];
   private smokePuffs: SmokePuff[] = [];
   private emberMat: THREE.MeshStandardMaterial;
+  private mediaBase: string;
+  private tableAnchor = new THREE.Group();
 
-  // Dimensions of the Kilmartin Highland blackhouse
   private readonly W = 7.4;
   private readonly D = 5.0;
   private readonly H = 2.35;
-  private readonly T = 0.54; // thick dry-stone rubble walls
+  private readonly T = 0.54;
 
   constructor(mediaBase = "../media/") {
+    this.mediaBase = mediaBase;
     this.group.name = "KilmartinCutawayCroft";
     const loader = new THREE.TextureLoader();
-    const texBase = `${mediaBase}textures/`;
+    const texBase = mediaBase + "textures/";
 
     const stone = loadPbrTex(loader, texBase, "castle_wall_slates", 2.4, 1.1);
-    const thatch = loadPbrTex(loader, texBase, "reed_roof_04", 3.2, 2.2);
+    const thatch = loadPbrTex(loader, texBase, "reed_roof_04", 3.6, 2.4);
     const planks = loadPbrTex(loader, texBase, "brown_planks_03", 2, 2);
     const cobble = loadPbrTex(loader, texBase, "dry_river_pebbles", 3.5, 2.5);
 
     const stoneMat = new THREE.MeshStandardMaterial({
       map: stone.map,
       normalMap: stone.normalMap,
-      normalScale: new THREE.Vector2(1.1, 1.1),
+      normalScale: new THREE.Vector2(1.15, 1.15),
       roughnessMap: stone.roughnessMap,
-      roughness: 0.92,
-      color: new THREE.Color("#9e9a92"),
+      roughness: 0.9,
+      envMapIntensity: 0.85,
+      color: new THREE.Color("#beb8ad"),
     });
 
     const stoneCapMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#5c5a54"),
-      roughness: 0.95,
+      color: new THREE.Color("#6e725e"), // mossy top cap
+      roughness: 0.94,
+      envMapIntensity: 0.7,
     });
 
     const thatchMat = new THREE.MeshStandardMaterial({
       map: thatch.map,
       normalMap: thatch.normalMap,
-      normalScale: new THREE.Vector2(1.25, 1.25),
+      normalScale: new THREE.Vector2(1.35, 1.35),
       roughnessMap: thatch.roughnessMap,
+      roughness: 0.94,
+      envMapIntensity: 0.75,
+      color: new THREE.Color("#b09464"),
+    });
+
+    const fringeMat = new THREE.MeshStandardMaterial({
+      map: makeThatchFringeTex(),
+      alphaTest: 0.35,
+      side: THREE.DoubleSide,
       roughness: 0.95,
-      color: new THREE.Color("#8b734e"),
+      envMapIntensity: 0.7,
     });
 
     const woodMat = new THREE.MeshStandardMaterial({
       map: planks.map,
       normalMap: planks.normalMap,
       roughnessMap: planks.roughnessMap,
-      roughness: 0.84,
-      color: new THREE.Color("#9b734c"),
+      roughness: 0.82,
+      envMapIntensity: 0.8,
+      color: new THREE.Color("#b48658"),
     });
 
     const darkWoodMat = new THREE.MeshStandardMaterial({
       map: planks.map,
-      roughness: 0.88,
-      color: new THREE.Color("#5a3f28"),
+      roughness: 0.86,
+      envMapIntensity: 0.75,
+      color: new THREE.Color("#6f4f34"),
     });
 
     const ironMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#252426"),
-      roughness: 0.58,
-      metalness: 0.72,
+      color: new THREE.Color("#2a292d"),
+      roughness: 0.52,
+      metalness: 0.76,
+      envMapIntensity: 1.0,
     });
 
-    // 1. Cobblestone floor with baked ambient occlusion darkening around walls
+    // 1. Cobblestone floor with warm baked hearth glow & corner AO
     const floorGeo = new THREE.PlaneGeometry(this.W - 0.3, this.D - 0.3, 12, 10);
     floorGeo.rotateX(-Math.PI / 2);
     const posAttr = floorGeo.attributes.position;
@@ -172,43 +205,40 @@ export class CutawayCroft {
     for (let i = 0; i < posAttr.count; i++) {
       const fx = posAttr.getX(i);
       const fz = posAttr.getZ(i);
-      const edgeDistX = (this.W * 0.5 - 0.25) - Math.abs(fx);
-      const edgeDistZ = (this.D * 0.5 - 0.25) - Math.abs(fz);
-      const edgeAO = THREE.MathUtils.clamp(Math.min(edgeDistX, edgeDistZ) / 1.15, 0.42, 1.0);
-      // Warm glow near central hearth
+      const edgeDistX = this.W * 0.5 - 0.25 - Math.abs(fx);
+      const edgeDistZ = this.D * 0.5 - 0.25 - Math.abs(fz);
+      const edgeAO = THREE.MathUtils.clamp(Math.min(edgeDistX, edgeDistZ) / 1.05, 0.5, 1.0);
       const hearthDist = Math.hypot(fx - 0.25, fz - 0.15);
-      const hearthWarm = THREE.MathUtils.clamp(1.18 - hearthDist * 0.12, 0.82, 1.18);
+      const hearthWarm = THREE.MathUtils.clamp(1.24 - hearthDist * 0.11, 0.88, 1.24);
       colors[i * 3] = edgeAO * hearthWarm;
-      colors[i * 3 + 1] = edgeAO * (0.94 + (hearthWarm - 0.9) * 0.45);
-      colors[i * 3 + 2] = edgeAO * 0.86;
+      colors[i * 3 + 1] = edgeAO * (0.96 + (hearthWarm - 0.9) * 0.45);
+      colors[i * 3 + 2] = edgeAO * 0.9;
     }
     floorGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: cobble.map,
-      normalMap: cobble.normalMap,
-      roughnessMap: cobble.roughnessMap,
-      roughness: 0.9,
-      vertexColors: true,
-      color: new THREE.Color("#8d8376"),
-    });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
+    const floor = new THREE.Mesh(
+      floorGeo,
+      new THREE.MeshStandardMaterial({
+        map: cobble.map,
+        normalMap: cobble.normalMap,
+        roughnessMap: cobble.roughnessMap,
+        roughness: 0.88,
+        vertexColors: true,
+        envMapIntensity: 0.85,
+        color: new THREE.Color("#a89c8e"),
+      })
+    );
     floor.position.y = 0.04;
     floor.receiveShadow = true;
     this.group.add(floor);
 
-    // Low stone foundation plinth
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(this.W + 0.3, 0.22, this.D + 0.3), stoneMat);
     plinth.position.y = -0.06;
     plinth.receiveShadow = true;
     this.group.add(plinth);
 
-    // 2. Four directional walls (each anchored at y=0 so scale.y drops cleanly into a stub!)
-    const addWall = (
-      name: string,
-      normal: THREE.Vector3,
-      build: (g: THREE.Group) => void
-    ) => {
+    // 2. Four directional walls
+    const addWall = (name: string, normal: THREE.Vector3, build: (g: THREE.Group) => void) => {
       const g = new THREE.Group();
       g.name = name;
       build(g);
@@ -219,7 +249,6 @@ export class CutawayCroft {
     const halfW = this.W * 0.5;
     const halfD = this.D * 0.5;
 
-    // North wall (-Z, back wall)
     addWall("WallNorth", new THREE.Vector3(0, 0, -1), (g) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(this.W, this.H, this.T), stoneMat);
       m.position.set(0, this.H * 0.5, -halfD + this.T * 0.5);
@@ -231,27 +260,22 @@ export class CutawayCroft {
       g.add(cap);
     });
 
-    // South wall (+Z, front wall with doorway opening on the right-center x=1.55)
     addWall("WallSouth", new THREE.Vector3(0, 0, 1), (g) => {
-      // Left segment (-3.7 to +0.85 -> width 4.55)
       const left = new THREE.Mesh(new THREE.BoxGeometry(4.55, this.H, this.T), stoneMat);
       left.position.set(-1.425, this.H * 0.5, halfD - this.T * 0.5);
       left.castShadow = true;
       left.receiveShadow = true;
       g.add(left);
-      // Right segment (+2.05 to +3.7 -> width 1.65)
       const right = new THREE.Mesh(new THREE.BoxGeometry(1.65, this.H, this.T), stoneMat);
       right.position.set(2.875, this.H * 0.5, halfD - this.T * 0.5);
       right.castShadow = true;
       right.receiveShadow = true;
       g.add(right);
-      // Timber lintel above doorway
       const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.42, this.T + 0.04), darkWoodMat);
       lintel.name = "DoorLintel";
       lintel.position.set(1.45, this.H - 0.21, halfD - this.T * 0.5);
       lintel.castShadow = true;
       g.add(lintel);
-      // Door jambs
       for (const jx of [0.88, 2.02]) {
         const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.11, this.H - 0.4, this.T + 0.06), darkWoodMat);
         jamb.position.set(jx, (this.H - 0.4) * 0.5, halfD - this.T * 0.5);
@@ -259,7 +283,6 @@ export class CutawayCroft {
       }
     });
 
-    // West wall (-X, left gable wall)
     addWall("WallWest", new THREE.Vector3(-1, 0, 0), (g) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(this.T, this.H, this.D - this.T * 1.9), stoneMat);
       m.position.set(-halfW + this.T * 0.5, this.H * 0.5, 0);
@@ -268,7 +291,6 @@ export class CutawayCroft {
       g.add(m);
     });
 
-    // East wall (+X, right gable wall with small deep-set window)
     addWall("WallEast", new THREE.Vector3(1, 0, 0), (g) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(this.T, this.H, this.D - this.T * 1.9), stoneMat);
       m.position.set(halfW - this.T * 0.5, this.H * 0.5, 0);
@@ -277,45 +299,68 @@ export class CutawayCroft {
       g.add(m);
     });
 
-    // Low mossy courtyard kerb outside front-left (matching concept art!)
-    const kerb1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.52, 0.46), stoneMat);
-    kerb1.position.set(-1.7, 0.24, halfD + 1.15);
-    kerb1.castShadow = true;
-    kerb1.receiveShadow = true;
-    this.group.add(kerb1);
-    const kerb2 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 1.5), stoneMat);
-    kerb2.position.set(-3.45, 0.24, halfD + 0.55);
-    kerb2.castShadow = true;
-    kerb2.receiveShadow = true;
-    this.group.add(kerb2);
+    // Low mossy dry-stone courtyard kerb (built with rounded moss-capped stones, not sharp boxes!)
+    const mossMat = new THREE.MeshStandardMaterial({ color: "#5f703c", roughness: 0.94, envMapIntensity: 0.7 });
+    for (let i = 0; i < 8; i++) {
+      const kx = -3.35 + i * 0.48;
+      const kz = halfD + 1.12 + (i % 2) * 0.06;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 + (i % 3) * 0.04, 1), stoneMat);
+      st.scale.set(1.15, 0.75, 0.95);
+      st.position.set(kx, 0.22, kz);
+      st.rotation.set(0.1 * i, i * 0.7, 0);
+      st.castShadow = true;
+      st.receiveShadow = true;
+      this.group.add(st);
+      if (i % 2 === 0) {
+        const moss = new THREE.Mesh(new THREE.SphereGeometry(0.19, 7, 5), mossMat);
+        moss.scale.set(1.2, 0.45, 1.0);
+        moss.position.set(kx, 0.42, kz);
+        this.group.add(moss);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const kz = halfD + 0.05 + i * 0.36;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), stoneMat);
+      st.scale.set(0.95, 0.78, 1.15);
+      st.position.set(-3.45, 0.22, kz);
+      st.castShadow = true;
+      this.group.add(st);
+    }
 
-    // 3. Pitched Thatched Roof split into North (-Z) and South (+Z) halves for authentic cutaway!
-    const slopeLen = 3.45;
-    const roofAngle = 0.62; // ~35.5 deg Highland thatch pitch
-    const ridgeY = this.H + Math.sin(roofAngle) * (slopeLen * 0.5) + 0.72;
+    // 3. Pitched Thatched Roof with ragged overhanging thatch eaves!
+    const slopeLen = 3.55;
+    const roofAngle = 0.62;
+    const ridgeY = this.H + Math.sin(roofAngle) * (slopeLen * 0.5) + 0.74;
 
-    // Back roof half (-Z)
-    const backSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.05, 0.44, slopeLen), thatchMat);
-    backSlope.position.set(0, this.H + 0.85, -1.35);
+    const backSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.15, 0.46, slopeLen), thatchMat);
+    backSlope.position.set(0, this.H + 0.86, -1.35);
     backSlope.rotation.x = -roofAngle;
     backSlope.castShadow = true;
     backSlope.receiveShadow = true;
     this.roofNorthGroup.add(backSlope);
 
-    // Back timber rafters visible from cutaway inside!
+    // Overhanging ragged thatch fringe on back eave & ridge
+    const backFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.2, 0.65), fringeMat);
+    backFringe.position.set(0, this.H - 0.12, -2.92);
+    backFringe.rotation.x = -0.35;
+    this.roofNorthGroup.add(backFringe);
+
+    const ridgeFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.1, 0.52), fringeMat);
+    ridgeFringe.position.set(0, ridgeY - 0.15, 0.12);
+    ridgeFringe.rotation.x = 0.25;
+    this.roofNorthGroup.add(ridgeFringe);
+
     for (let rx = -3.0; rx <= 3.0; rx += 1.2) {
       const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, slopeLen - 0.35), darkWoodMat);
       rafter.position.set(rx, this.H + 0.65, -1.25);
       rafter.rotation.x = -roofAngle;
       this.roofNorthGroup.add(rafter);
     }
-    // Ridgepole
-    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, this.W + 0.9, 8), thatchMat);
+    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, this.W + 1.0, 8), thatchMat);
     ridge.rotation.z = Math.PI / 2;
     ridge.position.set(0, ridgeY - 0.05, 0);
     this.roofNorthGroup.add(ridge);
 
-    // Gable end triangles attached to North roof group so back cutaway frames nicely
     const gableShape = new THREE.Shape();
     gableShape.moveTo(-halfD + 0.15, 0);
     gableShape.lineTo(halfD - 0.15, 0);
@@ -327,20 +372,22 @@ export class CutawayCroft {
     westGable.position.set(-halfW + 0.03, this.H - 0.05, 0);
     westGable.castShadow = true;
     this.roofNorthGroup.add(westGable);
-
     const eastGable = new THREE.Mesh(gableGeo, stoneMat);
     eastGable.position.set(halfW - this.T * 0.93, this.H - 0.05, 0);
     eastGable.castShadow = true;
     this.roofNorthGroup.add(eastGable);
     this.group.add(this.roofNorthGroup);
 
-    // Front roof half (+Z) — drops/hides cleanly in cutaway mode!
-    const frontSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.05, 0.44, slopeLen), thatchMat);
-    frontSlope.position.set(0, this.H + 0.85, 1.35);
+    const frontSlope = new THREE.Mesh(new THREE.BoxGeometry(this.W + 1.15, 0.46, slopeLen), thatchMat);
+    frontSlope.position.set(0, this.H + 0.86, 1.35);
     frontSlope.rotation.x = roofAngle;
     frontSlope.castShadow = true;
     frontSlope.receiveShadow = true;
     this.roofSouthGroup.add(frontSlope);
+    const frontFringe = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 1.2, 0.65), fringeMat);
+    frontFringe.position.set(0, this.H - 0.12, 2.92);
+    frontFringe.rotation.x = 0.35;
+    this.roofSouthGroup.add(frontFringe);
     for (let rx = -3.0; rx <= 3.0; rx += 1.2) {
       const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, slopeLen - 0.35), darkWoodMat);
       rafter.position.set(rx, this.H + 0.65, 1.25);
@@ -354,7 +401,7 @@ export class CutawayCroft {
     const hearthZ = 0.15;
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * Math.PI * 2;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + (i % 3) * 0.03, 0), stoneMat);
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + (i % 3) * 0.03, 1), stoneMat);
       st.scale.set(1.2, 0.65, 1.0);
       st.position.set(hearthX + Math.cos(a) * 0.56, 0.12, hearthZ + Math.sin(a) * 0.52);
       st.rotation.y = a;
@@ -362,15 +409,14 @@ export class CutawayCroft {
     }
     this.emberMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#2a1208"),
-      emissive: new THREE.Color("#ff5a14"),
-      emissiveIntensity: 2.2,
+      emissive: new THREE.Color("#ff6218"),
+      emissiveIntensity: 2.5,
       roughness: 0.9,
     });
     const embers = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 12), this.emberMat);
     embers.position.set(hearthX, 0.1, hearthZ);
     this.group.add(embers);
 
-    // Peat logs on fire
     for (let i = 0; i < 4; i++) {
       const log = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.12), darkWoodMat);
       log.position.set(hearthX + (i - 1.5) * 0.08, 0.18, hearthZ + (i % 2 === 0 ? 0.06 : -0.06));
@@ -378,12 +424,7 @@ export class CutawayCroft {
       this.group.add(log);
     }
 
-    // Multi-plane flame sprites
-    const flameTex = makeSoftCircleTex(
-      "rgba(255, 250, 210, 1.0)",
-      "rgba(255, 140, 32, 0.85)",
-      "rgba(220, 48, 8, 0.0)"
-    );
+    const flameTex = makeSoftCircleTex("rgba(255, 252, 220, 1.0)", "rgba(255, 148, 36, 0.88)", "rgba(220, 48, 8, 0.0)");
     const flameMat = new THREE.MeshBasicMaterial({
       map: flameTex,
       transparent: true,
@@ -392,52 +433,40 @@ export class CutawayCroft {
       side: THREE.DoubleSide,
     });
     for (let i = 0; i < 4; i++) {
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.58 - i * 0.06, 0.82 - i * 0.08), flameMat);
-      fl.position.set(hearthX + (i - 1.5) * 0.07, 0.48, hearthZ + (i % 2 === 0 ? 0.04 : -0.04));
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.62 - i * 0.06, 0.88 - i * 0.08), flameMat);
+      fl.position.set(hearthX + (i - 1.5) * 0.07, 0.5, hearthZ + (i % 2 === 0 ? 0.04 : -0.04));
       fl.rotation.y = (i * Math.PI) / 4;
       this.group.add(fl);
       this.flames.push(fl);
     }
 
-    // Iron cauldron beside hearth
-    const cauldron = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), ironMat);
-    cauldron.scale.set(1, 0.85, 1);
-    cauldron.position.set(hearthX + 0.62, 0.24, hearthZ + 0.42);
+    const cauldron = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), ironMat);
+    cauldron.scale.set(1, 0.86, 1);
+    cauldron.position.set(hearthX + 0.64, 0.24, hearthZ + 0.44);
     cauldron.castShadow = true;
     this.group.add(cauldron);
 
-    // Warm hearth PointLight (non-shadow-casting for mobile perf!)
-    this.hearthLight = new THREE.PointLight("#ff9842", 7.5, 9.5, 1.6);
-    this.hearthLight.position.set(hearthX, 1.05, hearthZ);
+    this.hearthLight = new THREE.PointLight("#ff9e48", 9.5, 11.0, 1.5);
+    this.hearthLight.position.set(hearthX, 1.12, hearthZ);
     this.group.add(this.hearthLight);
 
-    // Rising peat smoke puffs
-    const smokeTex = makeSoftCircleTex(
-      "rgba(224, 224, 226, 0.44)",
-      "rgba(186, 192, 198, 0.2)",
-      "rgba(160, 168, 174, 0.0)"
-    );
-    for (let i = 0; i < 7; i++) {
-      const mat = new THREE.SpriteMaterial({
-        map: smokeTex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.36,
-      });
-      const sp = new THREE.Sprite(mat);
+    const smokeTex = makeSoftCircleTex("rgba(235, 232, 228, 0.46)", "rgba(204, 206, 208, 0.22)", "rgba(180, 184, 188, 0.0)");
+    for (let i = 0; i < 8; i++) {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0.4 })
+      );
       sp.position.set(hearthX, 0.9 + i * 0.55, hearthZ);
       this.group.add(sp);
       this.smokePuffs.push({
         sprite: sp,
-        phase: i / 7,
+        phase: i / 8,
         speed: 0.16 + (i % 3) * 0.03,
-        driftX: (i % 2 === 0 ? 1 : -1) * 0.16,
-        driftZ: -0.12 - (i % 3) * 0.05,
+        driftX: (i % 2 === 0 ? 1 : -1) * 0.18,
+        driftZ: -0.14 - (i % 3) * 0.05,
       });
     }
 
-    // 5. INTERIOR FURNITURE (Period-accurate 1841 Argyll croft!)
-    // Box Bed with Highland tartan blanket (back-left)
+    // 5. INTERIOR FURNITURE
     const bedGroup = new THREE.Group();
     bedGroup.position.set(-2.05, 0.04, -1.25);
     const bedBase = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.52, 1.32), darkWoodMat);
@@ -447,13 +476,13 @@ export class CutawayCroft {
     bedGroup.add(bedBase);
     const mattress = new THREE.Mesh(
       new THREE.BoxGeometry(1.92, 0.18, 1.2),
-      new THREE.MeshStandardMaterial({ map: makeTartanTexture(), roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ map: makeTartanTexture(), roughness: 0.9, envMapIntensity: 0.7 })
     );
     mattress.position.y = 0.58;
     bedGroup.add(mattress);
     const pillow = new THREE.Mesh(
       new THREE.BoxGeometry(0.42, 0.16, 0.72),
-      new THREE.MeshStandardMaterial({ color: "#d7cdb8", roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: "#e4dbc7", roughness: 0.92 })
     );
     pillow.position.set(-0.68, 0.68, 0);
     bedGroup.add(pillow);
@@ -462,41 +491,16 @@ export class CutawayCroft {
     bedGroup.add(headboard);
     this.group.add(bedGroup);
 
-    // Spinning Wheel (front-left by hearth, where Annabella works!)
-    const spinGroup = new THREE.Group();
-    spinGroup.position.set(-1.18, 0.04, 0.52);
-    spinGroup.rotation.y = 0.42;
-    const basePlank = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.07, 0.34), woodMat);
-    basePlank.position.y = 0.42;
-    spinGroup.add(basePlank);
-    for (const [lx, lz] of [[-0.32, -0.12], [-0.32, 0.12], [0.32, 0]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.44, 6), woodMat);
-      leg.position.set(lx, 0.21, lz);
-      spinGroup.add(leg);
-    }
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.52, 6), woodMat);
-    post.position.set(-0.18, 0.68, 0);
-    spinGroup.add(post);
+    // Spinning Wheel anchor (loads real fal spinning_wheel.glb!)
+    this.spinningWheelPivot.position.set(-1.12, 0.04, 0.55);
+    this.spinningWheelPivot.rotation.y = 0.45;
+    this.group.add(this.spinningWheelPivot);
 
-    this.spinningWheelMesh = new THREE.Group();
-    this.spinningWheelMesh.position.set(-0.18, 0.88, 0);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.026, 8, 18), woodMat);
-    this.spinningWheelMesh.add(rim);
-    for (let s = 0; s < 6; s++) {
-      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.62, 5), woodMat);
-      spoke.rotation.z = (s * Math.PI) / 6;
-      this.spinningWheelMesh.add(spoke);
-    }
-    spinGroup.add(this.spinningWheelMesh);
-    this.group.add(spinGroup);
-
-    // Stool next to spinning wheel
-    const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.42, 8), woodMat);
+    const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.42, 10), woodMat);
     stool.position.set(-1.68, 0.25, 0.66);
     stool.castShadow = true;
     this.group.add(stool);
 
-    // Wooden Kist (storage chest, front-left corner)
     const kist = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.56, 0.54), darkWoodMat);
     kist.position.set(-2.45, 0.32, 1.32);
     kist.rotation.y = 0.08;
@@ -504,73 +508,79 @@ export class CutawayCroft {
     kist.receiveShadow = true;
     this.group.add(kist);
 
-    // Rustic Table & Bench (back-right)
-    const tableGroup = new THREE.Group();
-    tableGroup.position.set(2.05, 0.04, -1.05);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.09, 0.82), woodMat);
-    top.position.y = 0.72;
-    top.castShadow = true;
-    top.receiveShadow = true;
-    tableGroup.add(top);
-    for (const [tx, tz] of [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]]) {
-      const tleg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.72, 0.09), darkWoodMat);
-      tleg.position.set(tx, 0.36, tz);
-      tableGroup.add(tleg);
+    // Table anchor (loads real Poly Haven WoodenTable_01 + Lantern_01!)
+    this.tableAnchor.position.set(2.05, 0.04, -1.05);
+    this.group.add(this.tableAnchor);
+  }
+
+  public async loadProps(): Promise<void> {
+    const loader = new GLTFLoader();
+    const loadSafe = (url: string) => loader.loadAsync(url).catch(() => null);
+
+    const [wheelGltf, tableGltf, lanternGltf] = await Promise.all([
+      loadSafe(this.mediaBase + "fal/spinning_wheel.glb"),
+      loadSafe(this.mediaBase + "props/WoodenTable_01/WoodenTable_01_1k.gltf"),
+      loadSafe(this.mediaBase + "props/Lantern_01/Lantern_01_1k.gltf"),
+    ]);
+
+    const prep = (scene: THREE.Group, targetH: number) => {
+      scene.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(scene);
+      const sz = b.getSize(new THREE.Vector3());
+      scene.scale.setScalar(targetH / Math.max(0.05, sz.y));
+      scene.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(scene);
+      const c2 = b2.getCenter(new THREE.Vector3());
+      scene.position.set(-c2.x, -b2.min.y, -c2.z);
+      scene.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) {
+          (o as THREE.Mesh).castShadow = true;
+          (o as THREE.Mesh).receiveShadow = true;
+        }
+      });
+      return scene;
+    };
+
+    if (wheelGltf) {
+      this.spinningWheelPivot.add(prep(wheelGltf.scene, 1.02));
     }
-    // Earthenware bowl & mug on table
-    const bowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.09, 0.09, 10),
-      new THREE.MeshStandardMaterial({ color: "#9c6d4e", roughness: 0.78 })
-    );
-    bowl.position.set(-0.24, 0.81, 0.08);
-    tableGroup.add(bowl);
-    const lantern = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.07, 0.2, 8),
-      new THREE.MeshStandardMaterial({ color: "#b89048", emissive: "#ff9b38", emissiveIntensity: 0.85, roughness: 0.45 })
-    );
-    lantern.position.set(0.35, 0.86, -0.1);
-    tableGroup.add(lantern);
-    this.group.add(tableGroup);
+    if (tableGltf) {
+      const tbl = prep(tableGltf.scene, 0.78);
+      tbl.rotation.y = Math.PI * 0.5;
+      this.tableAnchor.add(tbl);
+    }
+    if (lanternGltf) {
+      const lan = prep(lanternGltf.scene, 0.28);
+      lan.position.set(0.28, 0.78, -0.08);
+      this.tableAnchor.add(lan);
+    }
   }
 
   public update(dt: number, elapsed: number, cameraPos: THREE.Vector3): void {
-    // 1. Sims-style cutaway wall calculation
     const toCam = new THREE.Vector3(
       cameraPos.x - this.group.position.x,
       0,
       cameraPos.z - this.group.position.z
     ).normalize();
-
     const rate = 1 - Math.exp(-8.0 * Math.min(dt, 0.1));
 
     for (const w of this.walls) {
       let targetScale = 1.0;
-      if (this.wallMode === "down") {
-        targetScale = 0.16;
-      } else if (this.wallMode === "up") {
-        targetScale = 1.0;
-      } else {
-        // Auto cutaway: drop walls facing the camera
-        const dot = w.normal.dot(toCam);
-        targetScale = dot > 0.12 ? 0.16 : 1.0;
-      }
+      if (this.wallMode === "down") targetScale = 0.16;
+      else if (this.wallMode === "up") targetScale = 1.0;
+      else targetScale = w.normal.dot(toCam) > 0.12 ? 0.16 : 1.0;
+
       w.currentScaleY += (targetScale - w.currentScaleY) * rate;
       w.group.scale.y = w.currentScaleY;
       const lintel = w.group.getObjectByName("DoorLintel");
       if (lintel) lintel.visible = w.currentScaleY > 0.45;
     }
 
-    // Roof cutaway
     let targetSouthOpen = 0;
     let targetNorthOpen = 0;
-    if (this.wallMode === "down") {
-      targetSouthOpen = 1;
-      targetNorthOpen = 1;
-    } else if (this.wallMode === "up") {
-      targetSouthOpen = 0;
-      targetNorthOpen = 0;
-    } else {
-      // Auto cutaway: hide whichever roof slope faces the camera (South if cam is +Z, North if cam is -Z)
+    if (this.wallMode === "down") { targetSouthOpen = 1; targetNorthOpen = 1; }
+    else if (this.wallMode === "up") { targetSouthOpen = 0; targetNorthOpen = 0; }
+    else {
       targetSouthOpen = toCam.z > -0.15 ? 1 : 0;
       targetNorthOpen = toCam.z < -0.25 ? 1 : 0;
     }
@@ -585,36 +595,33 @@ export class CutawayCroft {
     this.roofNorthGroup.position.y = this.roofNorthOpen * 1.4;
     this.roofNorthGroup.scale.setScalar(Math.max(0.01, 1 - this.roofNorthOpen * 0.95));
 
-    // 2. Hearth fire flicker + rising peat smoke
     const flicker =
-      Math.sin(elapsed * 9.3) * 0.55 +
+      Math.sin(elapsed * 9.3) * 0.6 +
       Math.sin(elapsed * 16.7 + 1.2) * 0.35 +
       Math.cos(elapsed * 5.1) * 0.25;
-    this.hearthLight.intensity = 7.4 + flicker * 1.25;
-    this.emberMat.emissiveIntensity = 2.1 + flicker * 0.35;
+    this.hearthLight.intensity = 9.4 + flicker * 1.4;
+    this.emberMat.emissiveIntensity = 2.4 + flicker * 0.35;
 
     for (let i = 0; i < this.flames.length; i++) {
       const fl = this.flames[i];
-      const s = 0.88 + Math.sin(elapsed * 11 + i * 1.7) * 0.16;
-      fl.scale.set(0.95 + Math.cos(elapsed * 8 + i) * 0.08, s, 1);
+      fl.scale.set(0.95 + Math.cos(elapsed * 8 + i) * 0.08, 0.88 + Math.sin(elapsed * 11 + i * 1.7) * 0.16, 1);
     }
 
     for (const p of this.smokePuffs) {
       p.phase = (p.phase + dt * p.speed) % 1;
       const t = p.phase;
       p.sprite.position.set(
-        0.25 + p.driftX * t * 2.2 + Math.sin(elapsed * 1.2 + t * 5) * 0.14,
-        0.85 + t * 4.4,
-        0.15 + p.driftZ * t * 2.2
+        0.25 + p.driftX * t * 2.3 + Math.sin(elapsed * 1.2 + t * 5) * 0.15,
+        0.85 + t * 4.6,
+        0.15 + p.driftZ * t * 2.3
       );
-      const scale = 0.55 + t * 1.65;
-      p.sprite.scale.set(scale, scale, 1);
-      (p.sprite.material as THREE.SpriteMaterial).opacity = Math.sin(t * Math.PI) * 0.36;
+      const s = 0.58 + t * 1.75;
+      p.sprite.scale.set(s, s, 1);
+      (p.sprite.material as THREE.SpriteMaterial).opacity = Math.sin(t * Math.PI) * 0.4;
     }
 
-    // 3. Spinning wheel animation when Annabella is spinning
     if (this.isWheelSpinning) {
-      this.spinningWheelMesh.rotation.z -= dt * 4.2;
+      this.spinningWheelPivot.rotation.y = 0.45 + Math.sin(elapsed * 5.5) * 0.025;
     }
   }
 }

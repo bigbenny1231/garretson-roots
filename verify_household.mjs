@@ -132,7 +132,7 @@ const touchTest = await evalJs(`(() => {
 assert.equal(touchTest, true);
 
 // Reset camera for clean preview shots
-await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, -0.4], yaw: 0.34, pitch: 0.34, distance: 19.2 })");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [0.0, 1.55, -0.35], yaw: 0.28, pitch: 0.27, distance: 15.2 })");
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setWallMode('auto')");
 for (let i = 0; i < 15; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
 
