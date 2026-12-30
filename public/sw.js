@@ -1,4 +1,4 @@
-const CACHE = "garretson-roots-v6-scotland-art";
+const CACHE = "garretson-roots-v7-household";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

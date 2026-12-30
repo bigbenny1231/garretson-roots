@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1115" />
+    <link rel="icon" type="image/png" href="../classic/media/icon-192.png" />
+    <title>Kilmartin Household 1841 — Garretson Roots</title>
+  </head>
+  <body>
+    <div id="scene-mount"></div>
+    <div id="vignette-layer"></div>
+
+    <!-- Top Timeline Scrubber (1790–1940) -->
+    <header id="top-timeline">
+      <div class="timeline-track-wrap">
+        <div class="timeline-years" id="timeline-ticks">
+          <span data-y="1790">1790</span>
+          <span data-y="1810">1810</span>
+          <span data-y="1830">1830</span>
+          <span data-y="1841" class="active">1841</span>
+          <span data-y="1870">1870</span>
+          <span data-y="1900">1900</span>
+          <span data-y="1940">1940</span>
+        </div>
+        <input id="timeline-slider" type="range" min="1790" max="1940" value="1841" step="1" aria-label="Timeline year" />
+      </div>
+      <div id="era-pill" class="era-pill serif">Kilmartin, Argyll · 1841</div>
+      <div id="era-note" class="era-note">1841 Scotland Census — Torranmore croft</div>
+    </header>
+
+    <!-- Record-grounded NPC Speech Bubble -->
+    <div id="speech-bubble" class="hidden">
+      <div id="speech-speaker" class="speech-speaker">Annabella McPherson</div>
+      <div id="speech-text" class="speech-text"></div>
+    </div>
+
+    <div id="hint-toast">Drag to orbit · Pinch to zoom · Tap person or ground to walk</div>
+
+    <!-- Bottom HUD: Portrait Card + Minimal Icon Dock -->
+    <footer id="bottom-hud">
+      <div id="portrait-card" title="Tap to open full records & sources">
+        <div id="card-portrait" class="portrait-img-wrap">AM</div>
+        <div class="portrait-meta">
+          <div id="card-name" class="serif">Annabella McPherson</div>
+          <div id="card-sub">Torranmore · 1841 census</div>
+          <div id="card-activity">Spinning wool by the peat hearth</div>
+          <div class="mech-bars" title="Optional game mechanic flavour bars (not historical data)">
+            <span class="mech-tag">Game</span>
+            <div class="mini-bar"><div id="bar-warmth" style="width:84%"></div></div>
+            <div class="mini-bar"><div id="bar-energy" style="width:78%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <nav id="icon-dock" aria-label="Household controls">
+        <button id="btn-walls" class="dock-btn active" title="Toggle cutaway walls (Auto / Down / Up)">🏠<span id="walls-lbl">Auto</span></button>
+        <button id="btn-tree" class="dock-btn" title="Open Family Tree">👥<span>Tree</span></button>
+        <button id="btn-gedcom" class="dock-btn" title="Import GEDCOM (.ged)">📄<span>.ged</span></button>
+        <button id="btn-tod" class="dock-btn" title="Cycle Time of Day">☀️<span id="tod-lbl">Gold</span></button>
+        <a href="../" class="dock-btn" title="Back to Main Globe" style="text-decoration:none;">🌍<span>Globe</span></a>
+      </nav>
+    </footer>
+
+    <!-- Family Tree Panel -->
+    <aside id="tree-panel" class="hidden" aria-label="Family Tree">
+      <div class="panel-header">
+        <div>
+          <div id="tree-panel-title" class="panel-title serif">THE MCLEAN HOUSEHOLD</div>
+          <div id="tree-panel-sub" class="panel-sub">Kilmartin Parish · Real verified tree (137 deceased ancestors)</div>
+        </div>
+        <button id="btn-close-tree" class="close-btn" aria-label="Close">×</button>
+      </div>
+      <div class="tree-controls">
+        <input id="tree-search" type="search" placeholder="Search ancestor..." />
+        <select id="tree-line-filter"></select>
+      </div>
+      <div id="tree-body" class="tree-body"></div>
+    </aside>
+
+    <!-- Record & Sources Modal -->
+    <div id="record-modal" class="sheet-backdrop hidden">
+      <div class="sheet-card">
+        <div class="panel-header">
+          <div>
+            <div id="rec-name" class="panel-title serif">Annabella McPherson</div>
+            <div id="rec-dates" class="panel-sub"></div>
+          </div>
+          <button id="btn-close-rec" class="close-btn" aria-label="Close">×</button>
+        </div>
+        <div id="rec-body" class="sheet-content"></div>
+      </div>
+    </div>
+
+    <!-- GEDCOM Import Modal -->
+    <div id="gedcom-modal" class="sheet-backdrop hidden">
+      <div class="sheet-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title serif">Import Family Tree (.ged)</div>
+            <div class="panel-sub">Parsed 100% in your browser — never uploaded</div>
+          </div>
+          <button id="btn-close-gedcom" class="close-btn" aria-label="Close">×</button>
+        </div>
+        <div class="sheet-content">
+          <p style="margin-top:0;color:rgba(243,236,224,0.82);">
+            Drop in a GEDCOM 5.5.1 file exported from Ancestry, FamilySearch, or WikiTree to rebuild the family tree panel and active household from your file. Missing dates or parents are marked <strong>Unknown</strong>.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+            <label class="gold-btn" style="cursor:pointer;">
+              Choose .ged File
+              <input id="gedcom-file-input" type="file" accept=".ged,.gedcom,text/plain" style="display:none;" />
+            </label>
+            <button id="btn-load-sample-ged" class="ghost-btn">Load Sample .ged (from real tree)</button>
+            <button id="btn-reset-tree" class="ghost-btn">Restore Full 137-Ancestor Tree</button>
+          </div>
+          <div id="gedcom-status" style="font-size:12px;color:#f0ca82;"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="../src/household/main.ts"></script>
+  </body>
+</html>

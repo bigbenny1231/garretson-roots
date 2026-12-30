@@ -26,5 +26,11 @@ export default defineConfig({
     outDir: "dist",
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 5500,
+    rollupOptions: {
+      input: {
+        main: path.resolve("index.html"),
+        household: path.resolve("household/index.html"),
+      },
+    },
   },
 });
