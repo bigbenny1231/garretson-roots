@@ -86,3 +86,27 @@ Measured in headless Chromium at `720x1280` (mobile viewport, `dpr: 1`, **0 cons
 - [ ] **Animals:** Rigged CC0 GLB with `upgradeAnimalShading(root, kind)`, natural dark eyes, and species-appropriate coat variation.
 - [ ] **Portraits & HUD:** Every featured ancestor has a rendered `portraitUrl` (no initials placeholder).
 - [ ] **Verification:** Capture exterior & interior side-by-sides, 8-panel close-up sheet, and ~25s gameplay video (`720x1280`, H.264 Main, `yuv420p`, `+faststart`); bump `public/sw.js` cache; confirm live HTTP 200 and 0 console errors.
+
+---
+
+## Round 5 Polish & Performance Pass (`$0`, `sw.js` `v13-reference-bar`)
+
+Seven targeted fixes were completed over Round 4 without spending a cent:
+
+1. **Fibrous Scotland thatch underside over rough poles:** Replaced smooth plank-looking soffit with `makeFibrousThatchUndersidePBR()` (golden-grey weathered straw/heather stalks, smoke darkening, twine bindings, bump & roughness maps) paired with proud 3D round-pole rafters, 6 horizontal hazel purlins, and 5 projecting bundled straw sheaf ridges mounted directly in the `backSlopePivot` roof plane. Reads clearly as fibrous straw/heather thatch at the default game camera, interior view, and close-up.
+2. **Angular chiseled hearth ring stones:** Replaced bulbous dodecahedron stones with 12 flat, angular, irregular chiseled fieldstones (`createAngularHearthStone()`), merged into 1 draw call and partly sooted on the inner faces.
+3. **Sculpted non-blown-out hearth fire:** Switched `createRealisticHearthFire()` from `AdditiveBlending` to `NormalBlending` with sculpted orange/amber/golden-yellow tongues (clamped below RGB 1.0) and lowered ember `emissiveIntensity` to `1.35`, eliminating the flat white blowout while keeping a bright glowing core.
+4. **1850s Red Shorthorn dairy cow:** Replaced the oversized clean white-and-tan toy patch shader with a warm chestnut-mahogany 1850s Red Shorthorn / Red Devon coat featuring subtle strawberry-roan flecking, hair-grain variation, belly AO, and refined bovine proportions.
+5. **3D twine-tied dried herb bundles:** Replaced flat 2D green herb cards in `populateLivedInInterior()` with 3D `createDriedHerbBundle()` bouquets (angled woody stems, muted dry sage, heather-lavender, and golden chamomile clusters, tied with 3D hemp twine wraps), merged across all 3 bundles into 4 draw calls total.
+6. **Front-facing John Kennedy portrait:** Re-rendered `public/media/npc_john_kennedy.jpg` straight-on to match Annabella and Nancy's HUD portraits.
+7. **Performance pass (both scenes strictly `< 450k` triangles and `< 350` draw calls):** Merged static same-material meshes across `OntarioLogCabin` walls/sub-groups, `OntarioHomestead`, and interior shelf/herb props; simplified 3D grass tufts to 5 curved 2-segment blades with foreground-weighted density falloff; trimmed tree branch/foliage cluster tessellation and terrain subdivisions; removed 2 off-screen cloned standing stones; and disabled redundant shadow-pass rendering on distant/tiny props that already sit over baked contact shadows.
+
+### Measured Performance — Round 4 vs Round 5 (`720x1280`, `dpr: 1`, `0` console errors)
+
+| Scene | Metric | Round 4 (Before) | Round 5 (After) | Delta | Target |
+|---|---|---:|---:|---:|---|
+| **Scotland 1841** | Triangles | 764,264 | **448,752** | -315,512 (-41.3%) | `< 450,000` (PASS) |
+| **Scotland 1841** | Draw Calls | 362 | **262** | -100 (-27.6%) | `< 350` (PASS) |
+| **Ontario 1850s** | Triangles | 704,152 | **407,580** | -296,572 (-42.1%) | `< 450,000` (PASS) |
+| **Ontario 1850s** | Draw Calls | 395 | **327** | -68 (-17.2%) | `< 350` (PASS) |
+| **Both Scenes** | Console Errors | 0 | **0** | 0 | `0` (PASS) |

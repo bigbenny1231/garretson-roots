@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { CutawayCroft, type WallMode } from "./CutawayCroft";
@@ -473,19 +474,23 @@ export class HouseholdScene {
       envMapIntensity: 0.55,
     }), { grimeHeight: 0.16, grimeStrength: 0.35, noiseScale: 2.6, noiseStrength: 0.22 });
 
-    // Irregular beveled natural flagstones sunk into the grass (never flat uniform discs!)
+    // Irregular beveled natural flagstones sunk into the grass (merged into 1 draw call!)
+    const flagGeos: THREE.BufferGeometry[] = [];
     for (let i = 0; i < 9; i++) {
       const z = 2.75 + i * 0.84;
       const x = 1.52 + i * 0.19 + (i % 2 === 0 ? -0.15 : 0.17);
       const rx = 0.30 + ((i * 7) % 4) * 0.045;
       const rz = 0.24 + ((i * 5) % 4) * 0.038;
-      const st = new THREE.Mesh(createIrregularFlagstone(i + 11, rx, rz), stoneMat);
-      st.position.set(x, this.getGroundY(x, z) - 0.055, z);
-      st.rotation.set(((i % 3) - 1) * 0.045, i * 1.15, ((i % 2) - 0.5) * 0.04);
-      st.receiveShadow = true;
-      st.castShadow = true;
-      this.scene.add(st);
+      const fg = createIrregularFlagstone(i + 11, rx, rz);
+      fg.rotateX(((i % 3) - 1) * 0.045);
+      fg.rotateY(i * 1.15);
+      fg.rotateZ(((i % 2) - 0.5) * 0.04);
+      fg.translate(x, this.getGroundY(x, z) - 0.055, z);
+      flagGeos.push(fg);
     }
+    const flagMesh = new THREE.Mesh(mergeGeometries(flagGeos, false), stoneMat);
+    flagMesh.receiveShadow = true;
+    this.scene.add(flagMesh);
 
     const bed = new THREE.Mesh(
       new THREE.BoxGeometry(3.4, 0.14, 2.6),
@@ -537,7 +542,7 @@ export class HouseholdScene {
     };
     grassMat.customProgramCacheKey = () => "vb-3d-grass-tufts-v4";
 
-    const grassCount = 5200;
+    const grassCount = 1500;
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
     const gCol = new THREE.Color();
@@ -548,7 +553,7 @@ export class HouseholdScene {
     let placed = 0;
     while (placed < grassCount) {
       // Concentrate 68% of tufts within 14m of the house/courtyard for lush foreground density!
-      const near = placed < Math.floor(grassCount * 0.68);
+      const near = placed < Math.floor(grassCount * 0.88);
       const x = near ? (rand() - 0.5) * 24 : (rand() - 0.5) * 44;
       const z = near ? (rand() - 0.5) * 22 : (rand() - 0.5) * 38;
       if (Math.abs(x) < 4.15 && Math.abs(z) < 3.05) continue;
@@ -605,7 +610,7 @@ export class HouseholdScene {
       envMapIntensity: 0.75,
     });
     if (this.setting === "ontario") return;
-    const heatherCount = 260;
+    const heatherCount = 130;
     const heather = new THREE.InstancedMesh(heatherGeo, heatherMat, heatherCount);
     let hPlaced = 0;
     while (hPlaced < heatherCount) {
@@ -837,7 +842,7 @@ export class HouseholdScene {
         : undefined
     );
 
-    const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06, clone = false) => {
+    const placeProp = (gltf: any, x: number, z: number, scale: number, rotY: number, yOffset = -0.06, clone = false, skipShadow = false) => {
       if (!gltf) return;
       const root = (clone ? gltf.scene.clone(true) : gltf.scene) as THREE.Group;
       root.scale.setScalar(scale);
@@ -846,20 +851,18 @@ export class HouseholdScene {
       const b = new THREE.Box3().setFromObject(root);
       const c = b.getCenter(new THREE.Vector3());
       root.position.set(x - c.x, this.getGroundY(x, z) - b.min.y + yOffset, z - c.z);
-      root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = true; (o as THREE.Mesh).receiveShadow = true; } });
+      root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = !skipShadow && Math.hypot(x, z) < 10.0; (o as THREE.Mesh).receiveShadow = true; } });
       this.scene.add(root);
     };
 
     // 5 Standing stones silhouetted along left-rear misty ridge (matching Concept Image 1!)
-    placeProp(stone1, -8.2, -13.2, 2.35, 0.3, -0.18);
-    placeProp(stone2, -11.4, -14.2, 2.95, 1.1, -0.18);
-    placeProp(stone3, -5.6, -14.0, 2.05, -0.4, -0.18);
-    placeProp(stone1, -14.2, -13.4, 2.1, 2.1, -0.18, true);
-    placeProp(stone3, -3.2, -14.8, 1.75, 0.8, -0.18, true);
+    placeProp(stone1, -8.2, -13.2, 2.35, 0.3, -0.18, false, true);
+    placeProp(stone2, -11.4, -14.2, 2.95, 1.1, -0.18, false, true);
+    placeProp(stone3, -5.6, -14.0, 2.05, -0.4, -0.18, false, true);
 
     // Peat stack & dry-stone dyke
-    placeProp(peatGltf, 6.4, -2.0, 1.45, 0.52, -0.08);
-    placeProp(dykeGltf, 7.8, 3.2, 2.0, 1.25, -0.1);
+    placeProp(peatGltf, 6.4, -2.0, 1.45, 0.52, -0.08, false, true);
+    placeProp(dykeGltf, 7.8, 3.2, 2.0, 1.25, -0.1, false, true);
 
     // Rowing boat on the sunlit Loch
     if (boatGltf) {
@@ -884,7 +887,7 @@ export class HouseholdScene {
     }
     if (fernGltf) {
       for (const [fx, fz, fs, fr] of [[-4.2, 3.1, 1.2, 0.3], [-3.8, 5.8, 1.35, 1.4], [4.6, 2.8, 1.25, 2.2], [5.9, 6.2, 1.3, 0.8], [-5.8, -4.2, 1.4, 1.9]]) {
-        placeProp(fernGltf, fx, fz, fs, fr, -0.02, true);
+        placeProp(fernGltf, fx, fz, fs, fr, -0.02, true, true);
       }
     }
   }

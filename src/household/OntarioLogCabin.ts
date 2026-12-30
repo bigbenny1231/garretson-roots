@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { WallMode } from "./CutawayCroft";
 import {
@@ -532,22 +533,24 @@ export class OntarioLogCabin {
     backSlope.castShadow = true;
     backSlope.receiveShadow = true;
     this.roofNorthGroup.add(backSlope);
+    // Merged rafters + horizontal skip-sheathing lath battens (1 draw call!)
+    const ontRoofWoodGeos: THREE.BufferGeometry[] = [];
     for (let rx = -3.0; rx <= 3.05; rx += 1.0) {
-      const rafter = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, slopeLen - 0.2, 7), darkWoodMat);
-      rafter.rotation.x = Math.PI * 0.5 - roofAngle;
-      rafter.position.set(rx, this.H + 0.65, -1.3);
-      this.roofNorthGroup.add(rafter);
+      const rg = new THREE.CylinderGeometry(0.058, 0.068, slopeLen - 0.2, 6);
+      rg.rotateX(Math.PI * 0.5 - roofAngle);
+      rg.translate(rx, this.H + 0.65, -1.3);
+      ontRoofWoodGeos.push(rg);
     }
-    // Horizontal rough-sawn skip-sheathing lath battens under the split cedar shakes
     for (let p = 0; p < 6; p++) {
       const frac = -0.42 + (p / 5) * 0.84;
       const pz = -1.36 + frac * (slopeLen - 0.4) * Math.cos(roofAngle);
       const py = this.H + 0.68 + frac * (slopeLen - 0.4) * Math.sin(roofAngle);
-      const batten = new THREE.Mesh(new THREE.BoxGeometry(this.W + 0.75, 0.032, 0.13), darkWoodMat);
-      batten.rotation.x = -roofAngle;
-      batten.position.set(0, py, pz);
-      this.roofNorthGroup.add(batten);
+      const bg = new THREE.BoxGeometry(this.W + 0.75, 0.032, 0.13);
+      bg.rotateX(-roofAngle);
+      bg.translate(0, py, pz);
+      ontRoofWoodGeos.push(bg);
     }
+    this.roofNorthGroup.add(new THREE.Mesh(mergeGeometries(ontRoofWoodGeos, false), darkWoodMat));
     const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, this.W + 1.1, 8), logMat);
     ridge.rotation.z = Math.PI / 2;
     ridge.position.set(0, ridgeY - 0.15, 0);
@@ -614,6 +617,76 @@ export class OntarioLogCabin {
     this.group.add(bed);
 
     // Dining Table anchor (loads CC0 Poly Haven WoodenTable_01 + Lantern_01!) + 2 split-log benches
+    // Merge static top-level same-material meshes (furniture, fireplace stones, rafters, purlins, hearth trim) to cut ~35 draw calls
+    this.group.updateMatrixWorld(true);
+    const staticByMat = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; cast: boolean; recv: boolean }>();
+    const toRemove: THREE.Object3D[] = [];
+    for (const ch of this.group.children) {
+      const m = ch as THREE.Mesh;
+      if (m.isMesh && !Array.isArray(m.material) && m.geometry && m.geometry.attributes.position && !m.geometry.attributes.color) {
+        const clone = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        clone.applyMatrix4(m.matrix);
+        if (!clone.attributes.normal) clone.computeVertexNormals();
+        if (!clone.attributes.uv) clone.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(clone.attributes.position.count * 2), 2));
+        for (const k of Object.keys(clone.attributes)) {
+          if (k !== "position" && k !== "normal" && k !== "uv") clone.deleteAttribute(k);
+        }
+        let b = staticByMat.get(m.material);
+        if (!b) { b = { geos: [], cast: false, recv: false }; staticByMat.set(m.material, b); }
+        b.geos.push(clone);
+        if (m.castShadow) b.cast = true;
+        if (m.receiveShadow) b.recv = true;
+        toRemove.push(ch);
+      }
+    }
+    for (const r of toRemove) this.group.remove(r);
+    for (const [mat, b] of staticByMat.entries()) {
+      const mg = mergeGeometries(b.geos, false);
+      if (mg) {
+        const mm = new THREE.Mesh(mg, mat);
+        mm.castShadow = b.cast;
+        mm.receiveShadow = b.recv;
+        this.group.add(mm);
+      }
+    }
+    // Also merge static sub-group meshes (roof rafters/purlins, fireplace stones, bed/bench frames) -> saves ~25 draw calls!
+    const skipNames = new Set(["WallNorth", "WallSouth", "WallEast", "WallWest"]);
+    for (const sub of this.group.children) {
+      if (!(sub instanceof THREE.Group) || skipNames.has(sub.name) || sub === this.tableAnchor) continue;
+      sub.updateMatrixWorld(true);
+      const subByMat = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; cast: boolean; recv: boolean }>();
+      const subKeep: THREE.Object3D[] = [];
+      for (const ch of [...sub.children]) {
+        const m = ch as THREE.Mesh;
+        if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && m.geometry && m.geometry.attributes.position && !m.geometry.attributes.color) {
+          const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+          g.applyMatrix4(m.matrix);
+          if (!g.attributes.normal) g.computeVertexNormals();
+          if (!g.attributes.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+          for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") g.deleteAttribute(k);
+          let b = subByMat.get(m.material);
+          if (!b) { b = { geos: [], cast: false, recv: false }; subByMat.set(m.material, b); }
+          b.geos.push(g);
+          if (m.castShadow) b.cast = true;
+          if (m.receiveShadow) b.recv = true;
+        } else {
+          subKeep.push(ch);
+        }
+      }
+      if (subByMat.size > 0) {
+        sub.clear();
+        for (const k of subKeep) sub.add(k);
+        for (const [mat, b] of subByMat.entries()) {
+          const mg = mergeGeometries(b.geos, false);
+          if (mg) {
+            const mm = new THREE.Mesh(mg, mat);
+            mm.castShadow = b.cast;
+            mm.receiveShadow = b.recv;
+            sub.add(mm);
+          }
+        }
+      }
+    }
     this.tableAnchor.position.set(-0.2, 0.06, -1.15);
     this.group.add(this.tableAnchor);
     for (const bz of [-1.72, -0.56]) {
@@ -724,7 +797,7 @@ export class OntarioLogCabin {
     this.candleFlame = clutter.candleFlame;
     this.candleLight = clutter.candleLight;
     this.hazeSprites = clutter.hazeSprites;
-    if (lanternGltf) {
+    if (lanternGltf) { lanternGltf.scene.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = false; });
       const l = lanternGltf.scene as THREE.Group;
       l.scale.setScalar(0.9);
       l.position.set(0.85, 0.86, -0.25);

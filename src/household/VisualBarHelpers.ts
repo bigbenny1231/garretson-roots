@@ -327,6 +327,214 @@ export function makeRoofUndersideTexture(kind: "thatch" | "shake"): THREE.Canvas
   return tex;
 }
 
+
+/**
+ * High-contrast fibrous golden-grey straw & heather thatch underside PBR set
+ * (diffuse + deep-relief bumpMap + roughnessMap) with horizontal bundled sheaves,
+ * thousands of pale-gold/grey straw stalks, and subtle peat-smoke shading.
+ * Reads unmistakably as straw/heather thatch at default game camera & close-up!
+ */
+export function makeFibrousThatchUndersidePBR(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const W = 512, H = 512;
+  const cD = document.createElement("canvas"); cD.width = W; cD.height = H;
+  const cB = document.createElement("canvas"); cB.width = W; cB.height = H;
+  const cR = document.createElement("canvas"); cR.width = W; cR.height = H;
+  const dCtx = cD.getContext("2d")!;
+  const bCtx = cB.getContext("2d")!;
+  const rCtx = cR.getContext("2d")!;
+
+  // Dark fibrous peat-smoke shadow base
+  dCtx.fillStyle = "#342c20"; dCtx.fillRect(0, 0, W, H);
+  bCtx.fillStyle = "#222222"; bCtx.fillRect(0, 0, W, H);
+  rCtx.fillStyle = "#f0f0f0"; rCtx.fillRect(0, 0, W, H);
+
+  let seed = 18419;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  // 7 horizontal overlapping straw/heather bundle courses with deep crevice shadows between courses
+  const courses = 7;
+  const ch = H / courses;
+  for (let row = 0; row < courses; row++) {
+    const y0 = row * ch;
+    const g = dCtx.createLinearGradient(0, y0, 0, y0 + ch);
+    g.addColorStop(0.0, "#241d14");
+    g.addColorStop(0.18, "#6b5f48");
+    g.addColorStop(0.75, "#87795d");
+    g.addColorStop(1.0, "#3a3123");
+    dCtx.fillStyle = g;
+    dCtx.fillRect(0, y0, W, ch);
+
+    const bg = bCtx.createLinearGradient(0, y0, 0, y0 + ch);
+    bg.addColorStop(0.0, "#101010");
+    bg.addColorStop(0.25, "#989898");
+    bg.addColorStop(0.85, "#e2e2e2");
+    bg.addColorStop(1.0, "#181818");
+    bCtx.fillStyle = bg;
+    bCtx.fillRect(0, y0, W, ch);
+  }
+
+  // 9,500 crisp individual golden-grey straw stalks & dark heather twigs running down the pitch
+  const strawColors = [
+    "#c2b38c", "#ada07c", "#968968", "#7d7155",
+    "#635943", "#b8aa86", "#8c826b", "#473f2f", "#d0c29c",
+  ];
+  for (let i = 0; i < 9500; i++) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const len = 18 + rnd() * 44;
+    const lean = (rnd() - 0.5) * 9.5;
+    const col = strawColors[Math.floor(rnd() * strawColors.length)];
+    const lw = 0.9 + rnd() * 1.6;
+    dCtx.strokeStyle = col;
+    dCtx.lineWidth = lw;
+    dCtx.beginPath(); dCtx.moveTo(x, y); dCtx.lineTo(x + lean, y + len); dCtx.stroke();
+
+    const bv = Math.floor(100 + rnd() * 150);
+    bCtx.strokeStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.lineWidth = lw;
+    bCtx.beginPath(); bCtx.moveTo(x, y); bCtx.lineTo(x + lean, y + len); bCtx.stroke();
+  }
+
+  // Horizontal twine/heather-rope binding lines holding bundles to the purlins
+  for (let row = 0; row < courses; row++) {
+    const by = row * ch + ch * 0.24;
+    dCtx.strokeStyle = "rgba(38, 30, 20, 0.72)";
+    dCtx.lineWidth = 3.5;
+    dCtx.beginPath(); dCtx.moveTo(0, by); dCtx.lineTo(W, by + (rnd() - 0.5) * 4); dCtx.stroke();
+  }
+
+  // Subtle organic peat-smoke soot darkening in center
+  const soot = dCtx.createRadialGradient(256, 256, 28, 256, 256, 260);
+  soot.addColorStop(0.0, "rgba(22, 18, 13, 0.34)");
+  soot.addColorStop(0.65, "rgba(26, 22, 16, 0.12)");
+  soot.addColorStop(1.0, "rgba(26, 22, 16, 0.0)");
+  dCtx.fillStyle = soot; dCtx.fillRect(0, 0, W, H);
+
+  const prep = (cv: HTMLCanvasElement, isColor: boolean) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3.2, 1.8);
+    t.anisotropy = 4;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: prep(cD, true), bumpMap: prep(cB, false), roughnessMap: prep(cR, false) };
+}
+
+/**
+ * Flat, angular, irregular chiseled hearth curb stone (replaces smooth bulbous dodecahedron loaves!).
+ */
+export function createAngularHearthStone(seed: number, w = 0.28, d = 0.22, h = 0.13): THREE.BufferGeometry {
+  let s = (seed * 6151 + 98317) >>> 0;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+  const verts = 6 + (seed % 2);
+  const shape = new THREE.Shape();
+  for (let i = 0; i < verts; i++) {
+    const a = (i / verts) * Math.PI * 2 + (rnd() - 0.5) * 0.22;
+    const rad = 0.80 + rnd() * 0.34;
+    const px = Math.cos(a) * w * 0.5 * rad;
+    const py = Math.sin(a) * d * 0.5 * rad;
+    if (i === 0) shape.moveTo(px, py);
+    else shape.lineTo(px, py);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: h,
+    bevelEnabled: true,
+    bevelThickness: 0.018,
+    bevelSize: 0.022,
+    bevelSegments: 1,
+    curveSegments: 1,
+  });
+  geo.rotateX(-Math.PI / 2);
+
+  // Subtle chiseled angularity on top vertices
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const py = pos.getY(i);
+    if (py > h * 0.5) {
+      pos.setY(i, py + (rnd() - 0.5) * 0.016);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * 3D bundled dried herbs tied with hemp twine (replaces flat green 2D cards!).
+ * Returns merged stems/foliage + twine geometries for ultra-low draw calls.
+ */
+export function createDriedHerbBundle(kind: "sage" | "lavender" | "chamomile"): THREE.Group {
+  const g = new THREE.Group();
+  const stemMat = new THREE.MeshStandardMaterial({ color: "#5e533e", roughness: 0.94 });
+  const twineMat = new THREE.MeshStandardMaterial({ color: "#8e7350", roughness: 0.92 });
+  const leafColor = kind === "sage" ? "#6d745c" : kind === "lavender" ? "#6f6473" : "#8b7b56";
+  const tipColor = kind === "sage" ? "#7e8469" : kind === "lavender" ? "#7e6b85" : "#b89c5d";
+  const leafMat = new THREE.MeshStandardMaterial({ color: leafColor, roughness: 0.95 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: tipColor, roughness: 0.92 });
+
+  const stemGeos: THREE.BufferGeometry[] = [];
+  const twineGeos: THREE.BufferGeometry[] = [];
+  const leafGeos: THREE.BufferGeometry[] = [];
+  const tipGeos: THREE.BufferGeometry[] = [];
+
+  const pushGeo = (arr: THREE.BufferGeometry[], geo: THREE.BufferGeometry, px: number, py: number, pz: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+    const ng = geo.index ? geo.toNonIndexed() : geo;
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(px, py, pz),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
+      new THREE.Vector3(sx, sy, sz)
+    );
+    ng.applyMatrix4(m);
+    for (const k of Object.keys(ng.attributes)) {
+      if (k !== "position" && k !== "normal") ng.deleteAttribute(k);
+    }
+    if (!ng.attributes.normal) ng.computeVertexNormals();
+    arr.push(ng);
+  };
+
+  // Hanging twine cord + 3 wrapped twine bindings around the gathered stems
+  pushGeo(twineGeos, new THREE.CylinderGeometry(0.004, 0.004, 0.14, 5), 0, -0.04, 0);
+  for (let t = 0; t < 3; t++) {
+    pushGeo(twineGeos, new THREE.TorusGeometry(0.028 + t * 0.002, 0.006, 5, 10), 0, -0.105 - t * 0.011, 0, Math.PI / 2, 0, 0);
+  }
+
+  // 9 angled woody stems flaring downward into a dried bouquet
+  const stemCount = 9;
+  for (let i = 0; i < stemCount; i++) {
+    const ang = (i / stemCount) * Math.PI * 2 + (i % 2) * 0.25;
+    const flare = 0.022 + (i % 3) * 0.016;
+    const len = 0.24 + (i % 3) * 0.05;
+    const sx = Math.cos(ang) * flare;
+    const sz = Math.sin(ang) * flare;
+    pushGeo(stemGeos, new THREE.CylinderGeometry(0.0035, 0.0055, len, 5), sx * 0.55, -0.11 - len * 0.48, sz * 0.55, sz * 4.5, 0, -sx * 4.5);
+
+    // Dried foliage clusters along lower half of stem
+    for (let k = 0; k < 2; k++) {
+      const f = 0.48 + k * 0.34;
+      pushGeo(leafGeos, new THREE.IcosahedronGeometry(0.024 + (k % 2) * 0.007, 0), sx * (0.7 + f * 0.9), -0.13 - len * f, sz * (0.7 + f * 0.9), i * 0.7, ang, k, 0.85, 1.35, 0.75);
+    }
+    // Dried blossom / seed tip
+    pushGeo(tipGeos, new THREE.IcosahedronGeometry(0.019, 0), sx * 1.45, -0.12 - len * 0.94, sz * 1.45, 0, ang, 0, 0.75, 1.5, 0.75);
+  }
+
+  const addMerged = (arr: THREE.BufferGeometry[], mat: THREE.Material) => {
+    const mg = mergeGeometries(arr, false);
+    if (mg) g.add(new THREE.Mesh(mg, mat));
+  };
+  addMerged(stemGeos, stemMat);
+  addMerged(twineGeos, twineMat);
+  addMerged(leafGeos, leafMat);
+  addMerged(tipGeos, tipMat);
+  return g;
+}
+
 export function makeRealisticFlameTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 128; c.height = 192;
   const ctx = c.getContext("2d")!; ctx.clearRect(0, 0, 128, 192);
@@ -418,8 +626,8 @@ export function createRealisticHearthFire(opts: {
   const emberMat = new THREE.MeshStandardMaterial({
     map: emberTex,
     emissiveMap: emberTex,
-    emissive: new THREE.Color("#ff7420"),
-    emissiveIntensity: 2.1,
+    emissive: new THREE.Color("#e85c14"),
+    emissiveIntensity: 1.35,
     roughness: 0.94,
     metalness: 0.0,
   });
@@ -461,7 +669,7 @@ export function createRealisticHearthFire(opts: {
     uniforms: { uTime },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     side: THREE.DoubleSide,
     vertexShader: [
       "uniform float uTime;",
@@ -491,27 +699,28 @@ export function createRealisticHearthFire(opts: {
       "}",
       "float fbm(vec2 p) {",
       "  float v = 0.0; float a = 0.52;",
-      "  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.08; a *= 0.5; }",
+      "  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.12; a *= 0.5; }",
       "  return v;",
       "}",
       "void main() {",
       "  vec2 uv = vUv;",
       "  float x = (uv.x - 0.5) * 2.0;",
       "  float y = uv.y;",
-      "  float n1 = fbm(vec2(uv.x * 3.2 + vSeed * 5.3, uv.y * 3.8 - uTime * 2.35));",
-      "  float n2 = fbm(vec2(uv.x * 6.4 - vSeed * 3.1, uv.y * 5.5 - uTime * 3.7));",
-      "  float turb = n1 * 0.65 + n2 * 0.35;",
-      "  // Tapered organic teardrop flame envelope",
-      "  float width = mix(0.88, 0.08, pow(y, 0.78));",
-      "  float dx = abs(x + (turb - 0.5) * 0.58 * y) / max(0.06, width);",
-      "  float shape = (1.0 - smoothstep(0.15, 1.0, dx)) * smoothstep(0.0, 0.14, y) * (1.0 - smoothstep(0.45, 0.98, y + (0.5 - turb) * 0.42));",
-      "  float intensity = clamp(shape * (0.78 + turb * 0.65), 0.0, 1.0);",
-      "  if (intensity < 0.03) discard;",
-      "  // Physically inspired blackbody fire ramp (no flat cartoon orange!)",
-      "  vec3 col = mix(vec3(0.68, 0.10, 0.01), vec3(0.98, 0.38, 0.04), smoothstep(0.08, 0.45, intensity));",
-      "  col = mix(col, vec3(1.0, 0.78, 0.28), smoothstep(0.45, 0.78, intensity));",
-      "  col = mix(col, vec3(1.0, 0.97, 0.82), smoothstep(0.78, 0.98, intensity) * (1.0 - y * 0.65));",
-      "  gl_FragColor = vec4(col * 0.88, intensity * 0.72);",
+      "  float n1 = fbm(vec2(uv.x * 3.6 + vSeed * 5.3, uv.y * 4.2 - uTime * 2.4));",
+      "  float n2 = fbm(vec2(uv.x * 7.5 - vSeed * 3.1, uv.y * 6.2 - uTime * 3.9));",
+      "  float turb = n1 * 0.62 + n2 * 0.38;",
+      "  // Sculpted licking flame tongues with visible internal orange/yellow striations",
+      "  float width = mix(0.84, 0.06, pow(y, 0.75));",
+      "  float tongue = sin(x * 5.2 + turb * 5.5 + vSeed * 4.0) * 0.14 * y;",
+      "  float dx = abs(x + (turb - 0.5) * 0.64 * y + tongue) / max(0.06, width);",
+      "  float shape = (1.0 - smoothstep(0.18, 1.0, dx)) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.38, 0.96, y + (0.48 - turb) * 0.48));",
+      "  float intensity = clamp(shape * (0.68 + turb * 0.72), 0.0, 1.0);",
+      "  if (intensity < 0.06) discard;",
+      "  // Rich fiery color ramp with ZERO clipped flat white blowout!",
+      "  vec3 col = mix(vec3(0.58, 0.06, 0.01), vec3(0.92, 0.26, 0.02), smoothstep(0.06, 0.42, intensity));",
+      "  col = mix(col, vec3(0.99, 0.58, 0.06), smoothstep(0.42, 0.74, intensity));",
+      "  col = mix(col, vec3(1.0, 0.86, 0.28), smoothstep(0.74, 0.98, intensity) * (1.0 - y * 0.55));",
+      "  gl_FragColor = vec4(col, smoothstep(0.06, 0.58, intensity) * 0.86);",
       "}",
     ].join("\n"),
   });
@@ -822,7 +1031,7 @@ export function createIrregularFlagstone(seed: number, rx = 0.34, rz = 0.28): TH
  */
 export function buildGrassTuftGeometry(): THREE.BufferGeometry {
   const blades: THREE.BufferGeometry[] = [];
-  const bladeCount = 7;
+  const bladeCount = 5;
   let seed = 31337;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
@@ -903,30 +1112,60 @@ export async function populateLivedInInterior(
   const westEdge = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 4.8), edgeMat); westEdge.rotation.x = -Math.PI / 2; westEdge.position.set(-3.35, 0.066, 0); parent.add(westEdge);
   const shelfX = setting === "ontario" ? -1.85 : 1.35;
   const shelf = new THREE.Group(); shelf.position.set(shelfX, 1.62, -2.28);
-  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.06, 0.28), woodMat); plank.castShadow = true; shelf.add(plank);
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.06, 0.28), woodMat); plank.castShadow = false; shelf.add(plank);
   for (const bx of [-0.58, 0.58]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.22), darkWoodMat); br.position.set(bx, -0.11, -0.02); shelf.add(br); }
   const crockMat = new THREE.MeshStandardMaterial({ color: "#a8987c", roughness: 0.68 });
   const pewterMat = new THREE.MeshStandardMaterial({ color: "#767b82", roughness: 0.42, metalness: 0.65 });
   for (const [cx, r, h, m] of [[-0.5, 0.09, 0.2, crockMat], [-0.24, 0.075, 0.16, crockMat], [0.05, 0.06, 0.12, pewterMat], [0.24, 0.06, 0.12, pewterMat]] as const) {
-    const item = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 9), m); item.position.set(cx, 0.03 + h * 0.5, 0); shelf.add(item);
+    const item = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 6), m); item.position.set(cx, 0.03 + h * 0.5, 0); shelf.add(item);
   }
-  const bible = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.18), leatherMat); bible.position.set(0.52, 0.065, 0.01); shelf.add(bible); parent.add(shelf);
-  const hc = document.createElement("canvas"); hc.width = 64; hc.height = 128;
-  const hctx2 = hc.getContext("2d")!; hctx2.clearRect(0, 0, 64, 128);
-  hctx2.strokeStyle = "#4d3c28"; hctx2.lineWidth = 3; hctx2.beginPath(); hctx2.moveTo(32, 4); hctx2.lineTo(32, 42); hctx2.stroke();
-  for (let k = 0; k < 28; k++) {
-    const lx = 32 + ((k % 7) - 3) * 6; const ly = 36 + (k / 28) * 82;
-    hctx2.fillStyle = k % 3 === 0 ? "#4c5935" : k % 3 === 1 ? "#635b3c" : "#3a4528";
-    hctx2.beginPath(); hctx2.ellipse(lx, ly, 7, 13, ((k % 5) - 2) * 0.25, 0, Math.PI * 2); hctx2.fill();
+  const bible = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.18), leatherMat); bible.position.set(0.52, 0.065, 0.01); shelf.add(bible);
+  shelf.updateMatrixWorld(true);
+  const shByMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  for (const ch of [...shelf.children]) {
+    const m = ch as THREE.Mesh;
+    if (m.isMesh && !Array.isArray(m.material)) {
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      g.applyMatrix4(m.matrix);
+      for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!shByMat.has(m.material)) shByMat.set(m.material, []);
+      shByMat.get(m.material)!.push(g);
+    }
   }
-  const herbTex = new THREE.CanvasTexture(hc); herbTex.colorSpace = THREE.SRGBColorSpace;
-  const herbCardMat = new THREE.MeshStandardMaterial({ map: herbTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.94 });
+  shelf.clear();
+  for (const [mat, geos] of shByMat.entries()) {
+    const mg = mergeGeometries(geos, false);
+    if (mg) shelf.add(new THREE.Mesh(mg, mat));
+  }
+  parent.add(shelf);
+  // 3D bundled dried herbs tied with hemp twine (muted dry sage, heather-lavender, chamomile — zero flat green cards!)
   const herbAnchorX = setting === "ontario" ? -1.25 : -0.45;
+  const herbKinds: Array<"sage" | "lavender" | "chamomile"> = ["sage", "lavender", "chamomile"];
+  const herbRoot = new THREE.Group();
   for (let i = 0; i < 3; i++) {
-    const hGrp = new THREE.Group(); hGrp.position.set(herbAnchorX + i * 0.52, 2.38, -1.78 + (i % 2) * 0.2);
-    const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.48), herbCardMat);
-    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.48), herbCardMat); p2.rotation.y = Math.PI * 0.5;
-    hGrp.add(p1, p2); parent.add(hGrp);
+    const bundle = createDriedHerbBundle(herbKinds[i]);
+    bundle.position.set(herbAnchorX + i * 0.52, 2.52, -1.78 + (i % 2) * 0.2);
+    bundle.rotation.y = i * 1.15;
+    herbRoot.add(bundle);
+  }
+  // Merge all 3 bundles by color so 3 full 3D twine-tied herb bundles cost only 4 draw calls total!
+  herbRoot.updateMatrixWorld(true);
+  const hbByColor = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  herbRoot.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && !Array.isArray(m.material)) {
+      const key = (m.material as THREE.MeshStandardMaterial).color?.getHexString() || "x";
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      g.applyMatrix4(m.matrixWorld);
+      let b = hbByColor.get(key);
+      if (!b) { b = { mat: m.material, geos: [] }; hbByColor.set(key, b); }
+      b.geos.push(g);
+    }
+  });
+  for (const { mat, geos } of hbByColor.values()) {
+    const mg = mergeGeometries(geos, false);
+    if (mg) parent.add(new THREE.Mesh(mg, mat));
   }
   const pegX = setting === "ontario" ? 1.85 : -1.55;
   const pegRail = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.05), darkWoodMat); pegRail.position.set(pegX, 1.56, -2.35); parent.add(pegRail);
@@ -934,7 +1173,7 @@ export async function populateLivedInInterior(
   const hungApron = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.58, 0.05), linenMat); hungApron.position.set(pegX + 0.18, 1.25, -2.29); hungApron.rotation.z = -0.03;
   parent.add(hungShawl, hungApron);
   const woodX = setting === "ontario" ? -2.92 : -1.05; const woodZ = setting === "ontario" ? 1.38 : -1.55;
-  const logGeo = new THREE.CylinderGeometry(0.058, 0.065, 0.56, 7); logGeo.rotateZ(Math.PI / 2);
+  const logGeo = new THREE.CylinderGeometry(0.058, 0.065, 0.56, 5); logGeo.rotateZ(Math.PI / 2);
   const woodLogs = new THREE.InstancedMesh(logGeo, woodMat, 11); woodLogs.castShadow = true;
   const d = new THREE.Object3D(); let idx = 0;
   [4, 4, 3].forEach((cnt, r) => {
@@ -945,8 +1184,8 @@ export async function populateLivedInInterior(
   });
   parent.add(woodLogs);
   const cX = setting === "ontario" ? 0.15 : 1.55; const cZ = setting === "ontario" ? -0.45 : 0.25; const cY = 0.85;
-  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 10), pewterMat); holder.position.set(cX, cY, cZ);
-  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.14, 8), linenMat); wax.position.set(cX, cY + 0.08, cZ);
+  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 6), pewterMat); holder.position.set(cX, cY, cZ);
+  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.14, 5), linenMat); wax.position.set(cX, cY + 0.08, cZ);
   const candleFlame = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), new THREE.MeshBasicMaterial({ color: "#ffd875" })); candleFlame.position.set(cX, cY + 0.17, cZ);
   const candleLight = new THREE.PointLight("#ffbe6b", 2.0, 4.4, 1.8); candleLight.position.set(cX, cY + 0.24, cZ);
   parent.add(holder, wax, candleFlame, candleLight);
@@ -1106,6 +1345,8 @@ function buildTaperedBranchGeometry(
   rootFlareStrength = 0,
   uvScaleV = 2.0
 ): THREE.BufferGeometry {
+  tubularSegs = Math.max(4, Math.round(tubularSegs * 0.62));
+  radialSegs = Math.max(5, Math.round(radialSegs * 0.62));
   const frames = curve.computeFrenetFrames(tubularSegs, false);
   const positions: number[] = [];
   const normals: number[] = [];
@@ -1173,7 +1414,7 @@ function buildFoliageClusterGeo(size = 1.65): THREE.BufferGeometry {
     { rx: Math.PI / 2 - 0.35, ry: 0.5, rz: 0.25, s: 0.85 },
   ];
   for (const sp of specs) {
-    const p = new THREE.PlaneGeometry(size * sp.s, size * sp.s, 2, 2);
+    const p = new THREE.PlaneGeometry(size * sp.s, size * sp.s, 1, 1);
     // Gentle dome bow on each card
     const pos = p.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -1396,7 +1637,7 @@ export function buildRealisticTrees(
   clustersBySpecies.forEach((list, sp) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(clusterGeo, leafMats[sp], list.length);
-    im.castShadow = true;
+    im.castShadow = false;
     im.receiveShadow = true;
     list.forEach((item, idx) => {
       dummy.position.copy(item.pos);
@@ -1496,10 +1737,10 @@ export function upgradeAnimalShading(root: THREE.Object3D, kind?: "cow" | "horse
           std.metalness = 0.0;
           std.envMapIntensity = 0.72;
 
-          // Heritage 1850s Ontario Ayrshire/Shorthorn dappled cow coat shader
+          // 1850s Upper Canada Red Shorthorn / Red Devon dairy cow coat (natural rich red/chestnut with subtle strawberry-roan variation, no oversized toy patches)
           if (kind === "cow" && (nm === "main" || nm === "main_light" || nm === "")) {
             const isLight = nm === "main_light";
-            std.color.set(isLight ? "#d9cfc0" : "#6e3b1f");
+            std.color.set(isLight ? "#8f5236" : "#6c361d");
             std.onBeforeCompile = (shader) => {
               shader.vertexShader = shader.vertexShader
                 .replace("#include <common>", "#include <common>\nvarying vec3 vCowObjPos;")
@@ -1519,20 +1760,23 @@ export function upgradeAnimalShading(root: THREE.Object3D, kind?: "cow" | "horse
                 .replace("#include <color_fragment>", [
                   "#include <color_fragment>",
                   "vec3 cp = length(vCowObjPos) < 0.25 ? vCowObjPos * 85.0 : vCowObjPos * 1.25;",
-                  "float p1 = cwNoise(cp * 1.15 + vec3(1.4, 0.3, 2.2));",
-                  "float p2 = cwNoise(cp * 2.8 + vec3(4.1, 1.7, 0.8));",
-                  "float hair = cwNoise(cp * 28.0);",
-                  "float patchMask = smoothstep(0.43, 0.53, p1 * 0.74 + p2 * 0.26);",
-                  "vec3 mahogany = vec3(0.28, 0.11, 0.04);",
-                  "vec3 chestnut = vec3(0.46, 0.21, 0.08);",
-                  "vec3 cream = vec3(0.90, 0.85, 0.76);",
-                  "vec3 coat = mix(mix(mahogany, chestnut, p2), cream, patchMask * " + (isLight ? "0.96" : "0.90") + ");",
-                  "float bellyAo = mix(0.72, 1.06, smoothstep(-1.5, 2.2, cp.z));",
-                  "coat *= bellyAo * (0.90 + hair * 0.20);",
+                  "float p1 = cwNoise(cp * 1.4 + vec3(1.4, 0.3, 2.2));",
+                  "float p2 = cwNoise(cp * 3.6 + vec3(4.1, 1.7, 0.8));",
+                  "float hair = cwNoise(cp * 32.0);",
+                  "float roanFleck = smoothstep(0.68, 0.88, cwNoise(cp * 6.5 + vec3(2.1, 0.9, 5.2)));",
+                  "vec3 darkMahogany = vec3(0.24, 0.10, 0.045);",
+                  "vec3 richRed = vec3(0.42, 0.19, 0.085);",
+                  "vec3 warmChestnut = vec3(0.54, 0.28, 0.14);",
+                  "vec3 roanLight = vec3(0.68, 0.52, 0.40);",
+                  "vec3 coat = mix(darkMahogany, richRed, smoothstep(0.25, 0.72, p1));",
+                  "coat = mix(coat, warmChestnut, p2 * 0.48);",
+                  "coat = mix(coat, roanLight, roanFleck * " + (isLight ? "0.34" : "0.18") + ");",
+                  "float bellyAo = mix(0.68, 1.04, smoothstep(-1.4, 2.1, cp.z));",
+                  "coat *= bellyAo * (0.91 + hair * 0.18);",
                   "diffuseColor.rgb = coat;",
                 ].join("\n"));
             };
-            std.customProgramCacheKey = () => "vb-ayrshire-cow-" + (isLight ? "light" : "main");
+            std.customProgramCacheKey = () => "vb-shorthorn-cow-r5-" + (isLight ? "light" : "main");
           }
         }
         std.needsUpdate = true;

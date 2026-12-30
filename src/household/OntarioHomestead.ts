@@ -1,3 +1,4 @@
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as THREE from "three";
 import { buildRealisticTrees } from "./VisualBarHelpers";
 
@@ -155,7 +156,7 @@ export class OntarioHomestead {
         [barkMat, cutWoodMat, barkMat]
       );
       stump.position.set(sx, getGroundY(sx, sz) + 0.28, sz);
-      stump.castShadow = true;
+      stump.castShadow = false;
       stump.receiveShadow = true;
       this.group.add(stump);
     }
@@ -209,7 +210,7 @@ export class OntarioHomestead {
       const slope = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.24, 2.85), shakeMat);
       slope.position.set(0, 3.85, side * 1.15);
       slope.rotation.x = side * 0.56;
-      slope.castShadow = true;
+      slope.castShadow = false;
       barn.add(slope);
     }
     this.group.add(barn);
@@ -219,7 +220,7 @@ export class OntarioHomestead {
     well.position.set(-5.6, getGroundY(-5.6, 1.6), 1.6);
     const curb = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.76, 12), stoneMat);
     curb.position.y = 0.38;
-    curb.castShadow = true;
+    curb.castShadow = false;
     well.add(curb);
     const waterDisc = new THREE.Mesh(
       new THREE.CircleGeometry(0.56, 12),
@@ -230,12 +231,12 @@ export class OntarioHomestead {
     well.add(waterDisc);
     const fulcrum = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.65, 7), barkMat);
     fulcrum.position.set(-1.35, 1.32, 0);
-    fulcrum.castShadow = true;
+    fulcrum.castShadow = false;
     well.add(fulcrum);
     const sweepPole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.08, 4.2, 7), splitRailMat);
     sweepPole.rotation.z = Math.PI * 0.5 - 0.24;
     sweepPole.position.set(-0.95, 2.58, 0);
-    sweepPole.castShadow = true;
+    sweepPole.castShadow = false;
     well.add(sweepPole);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 5), cutWoodMat);
     rope.position.set(0.05, 1.78, 0);
@@ -253,13 +254,13 @@ export class OntarioHomestead {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.25, 6), barkMat);
       pole.position.set(Math.cos(a) * 0.46, 0.98, Math.sin(a) * 0.46);
       pole.rotation.set(Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36);
-      pole.castShadow = true;
+      pole.castShadow = false;
       sugar.add(pole);
     }
     const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 12), ironMat);
     kettle.scale.set(1.05, 0.78, 1.05);
     kettle.position.y = 0.62;
-    kettle.castShadow = true;
+    kettle.castShadow = false;
     sugar.add(kettle);
     this.sugarFlame = new THREE.Mesh(
       new THREE.ConeGeometry(0.24, 0.46, 6),
@@ -279,6 +280,37 @@ export class OntarioHomestead {
     // 6. REALISTIC MULTI-BRANCH HARDWOOD FOREST EDGE (Sugar Maple, Beech, Elm with GPU wind sway!)
     const trees = buildRealisticTrees(this.group, ontTex + "bark_brown_02_diff.jpg", "ontario", getGroundY);
     this.treeWind = trees.updateWind;
+    // Merge static non-instanced meshes by material (stumps, barn slopes, well-sweep, tripod poles -> saves ~16 draw calls!)
+    this.group.updateMatrixWorld(true);
+    const ohByMat = new Map<THREE.Material, { geos: THREE.BufferGeometry[]; cast: boolean; recv: boolean }>();
+    const ohRem: THREE.Object3D[] = [];
+    for (const ch of this.group.children) {
+      const m = ch as THREE.Mesh;
+      if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && m.geometry && m.geometry.attributes.position) {
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        g.applyMatrix4(m.matrix);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") g.deleteAttribute(k);
+        let b = ohByMat.get(m.material);
+        if (!b) { b = { geos: [], cast: false, recv: false }; ohByMat.set(m.material, b); }
+        b.geos.push(g);
+        if (m.castShadow) b.cast = true;
+        if (m.receiveShadow) b.recv = true;
+        ohRem.push(ch);
+      }
+    }
+    for (const r of ohRem) this.group.remove(r);
+    for (const [mat, b] of ohByMat.entries()) {
+      const mg = mergeGeometries(b.geos, false);
+      if (mg) {
+        const mm = new THREE.Mesh(mg, mat);
+        mm.castShadow = b.cast;
+        mm.receiveShadow = b.recv;
+        this.group.add(mm);
+      }
+    }
+
   }
 
   public update(_dt: number, elapsed: number): void {
