@@ -1,3 +1,4 @@
+import { CleanCutaway, makeCutawayCapMaterial, type WallCutawayState } from "./CleanCutaway";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -108,6 +109,7 @@ interface WallPiece {
   group: THREE.Group;
   normal: THREE.Vector3;
   currentScaleY: number;
+  cutaway?: CleanCutaway;
 }
 
 interface SmokePuff {
@@ -594,7 +596,24 @@ export class CutawayCroft {
       rd.updateMatrix();
       reliefMesh.setMatrixAt(i, rd.matrix);
     }
-    this.group.add(reliefMesh);
+    // Attach each set of projecting stones to its own wall so they never float when that wall is lowered.
+    for (const [wallName, from, to] of [["WallNorth", 0, 52], ["WallWest", 52, 72]] as const) {
+      const part = new THREE.InstancedMesh(reliefGeo, stoneMat, to - from);
+      part.castShadow = true;
+      part.receiveShadow = true;
+      const matrix = new THREE.Matrix4();
+      for (let i = from; i < to; i++) {
+        reliefMesh.getMatrixAt(i, matrix);
+        part.setMatrixAt(i - from, matrix);
+      }
+      this.group.getObjectByName(wallName)!.add(part);
+    }
+    reliefMesh.dispose();
+
+    const cutCapMat = makeCutawayCapMaterial(stoneMat, "#c2bba9");
+    for (const w of this.walls) {
+      w.cutaway = new CleanCutaway(this.group, w.group, this.H + 0.07, "stone", stoneMat, cutCapMat);
+    }
 
     // Exterior Scottish heather thatch-ropes (simmans) weighted with hanging fieldstones (merged into 2 draw calls!)
     const ropeMat = new THREE.MeshStandardMaterial({ color: "#6b5a3e", roughness: 0.95 });
@@ -694,10 +713,10 @@ export class CutawayCroft {
     }
   }
 
-  public getCutawayState(): { wallMode: WallMode; walls: Array<{ name: string; scaleY: number }>; roofSouthVisible: boolean; roofNorthVisible: boolean } {
+  public getCutawayState(): { wallMode: WallMode; walls: WallCutawayState[]; roofSouthVisible: boolean; roofNorthVisible: boolean } {
     return {
       wallMode: this.wallMode,
-      walls: this.walls.map((w) => ({ name: w.group.name, scaleY: w.currentScaleY })),
+      walls: this.walls.map((w) => w.cutaway!.state()),
       roofSouthVisible: this.roofSouthGroup.visible,
       roofNorthVisible: this.roofNorthGroup.visible,
     };
@@ -712,15 +731,9 @@ export class CutawayCroft {
     const rate = 1 - Math.exp(-8.0 * Math.min(dt, 0.1));
 
     for (const w of this.walls) {
-      let targetScale = 1.0;
-      if (this.wallMode === "down") targetScale = 0.16;
-      else if (this.wallMode === "up") targetScale = 1.0;
-      else targetScale = w.normal.dot(toCam) > 0.12 ? 0.16 : 1.0;
-
-      w.currentScaleY += (targetScale - w.currentScaleY) * rate;
-      w.group.scale.y = w.currentScaleY;
-      const lintel = w.group.getObjectByName("DoorLintel");
-      if (lintel) lintel.visible = w.currentScaleY > 0.45;
+      const lowered = this.wallMode === "down" || (this.wallMode === "auto" && w.normal.dot(toCam) > 0.12);
+      w.cutaway!.update(dt, lowered);
+      w.currentScaleY = w.cutaway!.ratio;
     }
 
     let targetSouthOpen = 0;

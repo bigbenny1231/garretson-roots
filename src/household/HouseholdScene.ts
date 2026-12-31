@@ -215,6 +215,7 @@ export class HouseholdScene {
       powerPreference: "high-performance",
       preserveDrawingBuffer: this.captureMode,
     });
+    this.renderer.localClippingEnabled = true;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(container.clientWidth || 390, container.clientHeight || 844);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

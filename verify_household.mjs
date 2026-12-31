@@ -224,6 +224,44 @@ assert(shareUrl.includes("chapter=kilmartin-1841"));
 await evalJs("window.__HOUSEHOLD_CAPTURE__.replayChapter()");
 assert.equal((await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()")).season, "spring");
 
+async function checkCutawayWalls(setting, view, st) {
+  const actual = await evalJs(`(() => {
+    const c = window.__HOUSEHOLD_CAPTURE__;
+    const scene = c.getScene();
+    scene.updateMatrixWorld(true);
+    const house = scene.getObjectByName(c.getSetting() === 'ontario' ? 'AldboroughLogCabin' : 'KilmartinCutawayCroft');
+    const visible = (o) => { if (!o) return false; for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    return ['WallNorth', 'WallSouth', 'WallEast', 'WallWest'].map((name) => {
+      const full = house.getObjectByName(name + '_Full');
+      const low = house.getObjectByName(name + '_Low');
+      let minY = Infinity, maxY = -Infinity;
+      if (low) low.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        minY = Math.min(minY, b.min.y); maxY = Math.max(maxY, b.max.y);
+      });
+      return { name, fullVisible: visible(full), lowVisible: visible(low), minY, maxY, scaleY: house.getObjectByName(name).scale.y };
+    });
+  })()`);
+  assert.equal(st.walls.length, 4);
+  const facing = { WallNorth: -st.camera[2], WallSouth: st.camera[2], WallWest: -st.camera[0], WallEast: st.camera[0] };
+  const len = Math.hypot(st.camera[0], st.camera[2]) || 1;
+  const threshold = setting === 'ontario' ? 0.25 : 0.12;
+  for (const w of st.walls) {
+    const a = actual.find((x) => x.name === w.name);
+    assert(a, 'missing wall ' + w.name);
+    const label = setting + ' ' + view + ' ' + w.name + ': ' + JSON.stringify({ w, a });
+    assert.equal(a.scaleY, 1, 'wall must not be scaled: ' + label);
+    if (facing[w.name] / len > threshold) {
+      assert(w.state === 'down' && w.lowVisible && !w.fullVisible && a.lowVisible && !a.fullVisible, 'lowered wall must show only the low-wall variant: ' + label);
+      assert(a.maxY >= 0.35 && a.maxY <= 0.5 && a.minY <= 0.05, 'low wall height out of range: ' + label);
+    } else {
+      assert(w.state === 'up' && w.fullVisible && !w.lowVisible && a.fullVisible && !a.lowVisible, 'standing wall must show only the full wall: ' + label);
+    }
+  }
+}
+
 // Wall & roof visibility from the default camera and the 4 cardinal orbit angles
 {
   const views = [
@@ -239,14 +277,15 @@ assert.equal((await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()")).se
       else await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [-0.2, 0.8, 0.2], yaw: 0.56, pitch: 0.46, distance: 16 })");
       for (let i = 0; i < 40; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
       const st = await evalJs("window.__HOUSEHOLD_CAPTURE__.getStructureState()");
-      const up = st.walls.filter((w) => w.scaleY > 0.85);
+      await checkCutawayWalls(setting, v.name, st);
+      const up = st.walls.filter((w) => w.state === 'up' && w.fullVisible && !w.lowVisible);
       const roof = st.roofSouthVisible || st.roofNorthVisible;
       const cam = st.camera;
       // The wall on the far side from the camera must stay standing.
       const farName = Math.abs(cam[0]) > Math.abs(cam[2]) ? (cam[0] > 0 ? "WallWest" : "WallEast") : (cam[2] > 0 ? "WallNorth" : "WallSouth");
       const far = st.walls.find((w) => w.name === farName);
-      const ok = st.wallMode === "auto" && up.length >= 2 && roof && far && far.scaleY > 0.85;
-      console.log("WALLS", setting, v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.scaleY.toFixed(2)), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, far: farName, ok }));
+      const ok = st.wallMode === "auto" && up.length >= 2 && roof && far && far.state === 'up' && far.fullVisible && !far.lowVisible;
+      console.log("WALLS", setting, v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.state), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, far: farName, ok }));
       assert(ok, setting + " " + v.name + " is missing standing walls or roof");
     }
   };
@@ -273,10 +312,11 @@ assert(ontPerf.triangles <= 450000);
     if (v.cam) await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate(" + JSON.stringify(v.cam) + ")");
     for (let i = 0; i < 40; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
     const st = await evalJs("window.__HOUSEHOLD_CAPTURE__.getStructureState()");
-    const up = st.walls.filter((w) => w.scaleY > 0.85);
+    await checkCutawayWalls("ontario", v.name, st);
+    const up = st.walls.filter((w) => w.state === 'up' && w.fullVisible && !w.lowVisible);
     const roof = st.roofSouthVisible || st.roofNorthVisible;
     const ok = st.setting === "ontario" && st.wallMode === "auto" && up.length >= 2 && roof;
-    console.log("WALLS ontario", v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.scaleY.toFixed(2)), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, ok }));
+    console.log("WALLS ontario", v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.state), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, ok }));
     assert(ok, "ontario " + v.name + " is missing standing walls or roof");
   }
 }

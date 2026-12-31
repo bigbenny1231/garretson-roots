@@ -1,3 +1,4 @@
+import { CleanCutaway, makeCutawayCapMaterial, type WallCutawayState } from "./CleanCutaway";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -79,6 +80,7 @@ interface WallPiece {
   group: THREE.Group;
   normal: THREE.Vector3;
   currentScaleY: number;
+  cutaway?: CleanCutaway;
 }
 
 interface SmokePuff {
@@ -766,6 +768,10 @@ export class OntarioLogCabin {
       axe.add(head);
       this.group.add(axe);
     }
+    const cutCapMat = makeCutawayCapMaterial(woodMat, "#c29b70");
+    for (const w of this.walls) {
+      w.cutaway = new CleanCutaway(this.group, w.group, this.H + 0.1, "log", logMat, cutCapMat, chinkMat);
+    }
   }
 
   public setWallMode(mode: WallMode): void {
@@ -839,10 +845,10 @@ export class OntarioLogCabin {
     void shelf;
   }
 
-  public getCutawayState(): { wallMode: WallMode; walls: Array<{ name: string; scaleY: number }>; roofSouthVisible: boolean; roofNorthVisible: boolean } {
+  public getCutawayState(): { wallMode: WallMode; walls: WallCutawayState[]; roofSouthVisible: boolean; roofNorthVisible: boolean } {
     return {
       wallMode: this.wallMode,
-      walls: this.walls.map((w) => ({ name: w.group.name, scaleY: w.currentScaleY })),
+      walls: this.walls.map((w) => w.cutaway!.state()),
       roofSouthVisible: this.roofSouthGroup.visible,
       roofNorthVisible: this.roofNorthGroup.visible,
     };
@@ -851,15 +857,9 @@ export class OntarioLogCabin {
   public update(dt: number, elapsed: number, cameraPos: THREE.Vector3): void {
     const camDir = new THREE.Vector3(cameraPos.x, 0, cameraPos.z).normalize();
     for (const w of this.walls) {
-      let target = 1;
-      if (this.wallMode === "down") {
-        target = 0.24;
-      } else if (this.wallMode === "auto") {
-        const facing = w.normal.dot(camDir);
-        target = facing > 0.25 ? 0.22 : 1.0;
-      }
-      w.currentScaleY = THREE.MathUtils.lerp(w.currentScaleY, target, Math.min(1, dt * 8));
-      w.group.scale.y = w.currentScaleY;
+      const lowered = this.wallMode === "down" || (this.wallMode === "auto" && w.normal.dot(camDir) > 0.25);
+      w.cutaway!.update(dt, lowered);
+      w.currentScaleY = w.cutaway!.ratio;
     }
 
     const wantSouthOpen = this.wallMode === "down" ? 1 : this.wallMode === "up" ? 0 : camDir.z > -0.15 ? 1 : 0;
