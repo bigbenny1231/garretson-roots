@@ -1,3 +1,4 @@
+import { registerTrees } from "./ViewCutaway";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -1578,12 +1579,13 @@ export function buildRealisticTrees(
       ];
 
   const woodGeos: THREE.BufferGeometry[] = [];
-  const clustersBySpecies: Array<Array<{ pos: THREE.Vector3; scale: number; rot: THREE.Euler; tint: THREE.Color }>> = [[], [], []];
+  const clustersBySpecies: Array<Array<{ pos: THREE.Vector3; scale: number; rot: THREE.Euler; tint: THREE.Color; tree?: number }>> = [[], [], []];
 
   let seed = setting === "ontario" ? 18521 : 18411;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-  placements.forEach(([tx, tz, sc, sp]) => {
+  placements.forEach(([tx, tz, sc, sp], treeIndex) => {
+    const woodStart = woodGeos.length;
     const gy = getGroundY(tx, tz);
     const isPine = speciesDefs[sp].shape === "pine";
     const trunkH = (isPine ? 5.2 : 4.1) * sc;
@@ -1685,6 +1687,13 @@ export function buildRealisticTrees(
         tint: new THREE.Color(1.04, 1.02, 0.98),
       });
     }
+    for (let wi = woodStart; wi < woodGeos.length; wi++) {
+      const wg = woodGeos[wi];
+      wg.setAttribute("aViewFade", new THREE.BufferAttribute(new Float32Array(wg.attributes.position.count).fill(treeIndex), 1));
+    }
+    for (const list of clustersBySpecies) {
+      for (const item of list) if (item.tree === undefined) item.tree = treeIndex;
+    }
   });
 
   // Single merged draw call for ALL trunks, root buttresses, and multi-level branches!
@@ -1695,6 +1704,8 @@ export function buildRealisticTrees(
   parent.add(woodMesh);
 
   // Instanced spherical-normal botanical leaf clusters (1 draw call per species!)
+  const leafMeshes: THREE.InstancedMesh[] = [];
+  const leafTrees: number[][] = [];
   const clusterGeo = buildFoliageClusterGeo(1.75);
   const dummy = new THREE.Object3D();
   clustersBySpecies.forEach((list, sp) => {
@@ -1713,7 +1724,11 @@ export function buildRealisticTrees(
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     parent.add(im);
+    leafMeshes.push(im);
+    leafTrees.push(list.map((item) => item.tree ?? 0));
   });
+  parent.updateMatrixWorld(true);
+  registerTrees(woodMesh, leafMeshes, leafTrees, placements.map(([x, z, scale]) => ({ x, y: getGroundY(x, z), z, scale })));
 
   return { updateWind: (elapsed: number) => { windUniform.value = elapsed; } };
 }

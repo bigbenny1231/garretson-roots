@@ -1,3 +1,4 @@
+import { HouseRoofCutaway } from "./ViewCutaway";
 import { CleanCutaway, makeCutawayCapMaterial, type WallCutawayState } from "./CleanCutaway";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -128,6 +129,7 @@ export class CutawayCroft {
   public isWheelSpinning = false;
 
   private walls: WallPiece[] = [];
+  public roofCutaway!: HouseRoofCutaway;
   private roofSouthGroup = new THREE.Group();
   private roofNorthGroup = new THREE.Group();
   private roofSouthOpen = 1;
@@ -610,6 +612,7 @@ export class CutawayCroft {
     }
     reliefMesh.dispose();
 
+    this.roofCutaway = new HouseRoofCutaway(this.group, this.roofSouthGroup, this.roofNorthGroup, false);
     const cutCapMat = makeCutawayCapMaterial(stoneMat, "#c2bba9");
     for (const w of this.walls) {
       w.cutaway = new CleanCutaway(this.group, w.group, this.H + 0.07, "stone", stoneMat, cutCapMat);
@@ -736,24 +739,7 @@ export class CutawayCroft {
       w.currentScaleY = w.cutaway!.ratio;
     }
 
-    let targetSouthOpen = 0;
-    let targetNorthOpen = 0;
-    if (this.wallMode === "down") { targetSouthOpen = 1; targetNorthOpen = 1; }
-    else if (this.wallMode === "up") { targetSouthOpen = 0; targetNorthOpen = 0; }
-    else {
-      targetSouthOpen = toCam.z > -0.15 ? 1 : 0;
-      targetNorthOpen = toCam.z < -0.25 ? 1 : 0;
-    }
-    this.roofSouthOpen += (targetSouthOpen - this.roofSouthOpen) * rate;
-    this.roofNorthOpen += (targetNorthOpen - this.roofNorthOpen) * rate;
-
-    this.roofSouthGroup.visible = this.roofSouthOpen < 0.96;
-    this.roofSouthGroup.position.y = this.roofSouthOpen * 1.4;
-    this.roofSouthGroup.scale.setScalar(Math.max(0.01, 1 - this.roofSouthOpen * 0.95));
-
-    this.roofNorthGroup.visible = this.roofNorthOpen < 0.96;
-    this.roofNorthGroup.position.y = this.roofNorthOpen * 1.4;
-    this.roofNorthGroup.scale.setScalar(Math.max(0.01, 1 - this.roofNorthOpen * 0.95));
+    this.roofCutaway.update(dt, this.wallMode, cameraPos);
 
     this.hearthFire.update(elapsed, dt);
 

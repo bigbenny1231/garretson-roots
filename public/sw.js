@@ -1,4 +1,4 @@
-const CACHE = "garretson-roots-v19-clean-cutaway";
+const CACHE = "garretson-roots-v20-all-angle-cutaway";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

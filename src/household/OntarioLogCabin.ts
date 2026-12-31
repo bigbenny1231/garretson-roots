@@ -1,3 +1,4 @@
+import { HouseRoofCutaway } from "./ViewCutaway";
 import { CleanCutaway, makeCutawayCapMaterial, type WallCutawayState } from "./CleanCutaway";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -108,6 +109,7 @@ export class OntarioLogCabin {
   public isWheelSpinning = false;
 
   private walls: WallPiece[] = [];
+  public roofCutaway!: HouseRoofCutaway;
   private roofSouthGroup = new THREE.Group();
   private roofNorthGroup = new THREE.Group();
   private roofSouthOpen = 1;
@@ -467,12 +469,15 @@ export class OntarioLogCabin {
     const stackLower = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 1.65), stoneMat);
     stackLower.position.set(-halfW - 0.42, 1.15, 0.05);
     stackLower.castShadow = true;
-    chimneyGroup.add(stackLower);
+    const chimneyStack = new THREE.Group();
+    chimneyStack.name = "ChimneyStack";
+    chimneyStack.add(stackLower);
 
     const stackUpper = new THREE.Mesh(new THREE.BoxGeometry(0.86, 2.6, 1.05), chinkMat);
     stackUpper.position.set(-halfW - 0.44, 3.45, 0.05);
     stackUpper.castShadow = true;
-    chimneyGroup.add(stackUpper);
+    chimneyStack.add(stackUpper);
+    this.group.add(chimneyStack);
     this.group.add(chimneyGroup);
 
     // Iron Hearth Crane + Hanging Cast-Iron Kettle & Dutch Oven inside firebox!
@@ -768,6 +773,7 @@ export class OntarioLogCabin {
       axe.add(head);
       this.group.add(axe);
     }
+    this.roofCutaway = new HouseRoofCutaway(this.group, this.roofSouthGroup, this.roofNorthGroup, true);
     const cutCapMat = makeCutawayCapMaterial(woodMat, "#c29b70");
     for (const w of this.walls) {
       w.cutaway = new CleanCutaway(this.group, w.group, this.H + 0.1, "log", logMat, cutCapMat, chinkMat);
@@ -862,12 +868,7 @@ export class OntarioLogCabin {
       w.currentScaleY = w.cutaway!.ratio;
     }
 
-    const wantSouthOpen = this.wallMode === "down" ? 1 : this.wallMode === "up" ? 0 : camDir.z > -0.15 ? 1 : 0;
-    const wantNorthOpen = this.wallMode === "down" ? 1 : this.wallMode === "up" ? 0 : camDir.z < -0.35 ? 1 : 0;
-    this.roofSouthOpen = THREE.MathUtils.lerp(this.roofSouthOpen, wantSouthOpen, Math.min(1, dt * 7));
-    this.roofNorthOpen = THREE.MathUtils.lerp(this.roofNorthOpen, wantNorthOpen, Math.min(1, dt * 7));
-    this.roofSouthGroup.visible = this.roofSouthOpen < 0.72;
-    this.roofNorthGroup.visible = this.roofNorthOpen < 0.72;
+    this.roofCutaway.update(dt, this.wallMode, cameraPos);
 
     if (this.isWheelSpinning) {
       this.spinningWheelMesh.rotation.z -= dt * 3.8;

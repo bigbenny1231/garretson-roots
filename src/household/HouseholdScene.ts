@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { OutdoorViewCutaway } from "./ViewCutaway";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
@@ -157,6 +158,7 @@ export class HouseholdScene {
   public readonly croft: CutawayCroft | OntarioLogCabin;
   public readonly animals: DioramaAnimals | OntarioAnimals;
   private ontarioHomestead: OntarioHomestead | null = null;
+  private outdoorView: OutdoorViewCutaway | null = null;
   private scotlandTreeWind: ((elapsed: number) => void) | null = null;
   private grassWindUniform = { value: 0 };
   public readonly characters: HouseholdCharacter[] = [];
@@ -661,6 +663,8 @@ export class HouseholdScene {
     }
     grass.instanceMatrix.needsUpdate = true;
     if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
+    grass.name = "Grass";
+    grass.userData.viewOccluder = "foliage";
     this.scene.add(grass);
 
     // Soft feathered damp worn earth & subtle puddle sheen outside doorway (zero hard rim!)
@@ -707,6 +711,8 @@ export class HouseholdScene {
       heather.setMatrixAt(hPlaced++, dummy.matrix);
     }
     heather.instanceMatrix.needsUpdate = true;
+    heather.name = "Heather";
+    heather.userData.viewOccluder = "foliage";
     this.scene.add(heather);
   }
 
@@ -932,6 +938,8 @@ export class HouseholdScene {
       const c = b.getCenter(new THREE.Vector3());
       root.position.set(x - c.x, this.getGroundY(x, z) - b.min.y + yOffset, z - c.z);
       root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = !skipShadow && Math.hypot(x, z) < 10.0; (o as THREE.Mesh).receiveShadow = true; } });
+      root.userData.outdoorProp = true;
+      if (gltf === fernGltf) root.traverse((o) => { o.userData.viewOccluder = "foliage"; });
       this.scene.add(root);
     };
 
@@ -950,6 +958,7 @@ export class HouseholdScene {
       boat.scale.setScalar(1.9);
       boat.position.set(11.5, -0.28, -17.5);
       boat.rotation.y = -0.65;
+      boat.userData.outdoorProp = true;
       this.scene.add(boat);
     }
 
@@ -963,6 +972,7 @@ export class HouseholdScene {
       rock.position.set(bx, this.getGroundY(bx, bz) + bs * 0.28, bz);
       rock.rotation.set(0.15, br, 0.1);
       rock.castShadow = true; rock.receiveShadow = true;
+      rock.userData.outdoorProp = true;
       this.scene.add(rock);
     }
     if (fernGltf) {
@@ -972,6 +982,12 @@ export class HouseholdScene {
     }
     await this.decimateHeavyMeshes();
     if (this.setting === "scotland") this.bindPropHighlights();
+    this.outdoorView = new OutdoorViewCutaway(
+      this.scene,
+      this.croft.group,
+      this.ontarioHomestead ? this.ontarioHomestead.group : null,
+      [this.animals.group, ...this.characters.map((c) => c.root), this.groundMesh, this.waterMesh]
+    );
   }
 
   /** Cut triangle cost on heavy scanned props without removing walls, roof or other structure. */
@@ -1026,7 +1042,36 @@ export class HouseholdScene {
   public getStructureState(): unknown {
     const c = this.croft as CutawayCroft | OntarioLogCabin;
     const st = c.getCutawayState();
-    return { ...st, camera: this.camera.position.toArray(), setting: this.setting };
+    return {
+      ...st,
+      camera: this.camera.position.toArray(),
+      setting: this.setting,
+      fade: c.roofCutaway.state(),
+      interiorBlockers: this.getInteriorBlockers(),
+    };
+  }
+
+  private getInteriorBlockers(): string[] {
+    this.scene.updateMatrixWorld(true);
+    const origin = this.camera.position.clone();
+    const target = this.croft.group.localToWorld(new THREE.Vector3(0, 0.12, 0));
+    const direction = target.clone().sub(origin);
+    const distance = direction.length();
+    const ray = new THREE.Raycaster(origin, direction.normalize(), 0, distance);
+    const blockers: string[] = [];
+    const visit = (o: THREE.Object3D) => {
+      if (!o.visible) return;
+      const mesh = o as THREE.Mesh;
+      const kind = o.userData.viewOccluder as string | undefined;
+      if (mesh.isMesh && kind) {
+        const hits: THREE.Intersection[] = [];
+        mesh.raycast(ray, hits);
+        if (hits.some((h) => h.distance < distance)) blockers.push(kind + ":" + (o.name || o.parent?.name || o.type));
+      }
+      for (const child of o.children) visit(child);
+    };
+    visit(this.scene);
+    return blockers;
   }
 
   public applyTimeOfDay(t: number): void {
@@ -1594,6 +1639,7 @@ export class HouseholdScene {
 
     for (const m of this.mistSprites) m.sprite.position.x = m.baseX + Math.sin(this.elapsed * m.speed + m.phase) * 2.2;
     (this.waterMesh.material as THREE.MeshStandardMaterial).roughness = 0.13 + Math.sin(this.elapsed * 1.8) * 0.03;
+    this.outdoorView?.update(safeDt, this.camera, this.croft.wallMode);
     this.renderer.render(this.scene, this.camera);
   }
 

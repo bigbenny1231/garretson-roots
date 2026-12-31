@@ -187,6 +187,8 @@ export class OntarioHomestead {
         wheatMesh.setMatrixAt(wIdx++, dummy.matrix);
       }
     }
+    wheatMesh.name = "Wheat";
+    wheatMesh.userData.viewOccluder = "foliage";
     this.group.add(wheatMesh);
 
     // 3. NOTCHED LOG BARN (East side of barnyard, x=9.8, z=-4.2)
@@ -286,7 +288,7 @@ export class OntarioHomestead {
     const ohRem: THREE.Object3D[] = [];
     for (const ch of this.group.children) {
       const m = ch as THREE.Mesh;
-      if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && m.geometry && m.geometry.attributes.position) {
+      if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && !m.userData.keepSeparate && !Array.isArray(m.material) && m.geometry && m.geometry.attributes.position) {
         const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
         g.applyMatrix4(m.matrix);
         if (!g.attributes.normal) g.computeVertexNormals();
