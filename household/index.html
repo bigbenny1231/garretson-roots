@@ -11,7 +11,35 @@
     <div id="scene-mount"></div>
     <div id="vignette-layer"></div>
 
-    <!-- Top Timeline Scrubber (1790–1940) -->
+    <!-- Floating World Overlay: Character Chore Progress Bars & +Resource Popups -->
+    <div id="world-overlay" aria-hidden="true"></div>
+
+    <!-- Chapter 1 Top HUD (shown in Scotland 1841 chapter mode) -->
+    <section id="chapter-top-hud" aria-label="Chapter 1 resources and season">
+      <div class="ch-top-row">
+        <div class="ch-season-block">
+          <div id="ch-season-title" class="serif">Spring 1840</div>
+          <div id="ch-season-timer">1:30</div>
+        </div>
+        <div class="ch-res-bar" aria-label="Household resources">
+          <div class="res-pill" title="Food"><span class="res-ico">🥔</span><span id="res-food">52</span></div>
+          <div class="res-pill" title="Peat / Warmth"><span class="res-ico">🔥</span><span id="res-peat">42</span></div>
+          <div class="res-pill" title="Shillings (Autumn rent: 14s)"><span class="res-ico">🪙</span><span id="res-shillings">4s</span></div>
+          <div class="res-pill" title="Family Spirits"><span class="res-ico">✨</span><span id="res-spirits">74</span></div>
+        </div>
+        <div class="ch-util-btns">
+          <button id="btn-ch-share" class="mini-icon-btn" title="Share chapter link (living hidden)" aria-label="Share chapter">↗</button>
+          <button id="btn-ch-mute" class="mini-icon-btn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+        </div>
+      </div>
+      <div class="ch-goals-row">
+        <div id="ch-goals-list" class="ch-goals-list"></div>
+        <button id="btn-end-season" class="end-season-btn" title="Advance to next season">End Season →</button>
+      </div>
+      <div id="ch-hardship-banner" class="ch-hardship-banner hidden"></div>
+    </section>
+
+    <!-- Top Timeline Scrubber (shown in Ontario or Free Explore) -->
     <header id="top-timeline">
       <div class="timeline-track-wrap">
         <div class="timeline-years" id="timeline-ticks">
@@ -34,13 +62,33 @@
       </div>
     </header>
 
+    <!-- Compact Setting Switcher for Chapter Mode -->
+    <div id="chapter-setting-bar" class="setting-switch ch-setting-float" role="tablist" aria-label="Household setting">
+      <button id="btn-ch-scotland" class="set-pill active" role="tab" aria-selected="true">Scotland 1840–41</button>
+      <button id="btn-ch-ontario" class="set-pill" role="tab" aria-selected="false">Ontario 1850s</button>
+    </div>
+
     <!-- Record-grounded NPC Speech Bubble -->
     <div id="speech-bubble" class="hidden">
       <div id="speech-speaker" class="speech-speaker">Annabella McPherson</div>
       <div id="speech-text" class="speech-text"></div>
     </div>
 
-    <div id="hint-toast">Drag to orbit · Pinch to zoom · Tap person or ground to walk</div>
+    <div id="hint-toast">Drag to orbit · Pinch to zoom · Tap person or chore</div>
+    <div id="share-toast" class="share-toast hidden"></div>
+
+    <!-- Chapter 1 Chore & Character Bar (above bottom HUD, big portrait touch targets) -->
+    <section id="chore-bar-wrap" aria-label="Assign household chores">
+      <div class="char-pills">
+        <button id="btn-pick-annabella" class="char-pill active" data-char="annabella-mcpherson">
+          <span class="char-dot"></span><span>Annabella</span>
+        </button>
+        <button id="btn-pick-dugald" class="char-pill" data-char="dugald-mclean">
+          <span class="char-dot"></span><span>Dugald</span>
+        </button>
+      </div>
+      <div id="chore-buttons" class="chore-buttons"></div>
+    </section>
 
     <!-- Bottom HUD: Translucent Portrait Card + Thin Gold Line-Icon Dock -->
     <footer id="bottom-hud">
@@ -81,6 +129,11 @@
         </a>
       </nav>
     </footer>
+
+    <!-- Chapter 1 Modal (Intro / Events / 1841 Census Record Card / Reveal / Summary) -->
+    <div id="chapter-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+      <div id="chapter-modal-card" class="sheet-card chapter-card"></div>
+    </div>
 
     <!-- Family Tree Panel -->
     <aside id="tree-panel" class="hidden" aria-label="Family Tree">

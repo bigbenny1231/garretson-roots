@@ -105,6 +105,118 @@ for (let i = 0; i < 5; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.1)
 const perf = await evalJs("window.__HOUSEHOLD_CAPTURE__.getPerf()");
 console.log("PERF:", JSON.stringify(perf));
 
+
+// === Test 0: Chapter 1 Kilmartin 1840-41 Full Core Loop ===
+let ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+console.log("CH INTRO 0:", JSON.stringify(ch));
+assert.equal(ch.phase, "intro");
+assert.equal(ch.introStep, 0);
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.nextIntro()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "intro");
+assert.equal(ch.introStep, 1);
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.nextIntro()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "playing");
+assert.equal(ch.season, "spring");
+const startPeat = ch.resources.peat;
+
+// Spring 1840: Assign Dugald peat x2 and Annabella kail x2 to meet Spring goals
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('dugald_peat')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.5)");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('dugald-mclean')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('dugald_peat')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('dugald-mclean')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('annabella_kail')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('annabella-mcpherson')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('annabella_kail')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('annabella-mcpherson')");
+
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+console.log("CH SPRING AFTER CHORES:", JSON.stringify({ season: ch.season, goalsMet: ch.goalsMet, chores: ch.choresCompleted, res: ch.resources }));
+assert.equal(ch.goalsMet, true, "Spring goals should be met");
+assert(ch.resources.peat > startPeat, "Peat should increase after cutting peat");
+
+// Advance to Summer 1840
+await evalJs("window.__HOUSEHOLD_CAPTURE__.advanceSeason()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.season, "summer");
+
+// Summer chores trigger Neighbour Choice event
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('dugald_sheep')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('dugald-mclean')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('annabella_spin')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('annabella-mcpherson')");
+
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+console.log("CH SUMMER EVENT:", JSON.stringify({ phase: ch.phase, activeEventId: ch.activeEventId }));
+assert.equal(ch.phase, "event");
+assert.equal(ch.activeEventId, "neighbour_harvest");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.chooseEventOption('help_neighbour')");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "playing");
+assert.equal(ch.choicesMade.length, 1);
+
+// Advance to Autumn 1840
+await evalJs("window.__HOUSEHOLD_CAPTURE__.advanceSeason()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.season, "autumn");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('dugald_kail')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('dugald-mclean')");
+
+// End Autumn -> Rent Day event (shortfall since shillings < 14)
+await evalJs("window.__HOUSEHOLD_CAPTURE__.advanceSeason()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+console.log("CH AUTUMN RENT:", JSON.stringify({ phase: ch.phase, activeEventId: ch.activeEventId, shillings: ch.resources.shillings }));
+assert.equal(ch.phase, "event");
+assert(ch.activeEventId === "rent_day_shortfall" || ch.activeEventId === "rent_day_paid");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.chooseEventOption(window.__HOUSEHOLD_CAPTURE__.getChapterState().activeEventId === 'rent_day_shortfall' ? 'sell_sheep' : 'pay_full')");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "playing");
+assert.equal(ch.season, "winter");
+
+// Winter 1840-41 chores
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('annabella_cook')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('annabella-mcpherson')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.assignChore('annabella_mend')");
+await evalJs("window.__HOUSEHOLD_CAPTURE__.fastForwardChore('annabella-mcpherson')");
+
+// End Winter -> June 1841 Census Record Card -> Reveal -> Summary
+await evalJs("window.__HOUSEHOLD_CAPTURE__.advanceSeason()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+console.log("CH CENSUS:", JSON.stringify({ phase: ch.phase }));
+assert.equal(ch.phase, "record");
+const quoteText = await evalJs("document.querySelector('.census-quote-box')?.textContent || ''");
+assert(quoteText.includes("Torranmore") && quoteText.includes("MCLEAN Dugald"), "Census Record Card must quote verified Torranmore transcript");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.nextEndCard()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "reveal");
+
+await evalJs("window.__HOUSEHOLD_CAPTURE__.nextEndCard()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "summary");
+
+const shareUrl = await evalJs("window.__HOUSEHOLD_CAPTURE__.shareChapter()");
+console.log("SHARE URL:", shareUrl);
+assert(shareUrl.includes("chapter=kilmartin-1841"), "Share URL should include chapter param");
+
+// Replay resets cleanly
+await evalJs("window.__HOUSEHOLD_CAPTURE__.replayChapter()");
+ch = await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()");
+assert.equal(ch.phase, "playing");
+assert.equal(ch.season, "spring");
+assert.equal(ch.choresCompleted, 0);
+
+// Dismiss chapter to free mode for remaining legacy checks
+await evalJs("window.__HOUSEHOLD_CAPTURE__.advanceSeason(); window.__HOUSEHOLD_CAPTURE__.advanceSeason(); window.__HOUSEHOLD_CAPTURE__.chooseEventOption('work_own'); window.__HOUSEHOLD_CAPTURE__.advanceSeason(); window.__HOUSEHOLD_CAPTURE__.advanceSeason(); window.__HOUSEHOLD_CAPTURE__.chooseEventOption('sell_sheep'); window.__HOUSEHOLD_CAPTURE__.advanceSeason(); window.__HOUSEHOLD_CAPTURE__.nextEndCard(); window.__HOUSEHOLD_CAPTURE__.nextEndCard(); window.__HOUSEHOLD_CAPTURE__.nextEndCard();");
+console.log("CHAPTER 1 FULL LOOP PASSED!");
+
 // Test 1: Synthetic PointerEvent touch orbit & pinch & tap on canvas
 const touchTest = await evalJs(`(() => {
   const canvas = document.querySelector("#scene-mount canvas");

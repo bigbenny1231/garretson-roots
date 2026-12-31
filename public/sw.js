@@ -1,4 +1,4 @@
-const CACHE = "garretson-roots-v14-grounding";
+const CACHE = "garretson-roots-v15-chapter1";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

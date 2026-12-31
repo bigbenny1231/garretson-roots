@@ -19,6 +19,7 @@ import {
 export type HouseholdSetting = "scotland" | "ontario";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
 import type { HouseholdPerson } from "./gedcomParser";
+import type { ChoreDef, SeasonId } from "./ChapterEngine";
 
 export interface CharacterTask {
   label: string; x: number; z: number; duration: number;
@@ -32,6 +33,7 @@ export interface HouseholdCharacter {
   activeAnim: "idle" | "walk"; tasks: CharacterTask[]; taskIdx: number; taskTimer: number;
   waypoints: Array<[number, number]>; isManualWalk: boolean; activityText: string; facingYaw: number;
   warmth: number; energy: number; taskProgress: number;
+  activeChore?: ChoreDef | null;
 }
 
 export interface ScenePerfStats {
@@ -42,6 +44,7 @@ export interface HouseholdCallbacks {
   onSelectCharacter: (char: HouseholdCharacter) => void;
   onCharacterActivity: (char: HouseholdCharacter) => void;
   onGroundWalkCommand: (char: HouseholdCharacter, x: number, z: number) => void;
+  onChoreComplete?: (char: HouseholdCharacter, chore: ChoreDef) => void;
 }
 
 function makeCrossedCardGeo(w: number, h: number): THREE.BufferGeometry {
@@ -952,6 +955,67 @@ export class HouseholdScene {
     }
   }
 
+  public applySeason(season: SeasonId): void {
+    if (this.setting !== "scotland") return;
+    const cfg: Record<SeasonId, { tod: number; gndTint: string; fogMix: string; fogAmt: number; density: number }> = {
+      spring: { tod: 0.28, gndTint: "#eef8e6", fogMix: "#b8d0c8", fogAmt: 0.20, density: 0.0085 },
+      summer: { tod: 0.42, gndTint: "#fff6d8", fogMix: "#d8cfa8", fogAmt: 0.16, density: 0.0075 },
+      autumn: { tod: 0.60, gndTint: "#e8c49a", fogMix: "#c89668", fogAmt: 0.26, density: 0.0098 },
+      winter: { tod: 0.80, gndTint: "#bcc8d8", fogMix: "#788aa4", fogAmt: 0.36, density: 0.0125 },
+      census: { tod: 0.34, gndTint: "#f6faee", fogMix: "#c6d8e4", fogAmt: 0.14, density: 0.0072 },
+    };
+    const c = cfg[season];
+    this.applyTimeOfDay(c.tod);
+    const mat = this.groundMesh.material as THREE.MeshStandardMaterial;
+    if (mat && mat.color) mat.color.set(c.gndTint);
+    this.fog.color.lerp(new THREE.Color(c.fogMix), c.fogAmt);
+    this.fog.density = c.density;
+  }
+
+  public assignChore(charId: string, chore: ChoreDef): boolean {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch) return false;
+    ch.activeChore = chore;
+    ch.isManualWalk = false;
+    ch.taskTimer = chore.duration;
+    ch.taskProgress = 0;
+    ch.waypoints = this.buildPathWaypoints(ch.root.position.x, ch.root.position.z, chore.x, chore.z);
+    ch.activityText = "Heading to: " + chore.label;
+    this.callbacks.onCharacterActivity(ch);
+    return true;
+  }
+
+  public fastForwardChore(charId: string): boolean {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch || !ch.activeChore) return false;
+    const chore = ch.activeChore;
+    ch.waypoints = [];
+    ch.root.position.set(chore.x, this.characterGroundY(chore.x, chore.z), chore.z);
+    ch.taskTimer = 0.01;
+    ch.taskProgress = 0.99;
+    return true;
+  }
+
+  public getCharacterScreenPos(charId: string): {
+    x: number; y: number; visible: boolean; progress: number; working: boolean; choreLabel: string;
+  } {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch) return { x: 0, y: 0, visible: false, progress: 0, working: false, choreLabel: "" };
+    const v = new THREE.Vector3(ch.root.position.x, ch.root.position.y + 1.92, ch.root.position.z);
+    v.project(this.camera);
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
+    const visible = v.z >= -1 && v.z <= 1;
+    return {
+      x: (v.x * 0.5 + 0.5) * w,
+      y: (-v.y * 0.5 + 0.5) * h,
+      visible,
+      progress: ch.taskProgress,
+      working: Boolean(ch.activeChore),
+      choreLabel: ch.activeChore ? ch.activeChore.shortName : "",
+    };
+  }
+
   public selectCharacter(id: string): HouseholdCharacter | null {
     const ch = this.characters.find((c) => c.id === id);
     if (!ch) return null;
@@ -965,6 +1029,8 @@ export class HouseholdScene {
   }
 
   public commandWalkTo(x: number, z: number): void {
+    const cur = this.getSelectedCharacter();
+    if (cur) cur.activeChore = null;
     const ch = this.getSelectedCharacter();
     const clampedX = THREE.MathUtils.clamp(x, -12, 12);
     const clampedZ = THREE.MathUtils.clamp(z, -9, 11);
@@ -1049,13 +1115,18 @@ export class HouseholdScene {
           ch.waypoints.shift();
           if (ch.waypoints.length === 0) {
             this.setCharAnim(ch, "idle");
-            ch.activityText = ch.isManualWalk ? "Standing at destination" : ch.tasks[ch.taskIdx].label;
+            ch.activityText = ch.activeChore
+              ? ch.activeChore.label
+              : ch.isManualWalk
+              ? "Standing at destination"
+              : ch.tasks[ch.taskIdx].label;
             this.callbacks.onCharacterActivity(ch);
           }
         }
       } else {
         this.setCharAnim(ch, "idle");
-        const task = ch.tasks[ch.taskIdx];
+        const chore = ch.activeChore || null;
+        const task = chore || ch.tasks[ch.taskIdx];
         if (!ch.isManualWalk && task.faceX !== undefined && task.faceZ !== undefined) {
           let diff = Math.atan2(task.faceX - ch.root.position.x, task.faceZ - ch.root.position.z) - ch.facingYaw;
           while (diff > Math.PI) diff -= Math.PI * 2;
@@ -1066,20 +1137,30 @@ export class HouseholdScene {
         if (!ch.isManualWalk && task.spinsWheel) {
           wheelSpinning = true;
           ch.root.rotation.z = Math.sin(this.elapsed * 3.4) * 0.028;
+        } else if (chore) {
+          ch.root.rotation.z = Math.sin(this.elapsed * 4.2) * 0.035;
         } else {
           ch.root.rotation.z *= 0.85;
         }
         if (ch.peatBasket) ch.peatBasket.visible = !ch.isManualWalk && Boolean(task.carriesPeat);
         ch.taskTimer -= safeDt;
-        ch.taskProgress = THREE.MathUtils.clamp(1 - ch.taskTimer / Math.max(1, task.duration), 0.08, 1);
+        ch.taskProgress = THREE.MathUtils.clamp(1 - ch.taskTimer / Math.max(1, task.duration), 0.05, 1);
         if (ch.taskTimer <= 0) {
-          ch.isManualWalk = false;
-          ch.taskIdx = (ch.taskIdx + 1) % ch.tasks.length;
-          const next = ch.tasks[ch.taskIdx];
-          ch.taskTimer = next.duration;
-          ch.waypoints = this.buildPathWaypoints(ch.root.position.x, ch.root.position.z, next.x, next.z);
-          ch.activityText = "Heading to: " + next.label;
-          this.callbacks.onCharacterActivity(ch);
+          if (chore) {
+            ch.activeChore = null;
+            ch.activityText = "Finished: " + chore.shortName;
+            this.callbacks.onChoreComplete?.(ch, chore);
+            this.callbacks.onCharacterActivity(ch);
+            ch.taskTimer = 4.5;
+          } else {
+            ch.isManualWalk = false;
+            ch.taskIdx = (ch.taskIdx + 1) % ch.tasks.length;
+            const next = ch.tasks[ch.taskIdx];
+            ch.taskTimer = next.duration;
+            ch.waypoints = this.buildPathWaypoints(ch.root.position.x, ch.root.position.z, next.x, next.z);
+            ch.activityText = "Heading to: " + next.label;
+            this.callbacks.onCharacterActivity(ch);
+          }
         }
       }
       const nearHearth = Math.hypot(ch.root.position.x - 0.25, ch.root.position.z - 0.15) < 3.6;
