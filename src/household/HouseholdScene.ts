@@ -19,7 +19,7 @@ import {
 export type HouseholdSetting = "scotland" | "ontario";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
 import type { HouseholdPerson } from "./gedcomParser";
-import type { ChoreDef, SeasonId } from "./ChapterEngine";
+import { INTERACTABLES, type ChoreDef, type InteractableDef, type SeasonId } from "./ChapterEngine";
 
 export interface CharacterTask {
   label: string; x: number; z: number; duration: number;
@@ -34,6 +34,7 @@ export interface HouseholdCharacter {
   waypoints: Array<[number, number]>; isManualWalk: boolean; activityText: string; facingYaw: number;
   warmth: number; energy: number; taskProgress: number;
   activeChore?: ChoreDef | null;
+  choreQueue: ChoreDef[];
 }
 
 export interface ScenePerfStats {
@@ -45,6 +46,8 @@ export interface HouseholdCallbacks {
   onCharacterActivity: (char: HouseholdCharacter) => void;
   onGroundWalkCommand: (char: HouseholdCharacter, x: number, z: number) => void;
   onChoreComplete?: (char: HouseholdCharacter, chore: ChoreDef) => void;
+  onTapInteractable?: (item: InteractableDef, screenX: number, screenY: number) => void;
+  onQueueChanged?: (char: HouseholdCharacter) => void;
 }
 
 function makeCrossedCardGeo(w: number, h: number): THREE.BufferGeometry {
@@ -171,8 +174,19 @@ export class HouseholdScene {
   private mistSprites: Array<{ sprite: THREE.Sprite; baseX: number; baseZ: number; speed: number; phase: number }> = [];
   private groundMesh: THREE.Mesh;
   private selectionGroup: THREE.Group;
+  private plumbobMesh: THREE.Mesh;
   private destRipple: THREE.Mesh;
   private destRippleAge = 99;
+  private walkPathLine: THREE.Line;
+  private walkPathGoal: THREE.Mesh;
+  private interactableNodes: Array<{
+    def: InteractableDef;
+    hitbox: THREE.Mesh;
+    ring: THREE.Mesh;
+    beacon: THREE.Mesh;
+  }> = [];
+  private activeInteractableId: string | null = null;
+  private hoveredInteractableId: string | null = null;
   private raycaster = new THREE.Raycaster();
   private loadPromise: Promise<void>;
   private rafId: number | null = null;
@@ -221,7 +235,12 @@ export class HouseholdScene {
     });
     this.dioramaCam.minPitch = 0.20;
     this.dioramaCam.minDist = 6.8;
-    this.dioramaCam.attach(this.renderer.domElement, (ev) => this.handleTap(ev));
+    this.dioramaCam.attach(
+      this.renderer.domElement,
+      (ev) => this.handleTap(ev),
+      () => this.focusOnSelected(),
+      (ev) => this.handleHover(ev)
+    );
     this.dioramaCam.update(1, this.camera);
 
     // Dramatic Golden-Hour Cloudy Sky Dome with Sunbeams
@@ -347,6 +366,48 @@ export class HouseholdScene {
     this.destRipple.rotation.x = -Math.PI / 2;
     this.destRipple.visible = false;
     this.scene.add(this.destRipple);
+
+    // Sims-style period amber-gold Plumbob diamond over selected character
+    const plumbobGeo = new THREE.OctahedronGeometry(0.14, 0);
+    plumbobGeo.scale(0.85, 1.65, 0.85);
+    const plumbobMat = new THREE.MeshStandardMaterial({
+      color: "#f6cf74",
+      emissive: "#d99b2e",
+      emissiveIntensity: 0.72,
+      roughness: 0.18,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.94,
+    });
+    this.plumbobMesh = new THREE.Mesh(plumbobGeo, plumbobMat);
+    this.plumbobMesh.position.set(0, 2.22, 0);
+    this.scene.add(this.plumbobMesh);
+
+    // Walk-to dashed path & grounded destination marker
+    const pathGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const pathMat = new THREE.LineDashedMaterial({
+      color: "#f6d48b",
+      dashSize: 0.28,
+      gapSize: 0.18,
+      transparent: true,
+      opacity: 0.82,
+    });
+    this.walkPathLine = new THREE.Line(pathGeo, pathMat);
+    this.walkPathLine.visible = false;
+    this.scene.add(this.walkPathLine);
+
+    this.walkPathGoal = new THREE.Mesh(
+      new THREE.RingGeometry(0.24, 0.36, 28),
+      new THREE.MeshBasicMaterial({ color: "#ffe19e", transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    this.walkPathGoal.rotation.x = -Math.PI / 2;
+    this.walkPathGoal.visible = false;
+    this.scene.add(this.walkPathGoal);
+
+    // Tappable interactable station highlights (Scotland croft)
+    if (this.setting === "scotland") {
+      this.buildInteractableHighlights();
+    }
 
     this.initCharacters(initialCouple);
     this.applyTimeOfDay(this.timeOfDay);
@@ -745,7 +806,7 @@ export class HouseholdScene {
         id: d.person.id, person: d.person, roleLabel: d.roleLabel, portraitUrl: d.portraitUrl, spokenLine: d.spokenLine,
         root, hitbox, peatBasket, mixer: null, idleAction: null, walkAction: null, activeAnim: "idle",
         tasks: d.tasks, taskIdx: 0, taskTimer: d.tasks[0].duration, waypoints: [], isManualWalk: false,
-        activityText: d.tasks[0].label, facingYaw: 0, warmth: 0.86, energy: 0.8, taskProgress: 0.35,
+        activityText: d.tasks[0].label, facingYaw: 0, warmth: 0.86, energy: 0.8, taskProgress: 0.35, choreQueue: [],
       });
     }
     this.selectedCharId = this.characters[0].id;
@@ -972,6 +1033,122 @@ export class HouseholdScene {
     this.fog.density = c.density;
   }
 
+  private buildInteractableHighlights(): void {
+    for (const def of INTERACTABLES) {
+      const gy = this.characterGroundY(def.x, def.z);
+      const hitbox = new THREE.Mesh(
+        new THREE.CylinderGeometry(def.radius * 0.72, def.radius * 0.72, 1.35, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitbox.position.set(def.x, gy + 0.68, def.z);
+      hitbox.userData.interactableId = def.id;
+      this.scene.add(hitbox);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(def.radius * 0.52, def.radius * 0.66, 28),
+        new THREE.MeshBasicMaterial({
+          color: "#f6d48b",
+          transparent: true,
+          opacity: 0.32,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(def.x, gy + 0.045, def.z);
+      this.scene.add(ring);
+
+      const beacon = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.085, 0),
+        new THREE.MeshBasicMaterial({
+          color: "#ffe7a8",
+          transparent: true,
+          opacity: 0.58,
+        })
+      );
+      beacon.position.set(def.x, gy + 1.05, def.z);
+      this.scene.add(beacon);
+
+      this.interactableNodes.push({ def, hitbox, ring, beacon });
+    }
+  }
+
+  public setActiveInteractable(id: string | null): void {
+    this.activeInteractableId = id;
+  }
+
+  public getInteractableScreenPos(id: string): { x: number; y: number; visible: boolean } {
+    const node = this.interactableNodes.find((n) => n.def.id === id);
+    if (!node) return { x: 206, y: 420, visible: false };
+    const v = node.beacon.position.clone().project(this.camera);
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
+    return {
+      x: (v.x * 0.5 + 0.5) * w,
+      y: (-v.y * 0.5 + 0.5) * h,
+      visible: v.z >= -1 && v.z <= 1,
+    };
+  }
+
+  public focusOnSelected(): void {
+    const sel = this.getSelectedCharacter();
+    if (!sel) return;
+    this.dioramaCam.setDesired({
+      target: [sel.root.position.x, Math.max(0.85, sel.root.position.y + 0.85), sel.root.position.z],
+      distance: 13.5,
+      pitch: 0.44,
+    });
+  }
+
+  public queueChore(charId: string, chore: ChoreDef): boolean {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch) return false;
+    if (!ch.activeChore) {
+      const ok = this.assignChore(charId, chore);
+      this.callbacks.onQueueChanged?.(ch);
+      return ok;
+    }
+    if (ch.choreQueue.length >= 2) {
+      // Max 3 total (1 active + 2 queued): replace last queued slot
+      ch.choreQueue[ch.choreQueue.length - 1] = chore;
+    } else {
+      ch.choreQueue.push(chore);
+    }
+    this.callbacks.onQueueChanged?.(ch);
+    return true;
+  }
+
+  public cancelQueuedChore(charId: string, slotIndex: number): boolean {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch) return false;
+    if (slotIndex === 0) {
+      ch.activeChore = null;
+      ch.waypoints = [];
+      if (ch.choreQueue.length > 0) {
+        const next = ch.choreQueue.shift()!;
+        this.assignChore(charId, next);
+      } else {
+        ch.activityText = "Idle — ready for a chore";
+        this.callbacks.onCharacterActivity(ch);
+      }
+      this.callbacks.onQueueChanged?.(ch);
+      return true;
+    }
+    const qIdx = slotIndex - 1;
+    if (qIdx >= 0 && qIdx < ch.choreQueue.length) {
+      ch.choreQueue.splice(qIdx, 1);
+      this.callbacks.onQueueChanged?.(ch);
+      return true;
+    }
+    return false;
+  }
+
+  public getCharQueue(charId: string): ChoreDef[] {
+    const ch = this.characters.find((c) => c.id === charId);
+    if (!ch) return [];
+    return ch.activeChore ? [ch.activeChore, ...ch.choreQueue] : [...ch.choreQueue];
+  }
+
   public assignChore(charId: string, chore: ChoreDef): boolean {
     const ch = this.characters.find((c) => c.id === charId);
     if (!ch) return false;
@@ -997,10 +1174,10 @@ export class HouseholdScene {
   }
 
   public getCharacterScreenPos(charId: string): {
-    x: number; y: number; visible: boolean; progress: number; working: boolean; choreLabel: string;
+    x: number; y: number; visible: boolean; progress: number; working: boolean; choreLabel: string; choreIcon: string;
   } {
     const ch = this.characters.find((c) => c.id === charId);
-    if (!ch) return { x: 0, y: 0, visible: false, progress: 0, working: false, choreLabel: "" };
+    if (!ch) return { x: 0, y: 0, visible: false, progress: 0, working: false, choreLabel: "", choreIcon: "" };
     const v = new THREE.Vector3(ch.root.position.x, ch.root.position.y + 1.92, ch.root.position.z);
     v.project(this.camera);
     const w = this.container.clientWidth || window.innerWidth;
@@ -1013,6 +1190,7 @@ export class HouseholdScene {
       progress: ch.taskProgress,
       working: Boolean(ch.activeChore),
       choreLabel: ch.activeChore ? ch.activeChore.shortName : "",
+      choreIcon: ch.activeChore ? ch.activeChore.icon : "",
     };
   }
 
@@ -1065,10 +1243,35 @@ export class HouseholdScene {
     return [[tx, tz]];
   }
 
+  public handleHover(ev: TapEvent): void {
+    if (this.interactableNodes.length === 0) return;
+    this.raycaster.setFromCamera(new THREE.Vector2(ev.ndcX, ev.ndcY), this.camera);
+    const hits = this.raycaster.intersectObjects(this.interactableNodes.map((n) => n.hitbox), false);
+    this.hoveredInteractableId = hits.length > 0 ? hits[0].object.userData.interactableId : null;
+  }
+
   public handleTap(ev: TapEvent): void {
     this.raycaster.setFromCamera(new THREE.Vector2(ev.ndcX, ev.ndcY), this.camera);
     const charHits = this.raycaster.intersectObjects(this.characters.map((c) => c.hitbox), false);
-    if (charHits.length > 0 && charHits[0].object.userData.charId) { this.selectCharacter(charHits[0].object.userData.charId); return; }
+    if (charHits.length > 0 && charHits[0].object.userData.charId) {
+      this.activeInteractableId = null;
+      this.selectCharacter(charHits[0].object.userData.charId);
+      return;
+    }
+    if (this.interactableNodes.length > 0) {
+      const objHits = this.raycaster.intersectObjects(this.interactableNodes.map((n) => n.hitbox), false);
+      if (objHits.length > 0) {
+        const id = objHits[0].object.userData.interactableId as string;
+        const node = this.interactableNodes.find((n) => n.def.id === id);
+        if (node) {
+          this.activeInteractableId = id;
+          const sp = this.getInteractableScreenPos(id);
+          this.callbacks.onTapInteractable?.(node.def, sp.x, sp.y);
+          return;
+        }
+      }
+    }
+    this.activeInteractableId = null;
     const groundHits = this.raycaster.intersectObject(this.groundMesh, false);
     if (groundHits.length > 0) this.commandWalkTo(groundHits[0].point.x, groundHits[0].point.z);
   }
@@ -1150,8 +1353,14 @@ export class HouseholdScene {
             ch.activeChore = null;
             ch.activityText = "Finished: " + chore.shortName;
             this.callbacks.onChoreComplete?.(ch, chore);
-            this.callbacks.onCharacterActivity(ch);
-            ch.taskTimer = 4.5;
+            if (ch.choreQueue.length > 0) {
+              const nextChore = ch.choreQueue.shift()!;
+              this.assignChore(ch.id, nextChore);
+            } else {
+              this.callbacks.onCharacterActivity(ch);
+              ch.taskTimer = 4.5;
+            }
+            this.callbacks.onQueueChanged?.(ch);
           } else {
             ch.isManualWalk = false;
             ch.taskIdx = (ch.taskIdx + 1) % ch.tasks.length;
@@ -1171,8 +1380,53 @@ export class HouseholdScene {
 
     const sel = this.getSelectedCharacter();
     this.selectionGroup.position.set(sel.root.position.x, sel.root.position.y + 0.07, sel.root.position.z);
-    const pulse = 1 + Math.sin(this.elapsed * 3.4) * 0.05;
+    const pulse = 1 + Math.sin(this.elapsed * 3.4) * 0.06;
     this.selectionGroup.scale.set(pulse, 1, pulse);
+
+    // Bobbing & rotating period Plumbob above selected person
+    this.plumbobMesh.position.set(
+      sel.root.position.x,
+      sel.root.position.y + 2.18 + Math.sin(this.elapsed * 3.2) * 0.07,
+      sel.root.position.z
+    );
+    this.plumbobMesh.rotation.y = this.elapsed * 1.45;
+
+    // Walk-to path line & destination marker for selected person
+    if (sel.waypoints.length > 0) {
+      const pts: THREE.Vector3[] = [
+        new THREE.Vector3(sel.root.position.x, sel.root.position.y + 0.09, sel.root.position.z),
+      ];
+      for (const [wx, wz] of sel.waypoints) {
+        pts.push(new THREE.Vector3(wx, this.characterGroundY(wx, wz) + 0.09, wz));
+      }
+      this.walkPathLine.geometry.dispose();
+      this.walkPathLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+      this.walkPathLine.computeLineDistances();
+      this.walkPathLine.visible = true;
+      const lastPt = pts[pts.length - 1];
+      this.walkPathGoal.position.set(lastPt.x, lastPt.y + 0.01, lastPt.z);
+      const gp = 0.92 + Math.sin(this.elapsed * 5.0) * 0.14;
+      this.walkPathGoal.scale.set(gp, gp, 1);
+      this.walkPathGoal.visible = true;
+    } else {
+      this.walkPathLine.visible = false;
+      this.walkPathGoal.visible = false;
+    }
+
+    // Subtle idle glow vs strong active/hover rim highlight on interactable stations
+    for (const node of this.interactableNodes) {
+      const isHot = node.def.id === this.activeInteractableId || node.def.id === this.hoveredInteractableId;
+      const rMat = node.ring.material as THREE.MeshBasicMaterial;
+      const bMat = node.beacon.material as THREE.MeshBasicMaterial;
+      const p = 0.5 + 0.5 * Math.sin(this.elapsed * 2.6 + node.def.x);
+      rMat.opacity = isHot ? 0.92 : 0.24 + p * 0.16;
+      rMat.color.set(isHot ? "#fff0b8" : "#f0ca7a");
+      const rs = isHot ? 1.18 + Math.sin(this.elapsed * 6.0) * 0.06 : 1.0 + p * 0.04;
+      node.ring.scale.set(rs, rs, 1);
+      bMat.opacity = isHot ? 0.95 : 0.42 + p * 0.22;
+      node.beacon.rotation.y = this.elapsed * (isHot ? 3.2 : 1.2);
+      node.beacon.position.y = this.characterGroundY(node.def.x, node.def.z) + (isHot ? 1.22 : 1.04) + Math.sin(this.elapsed * 2.8 + node.def.z) * 0.06;
+    }
 
     if (this.destRipple.visible) {
       this.destRippleAge += safeDt;

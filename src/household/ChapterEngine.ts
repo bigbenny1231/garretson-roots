@@ -175,7 +175,7 @@ export const CHORES: ChoreDef[] = [
   {
     id: "dugald_kail",
     charId: "dugald-mclean",
-    shortName: "Plant / Dig",
+    shortName: "Kailyard",
     label: "Working the kailyard & potatoes",
     icon: "🥔",
     duration: 6.0,
@@ -189,7 +189,7 @@ export const CHORES: ChoreDef[] = [
   {
     id: "dugald_sheep",
     charId: "dugald-mclean",
-    shortName: "Tend Sheep",
+    shortName: "Sheep",
     label: "Tending sheep on the brae",
     icon: "🐑",
     duration: 6.0,
@@ -203,7 +203,7 @@ export const CHORES: ChoreDef[] = [
   {
     id: "dugald_water",
     charId: "dugald-mclean",
-    shortName: "Fetch Water",
+    shortName: "Water",
     label: "Fetching water from the burn",
     icon: "💧",
     duration: 4.5,
@@ -233,7 +233,7 @@ export const CHORES: ChoreDef[] = [
   {
     id: "annabella_cook",
     charId: "annabella-mcpherson",
-    shortName: "Cook Hearth",
+    shortName: "Cook",
     label: "Cooking broth at the cauldron",
     icon: "🍲",
     duration: 5.0,
@@ -247,7 +247,7 @@ export const CHORES: ChoreDef[] = [
   {
     id: "annabella_mend",
     charId: "annabella-mcpherson",
-    shortName: "Mend Wool",
+    shortName: "Mend",
     label: "Mending plaid & lifting spirits",
     icon: "🧵",
     duration: 5.0,
@@ -663,3 +663,23 @@ export class ChapterEngine {
     return null;
   }
 }
+
+export interface InteractableDef {
+  id: string;
+  title: string;
+  icon: string;
+  x: number;
+  z: number;
+  radius: number;
+  choreIds: string[];
+}
+
+export const INTERACTABLES: InteractableDef[] = [
+  { id: "spinning_wheel", title: "Spinning Wheel", icon: "🧶", x: -1.12, z: 0.56, radius: 0.85, choreIds: ["annabella_spin"] },
+  { id: "peat_hearth", title: "Peat Hearth", icon: "🍲", x: 0.25, z: 0.15, radius: 1.05, choreIds: ["annabella_cook", "annabella_mend"] },
+  { id: "mending_bench", title: "Mending Basket", icon: "🧵", x: -0.55, z: 1.15, radius: 0.78, choreIds: ["annabella_mend", "annabella_spin"] },
+  { id: "peat_stack", title: "Peat Stack", icon: "🔥", x: 2.05, z: 3.05, radius: 1.15, choreIds: ["dugald_peat"] },
+  { id: "kailyard", title: "Kailyard Plot", icon: "🥔", x: -4.9, z: 4.5, radius: 1.55, choreIds: ["dugald_kail", "annabella_kail"] },
+  { id: "sheep_brae", title: "Sheep on the Brae", icon: "🐑", x: 5.5, z: -3.0, radius: 1.65, choreIds: ["dugald_sheep"] },
+  { id: "water_burn", title: "Burn & Water", icon: "💧", x: -3.6, z: 2.3, radius: 1.15, choreIds: ["dugald_water"] },
+];

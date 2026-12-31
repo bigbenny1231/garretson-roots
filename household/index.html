@@ -11,10 +11,14 @@
     <div id="scene-mount"></div>
     <div id="vignette-layer"></div>
 
-    <!-- Floating World Overlay: Character Chore Progress Bars & +Resource Popups -->
+    <!-- Floating World Overlay: Circular SVG Progress Rings & Non-Piling Popups -->
     <div id="world-overlay" aria-hidden="true"></div>
 
-    <!-- Chapter 1 Top HUD (shown in Scotland 1841 chapter mode) -->
+    <!-- Sims-style Radial Pie Menu (opened by tapping an interactable object) -->
+    <div id="pie-backdrop" class="pie-backdrop hidden" aria-hidden="true"></div>
+    <div id="pie-menu" class="pie-menu hidden" role="menu" aria-label="Object actions"></div>
+
+    <!-- SINGLE CLEAN TOP ZONE (Chapter Mode) -->
     <section id="chapter-top-hud" aria-label="Chapter 1 resources and season">
       <div class="ch-top-row">
         <div class="ch-season-block">
@@ -22,25 +26,42 @@
           <div id="ch-season-timer">1:30</div>
         </div>
         <div class="ch-res-bar" aria-label="Household resources">
-          <div class="res-pill" title="Food"><span class="res-ico">🥔</span><span id="res-food">52</span></div>
-          <div class="res-pill" title="Peat / Warmth"><span class="res-ico">🔥</span><span id="res-peat">42</span></div>
-          <div class="res-pill" title="Shillings (Autumn rent: 14s)"><span class="res-ico">🪙</span><span id="res-shillings">4s</span></div>
-          <div class="res-pill" title="Family Spirits"><span class="res-ico">✨</span><span id="res-spirits">74</span></div>
-        </div>
-        <div class="ch-util-btns">
-          <button id="btn-ch-share" class="mini-icon-btn" title="Share chapter link (living hidden)" aria-label="Share chapter">↗</button>
-          <button id="btn-ch-mute" class="mini-icon-btn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+          <button class="res-pill" data-tip="Food: keeps the household fed through winter." type="button">
+            <span class="res-val"><span class="res-ico">🥔</span><span id="res-food">52</span></span>
+            <span class="res-lbl">Food</span>
+          </button>
+          <button class="res-pill" data-tip="Peat: fuel for the hearth. Burns fast in Winter." type="button">
+            <span class="res-val"><span class="res-ico">🔥</span><span id="res-peat">42</span></span>
+            <span class="res-lbl">Peat</span>
+          </button>
+          <button class="res-pill" data-tip="Coins (Shillings): 14 needed for Autumn Martinmas rent." type="button">
+            <span class="res-val"><span class="res-ico">🪙</span><span id="res-shillings">4</span></span>
+            <span class="res-lbl">Coins</span>
+          </button>
+          <button class="res-pill" data-tip="Spirits: household morale. Hearth & mending lift spirits." type="button">
+            <span class="res-val"><span class="res-ico">✨</span><span id="res-spirits">74</span></span>
+            <span class="res-lbl">Spirits</span>
+          </button>
         </div>
       </div>
-      <div class="ch-goals-row">
+
+      <div class="ch-goals-bar">
+        <button id="btn-goals-toggle" class="goals-toggle-btn" type="button" aria-expanded="false">
+          <span id="goals-summary-text">Goals 0/2</span>
+          <span id="goals-chevron" class="goals-chev">▾</span>
+        </button>
+        <button id="btn-end-season" class="end-season-btn" type="button">End Season →</button>
+      </div>
+
+      <div id="ch-goals-panel" class="ch-goals-panel hidden">
         <div id="ch-goals-list" class="ch-goals-list"></div>
-        <button id="btn-end-season" class="end-season-btn" title="Advance to next season">End Season →</button>
       </div>
+
       <div id="ch-hardship-banner" class="ch-hardship-banner hidden"></div>
     </section>
 
-    <!-- Top Timeline Scrubber (shown in Ontario or Free Explore) -->
-    <header id="top-timeline">
+    <!-- Top Timeline Scrubber (Ontario or Free Explore only) -->
+    <header id="top-timeline" class="hidden">
       <div class="timeline-track-wrap">
         <div class="timeline-years" id="timeline-ticks">
           <span data-y="1790">1790</span>
@@ -53,82 +74,70 @@
         </div>
         <input id="timeline-slider" type="range" min="1790" max="1940" value="1841" step="1" aria-label="Timeline year" />
       </div>
-      <div class="crest-stem"></div>
       <div id="era-pill" class="era-pill serif">Kilmartin, Argyll · 1841</div>
       <div id="era-note" class="era-note">1841 Scotland Census — Torranmore croft</div>
-      <div id="setting-switch" class="setting-switch" role="tablist" aria-label="Household setting">
-        <button id="btn-set-scotland" class="set-pill active" role="tab" aria-selected="true">Scotland 1841</button>
-        <button id="btn-set-ontario" class="set-pill" role="tab" aria-selected="false">Ontario 1850s</button>
-      </div>
     </header>
 
-    <!-- Compact Setting Switcher for Chapter Mode -->
-    <div id="chapter-setting-bar" class="setting-switch ch-setting-float" role="tablist" aria-label="Household setting">
-      <button id="btn-ch-scotland" class="set-pill active" role="tab" aria-selected="true">Scotland 1840–41</button>
-      <button id="btn-ch-ontario" class="set-pill" role="tab" aria-selected="false">Ontario 1850s</button>
-    </div>
-
-    <!-- Record-grounded NPC Speech Bubble -->
+    <!-- Speech Bubble & Status Toasts -->
     <div id="speech-bubble" class="hidden">
       <div id="speech-speaker" class="speech-speaker">Annabella McPherson</div>
       <div id="speech-text" class="speech-text"></div>
     </div>
+    <div id="info-toast" class="info-toast hidden" role="status"></div>
 
-    <div id="hint-toast">Drag to orbit · Pinch to zoom · Tap person or chore</div>
-    <div id="share-toast" class="share-toast hidden"></div>
-
-    <!-- Chapter 1 Chore & Character Bar (above bottom HUD, big portrait touch targets) -->
-    <section id="chore-bar-wrap" aria-label="Assign household chores">
-      <div class="char-pills">
-        <button id="btn-pick-annabella" class="char-pill active" data-char="annabella-mcpherson">
-          <span class="char-dot"></span><span>Annabella</span>
+    <!-- SINGLE UNIFIED BOTTOM DOCK (zero overlap guaranteed by flex flow) -->
+    <footer id="bottom-dock" aria-label="Household controls">
+      <div class="person-strip">
+        <button id="strip-portrait-btn" class="strip-portrait-btn" type="button" title="Open verified records & sources" aria-label="Open person records">
+          <span id="card-portrait" class="portrait-img-wrap">AM</span>
         </button>
-        <button id="btn-pick-dugald" class="char-pill" data-char="dugald-mclean">
-          <span class="char-dot"></span><span>Dugald</span>
-        </button>
-      </div>
-      <div id="chore-buttons" class="chore-buttons"></div>
-    </section>
 
-    <!-- Bottom HUD: Translucent Portrait Card + Thin Gold Line-Icon Dock -->
-    <footer id="bottom-hud">
-      <div id="portrait-card" title="Tap to open full records & sources">
-        <div id="card-portrait" class="portrait-img-wrap">AM</div>
-        <div class="portrait-meta">
-          <div id="card-name" class="serif">Annabella McPherson</div>
-          <div id="card-sub">Torranmore · 1841 census</div>
-          <div id="card-activity">Spinning wool by the peat hearth</div>
-          <div class="mech-bars" title="Optional game mechanic flavour bars (not historical data)">
-            <span class="mech-tag">Game</span>
-            <div class="mini-bar"><div id="bar-warmth" style="width:86%"></div></div>
-            <div class="mini-bar"><div id="bar-energy" style="width:80%"></div></div>
+        <div class="person-switch-wrap">
+          <div class="person-switch" role="tablist" aria-label="Select family member">
+            <button id="btn-pick-annabella" class="person-tab active" data-char="annabella-mcpherson" type="button" role="tab" aria-selected="true">Annabella</button>
+            <button id="btn-pick-dugald" class="person-tab" data-char="dugald-mclean" type="button" role="tab" aria-selected="false">Dugald</button>
           </div>
+          <div id="card-activity" class="strip-activity">Spinning wool by the peat hearth</div>
+        </div>
+
+        <div id="action-queue" class="action-queue" aria-label="Action queue (tap to cancel)"></div>
+
+        <div class="strip-actions">
+          <button id="btn-recenter" class="dock-icon-btn" type="button" title="Focus camera on selected person" aria-label="Re-center camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <button id="btn-menu" class="dock-icon-btn" type="button" title="Open menu" aria-label="Open menu">☰</button>
         </div>
       </div>
 
-      <nav id="icon-dock" aria-label="Household controls">
-        <button id="btn-walls" class="dock-btn active" title="Toggle cutaway walls (Auto / Down / Up)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
-          <span id="walls-lbl">Auto</span>
-        </button>
-        <button id="btn-tree" class="dock-btn" title="Open Family Tree">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="16.5" cy="8" r="2.5"/><path d="M3.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M14.5 14.8c2.6.3 4.8 2.2 4.8 5.2"/></svg>
-          <span>Tree</span>
-        </button>
-        <button id="btn-gedcom" class="dock-btn" title="Import GEDCOM (.ged)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-          <span>.ged</span>
-        </button>
-        <button id="btn-tod" class="dock-btn" title="Cycle Time of Day">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <span id="tod-lbl">Gold</span>
-        </button>
-        <a href="../" class="dock-btn" title="Back to Main Globe" style="text-decoration:none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
-          <span>Globe</span>
-        </a>
-      </nav>
+      <div id="chore-buttons" class="chore-tray" aria-label="Quick chores"></div>
     </footer>
+
+    <!-- Unified Menu Drawer (Secondary controls: Tree, GEDCOM, Walls, Ontario, Sound, Share, Replay) -->
+    <div id="menu-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Household Menu">
+      <div class="sheet-card menu-sheet">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title serif">Household Menu</div>
+            <div id="menu-sub" class="panel-sub">Kilmartin 1840–41 · Controls & tools</div>
+          </div>
+          <button id="btn-close-menu" class="close-btn" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="menu-grid">
+          <button id="menu-btn-records" class="menu-item" type="button"><span>📜</span><span>Records & Sources</span></button>
+          <button id="menu-btn-tree" class="menu-item" type="button"><span>🌳</span><span>Family Tree</span></button>
+          <button id="menu-btn-walls" class="menu-item" type="button"><span>🏠</span><span id="menu-walls-lbl">Walls: Auto</span></button>
+          <button id="menu-btn-tod" class="menu-item" type="button"><span>☀️</span><span id="menu-tod-lbl">Light: Season</span></button>
+          <button id="menu-btn-sound" class="menu-item" type="button"><span>🔊</span><span id="menu-sound-lbl">Sound: On</span></button>
+          <button id="menu-btn-share" class="menu-item" type="button"><span>↗</span><span>Share Chapter</span></button>
+          <button id="menu-btn-gedcom" class="menu-item" type="button"><span>📄</span><span>Import .ged</span></button>
+          <button id="menu-btn-setting" class="menu-item" type="button"><span>🍁</span><span id="menu-setting-lbl">Ontario 1850s</span></button>
+          <button id="menu-btn-replay" class="menu-item" type="button"><span>↺</span><span>Replay Chapter</span></button>
+          <a href="../" class="menu-item" style="text-decoration:none;"><span>🌍</span><span>Main Globe</span></a>
+        </div>
+        <div class="menu-controls-tip">
+          <strong>Touch Controls:</strong> 1-finger drag to pan · Pinch to zoom · 2-finger twist to rotate · Tap glowing objects for pie menu · Double-tap to focus person.
+        </div>
+      </div>
+    </div>
 
     <!-- Chapter 1 Modal (Intro / Events / 1841 Census Record Card / Reveal / Summary) -->
     <div id="chapter-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
@@ -142,7 +151,7 @@
           <div id="tree-panel-title" class="panel-title serif">THE MCLEAN HOUSEHOLD</div>
           <div id="tree-panel-sub" class="panel-sub">Kilmartin Parish · Real verified tree (137 deceased ancestors)</div>
         </div>
-        <button id="btn-close-tree" class="close-btn" aria-label="Close">×</button>
+        <button id="btn-close-tree" class="close-btn" type="button" aria-label="Close">×</button>
       </div>
       <div class="tree-controls">
         <input id="tree-search" type="search" placeholder="Search ancestor..." />
@@ -159,7 +168,7 @@
             <div id="rec-name" class="panel-title serif">Annabella McPherson</div>
             <div id="rec-dates" class="panel-sub"></div>
           </div>
-          <button id="btn-close-rec" class="close-btn" aria-label="Close">×</button>
+          <button id="btn-close-rec" class="close-btn" type="button" aria-label="Close">×</button>
         </div>
         <div id="rec-body" class="sheet-content"></div>
       </div>
@@ -173,7 +182,7 @@
             <div class="panel-title serif">Import Family Tree (.ged)</div>
             <div class="panel-sub">Parsed 100% in your browser — never uploaded</div>
           </div>
-          <button id="btn-close-gedcom" class="close-btn" aria-label="Close">×</button>
+          <button id="btn-close-gedcom" class="close-btn" type="button" aria-label="Close">×</button>
         </div>
         <div class="sheet-content">
           <p style="margin-top:0;color:rgba(243,236,224,0.82);">
@@ -184,8 +193,8 @@
               Choose .ged File
               <input id="gedcom-file-input" type="file" accept=".ged,.gedcom,text/plain" style="display:none;" />
             </label>
-            <button id="btn-load-sample-ged" class="ghost-btn">Load Sample .ged (from real tree)</button>
-            <button id="btn-reset-tree" class="ghost-btn">Restore Full 137-Ancestor Tree</button>
+            <button id="btn-load-sample-ged" class="ghost-btn" type="button">Load Sample .ged (from real tree)</button>
+            <button id="btn-reset-tree" class="ghost-btn" type="button">Restore Full 137-Ancestor Tree</button>
           </div>
           <div id="gedcom-status" style="font-size:12px;color:#f0ca82;"></div>
         </div>

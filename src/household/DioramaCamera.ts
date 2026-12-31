@@ -3,8 +3,8 @@ import * as THREE from "three";
 export interface DioramaCameraState {
   target: THREE.Vector3;
   yaw: number;      // radians around Y
-  pitch: number;    // radians above horizon (0.30..1.18)
-  distance: number; // meters from target (7..34)
+  pitch: number;    // radians above horizon (0.28..1.16)
+  distance: number; // meters from target (6.8..32)
 }
 
 export interface TapEvent {
@@ -24,35 +24,42 @@ interface PointerSample {
 }
 
 /**
- * Touch-first Sims-style diorama camera:
- * - One-finger drag: orbit smoothly around target (shift+drag or right-click on desktop pans)
- * - Two-finger pinch: zoom in/out
- * - Two-finger drag: pan target across the glen
- * - Quick tap (<12px movement, <320ms): fires onTap for character selection / walk-to-ground
+ * Sims Mobile / Sims FreePlay touch-first diorama camera:
+ * - One-finger drag: smoothly PAN across the croft & yard (right-drag or Shift+drag on desktop orbits)
+ * - Two-finger pinch: ZOOM in/out
+ * - Two-finger twist: ROTATE (orbit) camera around target
+ * - Quick tap (<=16px, <=380ms): fires onTap (select person, open object pie menu, or walk to ground)
+ * - Double-tap (<=320ms, <=28px): fires onDoubleTap (focuses camera smoothly on selected person)
  * - Fully testable via direct pointer methods or synthetic PointerEvents.
  */
 export class DioramaCamera {
   public readonly current: DioramaCameraState;
   public readonly desired: DioramaCameraState;
 
-  public minPitch = 0.28;   // ~16 deg
-  public maxPitch = 1.16;   // ~66 deg
-  public minDist = 7.2;
+  public minPitch = 0.28;
+  public maxPitch = 1.16;
+  public minDist = 6.8;
   public maxDist = 32.0;
   public boundsRadius = 18.0;
   public orbitSpeed = 0.0068;
-  public panSpeed = 0.014;
-  public damping = 9.5;
-  public tapMaxDistPx = 12;
-  public tapMaxDurationMs = 340;
+  public panSpeed = 0.0175;
+  public damping = 10.0;
+  public tapMaxDistPx = 16;
+  public tapMaxDurationMs = 380;
 
   private pointers = new Map<number, PointerSample>();
   private lastPinchDist = 0;
+  private lastTwistAngle = 0;
   private lastMidX = 0;
   private lastMidY = 0;
   private gestureMoved = false;
+  private lastTapTime = 0;
+  private lastTapX = 0;
+  private lastTapY = 0;
   private el: HTMLElement | null = null;
   private onTapCb: ((ev: TapEvent) => void) | null = null;
+  private onDoubleTapCb: ((ev: TapEvent) => void) | null = null;
+  private onHoverCb: ((ev: TapEvent) => void) | null = null;
   private boundHandlers: Array<[string, EventListener]> = [];
 
   constructor(initial?: Partial<{ target: [number, number, number]; yaw: number; pitch: number; distance: number }>) {
@@ -61,24 +68,21 @@ export class DioramaCamera {
     const pitch = initial?.pitch ?? 0.54;
     const distance = initial?.distance ?? 15.6;
 
-    this.current = {
-      target: new THREE.Vector3(t[0], t[1], t[2]),
-      yaw,
-      pitch,
-      distance,
-    };
-    this.desired = {
-      target: new THREE.Vector3(t[0], t[1], t[2]),
-      yaw,
-      pitch,
-      distance,
-    };
+    this.current = { target: new THREE.Vector3(t[0], t[1], t[2]), yaw, pitch, distance };
+    this.desired = { target: new THREE.Vector3(t[0], t[1], t[2]), yaw, pitch, distance };
   }
 
-  public attach(el: HTMLElement, onTap: (ev: TapEvent) => void): void {
+  public attach(
+    el: HTMLElement,
+    onTap: (ev: TapEvent) => void,
+    onDoubleTap?: (ev: TapEvent) => void,
+    onHover?: (ev: TapEvent) => void
+  ): void {
     this.detach();
     this.el = el;
     this.onTapCb = onTap;
+    this.onDoubleTapCb = onDoubleTap || null;
+    this.onHoverCb = onHover || null;
     el.style.touchAction = "none";
 
     const onDown = (e: Event) => this.handlePointerDown(e as PointerEvent);
@@ -102,9 +106,7 @@ export class DioramaCamera {
 
   public detach(): void {
     if (this.el) {
-      for (const [name, fn] of this.boundHandlers) {
-        this.el.removeEventListener(name, fn);
-      }
+      for (const [name, fn] of this.boundHandlers) this.el.removeEventListener(name, fn);
     }
     this.boundHandlers = [];
     this.pointers.clear();
@@ -162,14 +164,20 @@ export class DioramaCamera {
       this.gestureMoved = true;
       const [a, b] = Array.from(this.pointers.values());
       this.lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
+      this.lastTwistAngle = Math.atan2(b.y - a.y, b.x - a.x);
       this.lastMidX = (a.x + b.x) * 0.5;
       this.lastMidY = (a.y + b.y) * 0.5;
     }
   }
 
-  public handlePointerMove(e: { pointerId: number; clientX: number; clientY: number; buttons?: number; shiftKey?: boolean }): void {
+  public handlePointerMove(e: { pointerId: number; clientX: number; clientY: number; buttons?: number; shiftKey?: boolean; pointerType?: string }): void {
     const prev = this.pointers.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) {
+      if (this.onHoverCb && e.pointerType === "mouse") {
+        this.onHoverCb(this.toTapEvent(e.clientX, e.clientY));
+      }
+      return;
+    }
 
     const dx = e.clientX - prev.x;
     const dy = e.clientY - prev.y;
@@ -181,23 +189,26 @@ export class DioramaCamera {
     }
 
     if (this.pointers.size === 1) {
-      const isPan = Boolean(e.shiftKey) || (e.buttons !== undefined && (e.buttons & 2) !== 0);
-      if (isPan) {
-        this.panByPixels(dx, dy);
-      } else {
+      // Sims Mobile / FreePlay convention: 1-finger drag PANS; desktop right-drag or Shift+drag ORBITS.
+      const isOrbit = Boolean(e.shiftKey) || (e.buttons !== undefined && (e.buttons & 2) !== 0);
+      if (isOrbit) {
         this.desired.yaw -= dx * this.orbitSpeed;
         this.desired.pitch = THREE.MathUtils.clamp(
           this.desired.pitch + dy * this.orbitSpeed * 0.85,
           this.minPitch,
           this.maxPitch
         );
+      } else if (this.gestureMoved) {
+        this.panByPixels(dx, dy);
       }
     } else if (this.pointers.size >= 2) {
       const [a, b] = Array.from(this.pointers.values());
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
       const midX = (a.x + b.x) * 0.5;
       const midY = (a.y + b.y) * 0.5;
 
+      // Two-finger pinch zoom
       if (this.lastPinchDist > 1) {
         const ratio = this.lastPinchDist / Math.max(1, dist);
         this.desired.distance = THREE.MathUtils.clamp(
@@ -206,9 +217,25 @@ export class DioramaCamera {
           this.maxDist
         );
       }
-      this.panByPixels(midX - this.lastMidX, midY - this.lastMidY);
+
+      // Two-finger twist rotate (orbit)
+      let dAngle = angle - this.lastTwistAngle;
+      while (dAngle > Math.PI) dAngle -= Math.PI * 2;
+      while (dAngle < -Math.PI) dAngle += Math.PI * 2;
+      if (Math.abs(dAngle) < 0.6) {
+        this.desired.yaw += dAngle * 1.15;
+      }
+
+      // Gentle vertical tilt from two-finger vertical slide
+      const dMidY = midY - this.lastMidY;
+      this.desired.pitch = THREE.MathUtils.clamp(
+        this.desired.pitch + dMidY * 0.0022,
+        this.minPitch,
+        this.maxPitch
+      );
 
       this.lastPinchDist = dist;
+      this.lastTwistAngle = angle;
       this.lastMidX = midX;
       this.lastMidY = midY;
     }
@@ -228,13 +255,28 @@ export class DioramaCamera {
       const now = typeof e.timeStamp === "number" && e.timeStamp > 0 ? e.timeStamp : performance.now();
       const moved = Math.hypot(e.clientX - rec.startX, e.clientY - rec.startY);
       const dt = Math.max(0, now - rec.startTime);
-      if (moved <= this.tapMaxDistPx && dt <= this.tapMaxDurationMs && this.onTapCb) {
-        const rect = this.el ? this.el.getBoundingClientRect() : { left: 0, top: 0, width: 390, height: 844 };
-        const ndcX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-        const ndcY = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
-        this.onTapCb({ clientX: e.clientX, clientY: e.clientY, ndcX, ndcY });
+      if (moved <= this.tapMaxDistPx && dt <= this.tapMaxDurationMs) {
+        const tapEv = this.toTapEvent(e.clientX, e.clientY);
+        const sinceLast = now - this.lastTapTime;
+        const distLast = Math.hypot(e.clientX - this.lastTapX, e.clientY - this.lastTapY);
+        if (this.onDoubleTapCb && sinceLast > 0 && sinceLast <= 320 && distLast <= 28) {
+          this.lastTapTime = 0;
+          this.onDoubleTapCb(tapEv);
+        } else {
+          this.lastTapTime = now;
+          this.lastTapX = e.clientX;
+          this.lastTapY = e.clientY;
+          if (this.onTapCb) this.onTapCb(tapEv);
+        }
       }
     }
+  }
+
+  private toTapEvent(clientX: number, clientY: number): TapEvent {
+    const rect = this.el ? this.el.getBoundingClientRect() : { left: 0, top: 0, width: 412, height: 915 };
+    const ndcX = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ndcY = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+    return { clientX, clientY, ndcX, ndcY };
   }
 
   public handleWheel(e: { deltaY: number; preventDefault?: () => void }): void {
@@ -251,8 +293,6 @@ export class DioramaCamera {
     const scale = (this.desired.distance / 15) * this.panSpeed;
     const sinY = Math.sin(this.current.yaw);
     const cosY = Math.cos(this.current.yaw);
-    // Right vector in XZ plane: (cosY, 0, -sinY)
-    // Forward vector in XZ plane: (-sinY, 0, -cosY)
     this.desired.target.x -= dx * scale * cosY + dy * scale * sinY;
     this.desired.target.z -= -dx * scale * sinY + dy * scale * cosY;
     this.clampTarget();
