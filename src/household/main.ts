@@ -22,6 +22,22 @@ import {
 } from "./ChapterEngine";
 import { soundFX } from "./SoundFX";
 
+function showTapRipple(x: number, y: number, target?: EventTarget | null): void {
+  const ripple = document.createElement("div");
+  ripple.className = "tap-ripple";
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  document.body.appendChild(ripple);
+  window.setTimeout(() => ripple.remove(), 680);
+  const el = target instanceof HTMLElement ? target.closest("button, .chore-btn, .pie-action, .queue-chip, .res-pill") : null;
+  if (el) {
+    el.classList.remove("tap-pulse");
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add("tap-pulse");
+    window.setTimeout(() => el.classList.remove("tap-pulse"), 300);
+  }
+}
+
 function haptic(ms = 14): void {
   try {
     const ua = (navigator as any).userActivation;
@@ -70,6 +86,11 @@ const chapter = new ChapterEngine(captureMode);
 
 const mount = document.getElementById("scene-mount")!;
 const worldOverlay = document.getElementById("world-overlay")!;
+document.addEventListener("pointerdown", (e) => {
+  if (e.button !== undefined && e.button !== 0) return;
+  showTapRipple(e.clientX, e.clientY, e.target);
+}, true);
+
 const pieBackdrop = document.getElementById("pie-backdrop")!;
 const pieMenu = document.getElementById("pie-menu")!;
 
@@ -311,6 +332,16 @@ function choreEffectReadable(c: ChoreDef): string {
   return parts.join(" · ");
 }
 
+
+function pieActionsFor(item: InteractableDef): ChoreDef[] {
+  const season = chapter.currentSeason.id;
+  return item.choreIds
+    .map((id) => CHORES.find((c) => c.id === id))
+    .filter((c): c is ChoreDef => !!c)
+    .filter((c) => !c.seasons || c.seasons.includes(season))
+    .slice(0, 6);
+}
+
 function closePieMenu(): void {
   activePieId = null;
   pieMenu.classList.add("hidden");
@@ -326,10 +357,19 @@ function openPieMenu(item: InteractableDef, rawX: number, rawY: number): void {
   soundFX.tap();
   haptic(14);
 
+  const chores = pieActionsFor(item);
+  if (chores.length === 0) return;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const cx = Math.max(115, Math.min(w - 115, rawX));
-  const cy = Math.max(255, Math.min(h - 235, rawY));
+  const n = chores.length;
+  const radius = n <= 1 ? 74 : n === 2 ? 80 : n <= 4 ? 88 : 100;
+  const half = 40;
+  const topSafe = 158;
+  const botSafe = 168;
+  const sideSafe = 10;
+  const reach = radius + half;
+  const cx = Math.max(sideSafe + reach, Math.min(w - sideSafe - reach, rawX));
+  const cy = Math.max(topSafe + reach, Math.min(h - botSafe - reach, rawY));
 
   pieMenu.style.left = `${cx}px`;
   pieMenu.style.top = `${cy}px`;
@@ -340,10 +380,8 @@ function openPieMenu(item: InteractableDef, rawX: number, rawY: number): void {
     </div>
   `;
 
-  const chores = item.choreIds.map((id) => CHORES.find((c) => c.id === id)).filter(Boolean) as ChoreDef[];
-  const radius = 64;
   chores.forEach((chore, idx) => {
-    const angle = chores.length === 1 ? -Math.PI / 2 : idx === 0 ? -Math.PI / 2 : Math.PI / 2;
+    const angle = n === 1 ? -Math.PI / 2 : n === 2 ? Math.PI + idx * Math.PI : -Math.PI / 2 + (idx * Math.PI * 2) / n;
     const ax = Math.cos(angle) * radius;
     const ay = Math.sin(angle) * radius;
     const who = chore.charId === "dugald-mclean" ? "Dugald" : "Annabella";
@@ -351,11 +389,12 @@ function openPieMenu(item: InteractableDef, rawX: number, rawY: number): void {
     btn.className = "pie-action";
     btn.type = "button";
     btn.dataset.choreId = chore.id;
+    btn.title = `${chore.shortName} · ${choreEffectReadable(chore)}`;
     btn.style.left = `${ax.toFixed(1)}px`;
     btn.style.top = `${ay.toFixed(1)}px`;
     btn.innerHTML = `
-      <span class="pie-act-top"><span>${chore.icon}</span><span>${chore.shortName}</span></span>
-      <span class="pie-act-fx">${who} · ${choreEffectReadable(chore)}</span>
+      <span class="pie-act-top"><span class="pie-act-ico">${chore.icon}</span><span>${chore.shortName}</span></span>
+      <span class="pie-act-fx">${who}</span>
     `;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -406,10 +445,20 @@ function updatePersonStrip(ch: HouseholdCharacter): void {
 function renderActionQueue(ch: HouseholdCharacter): void {
   if (!isChapterMode() || chapter.state.phase !== "playing") {
     actionQueueEl.innerHTML = "";
+    actionQueueEl.classList.add("hidden");
     return;
   }
   const q = householdScene.getCharQueue(ch.id);
   actionQueueEl.innerHTML = "";
+  if (q.length === 0) {
+    actionQueueEl.classList.add("hidden");
+    return;
+  }
+  actionQueueEl.classList.remove("hidden");
+  const lab = document.createElement("span");
+  lab.className = "queue-label";
+  lab.textContent = "Queue";
+  actionQueueEl.appendChild(lab);
   q.slice(0, 3).forEach((chore, idx) => {
     const btn = document.createElement("button");
     btn.className = "queue-chip" + (idx === 0 ? " active" : "");
@@ -436,7 +485,7 @@ function renderChoreTray(): void {
   if (!showTray) return;
 
   const sel = householdScene.getSelectedCharacter();
-  const chores = chapter.getChoresForChar(sel.id);
+  const chores = chapter.getChoresForChar(sel.id).filter((c) => c.id !== "annabella_warm" && c.id !== "annabella_card" && c.id !== "dugald_shear");
   choreButtonsEl.innerHTML = "";
   for (const c of chores) {
     const btn = document.createElement("button");
@@ -1165,6 +1214,8 @@ function auditHudLayout(): {
     ".chore-btn",
     ".pie-center",
     ".pie-action",
+    ".queue-chip",
+    "#action-queue",
   ];
   const els: Array<{ label: string; el: HTMLElement; r: DOMRect }> = [];
   for (const sel of selectors) {

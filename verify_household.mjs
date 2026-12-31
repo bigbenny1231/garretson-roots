@@ -120,6 +120,7 @@ for (const vp of viewports) {
   assert.equal(a1.outOfBounds.length, 0, `OutOfBounds at ${vp.w}x${vp.h}: ${a1.outOfBounds.join('; ')}`);
 
   // Expanded goals + Radial Pie Menu open
+  await evalJs("window.__HOUSEHOLD_CAPTURE__.queueChore('annabella_cook'); window.__HOUSEHOLD_CAPTURE__.queueChore('annabella_spin'); window.__HOUSEHOLD_CAPTURE__.queueChore('annabella_mend');");
   await evalJs("window.__HOUSEHOLD_CAPTURE__.setGoalsExpanded(true); window.__HOUSEHOLD_CAPTURE__.openPieMenu('peat_hearth');");
   const a2 = await evalJs("window.__HOUSEHOLD_CAPTURE__.auditHudLayout()");
   console.log(`AUDIT ${vp.w}x${vp.h} (goals+pie):`, JSON.stringify(a2));
@@ -163,6 +164,9 @@ const ctrlOk = await evalJs(`(() => {
   return true;
 })()`);
 assert.equal(ctrlOk, true);
+
+// Clear chores queued only so the overlap audit could see the queue row.
+await evalJs("(() => { for (const id of ['annabella-mcpherson','dugald-mclean']) { let q = window.__HOUSEHOLD_CAPTURE__.getQueue(id); while (q.length) { window.__HOUSEHOLD_CAPTURE__.cancelQueuedChore(id, q.length - 1); q = window.__HOUSEHOLD_CAPTURE__.getQueue(id); } } })()");
 
 // === Test 4: Pie Menu + Action Queue (add & cancel) + Full Chapter 1 Flow ===
 await evalJs("window.__HOUSEHOLD_CAPTURE__.openPieMenu('peat_stack')");

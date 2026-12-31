@@ -187,6 +187,9 @@ export class HouseholdScene {
   }> = [];
   private activeInteractableId: string | null = null;
   private hoveredInteractableId: string | null = null;
+  private outlineShells: Array<{ id: string; mat: THREE.MeshBasicMaterial; width: number }> = [];
+  private edgeHighlights: Array<{ id: string; mat: THREE.LineBasicMaterial }> = [];
+  private rimUniforms: Array<{ id: string; uRim: { value: number } }> = [];
   private raycaster = new THREE.Raycaster();
   private loadPromise: Promise<void>;
   private rafId: number | null = null;
@@ -965,6 +968,7 @@ export class HouseholdScene {
         placeProp(fernGltf, fx, fz, fs, fr, -0.02, true, true);
       }
     }
+    if (this.setting === "scotland") this.bindPropHighlights();
   }
 
   public setWallMode(mode: WallMode): void { this.croft.wallMode = mode; }
@@ -1058,20 +1062,133 @@ export class HouseholdScene {
       ring.position.set(def.x, gy + 0.045, def.z);
       this.scene.add(ring);
 
-      const beacon = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.085, 0),
-        new THREE.MeshBasicMaterial({
-          color: "#ffe7a8",
-          transparent: true,
-          opacity: 0.58,
-        })
-      );
-      beacon.position.set(def.x, gy + 1.05, def.z);
-      this.scene.add(beacon);
-
-      this.interactableNodes.push({ def, hitbox, ring, beacon });
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.16;
+      this.interactableNodes.push({ def, hitbox, ring, beacon: ring });
     }
   }
+
+
+  /** Phone-cheap highlight: inverted-hull shells on the real prop meshes, plus a fresnel rim on the same materials. */
+  private bindPropHighlights(): void {
+    this.scene.updateMatrixWorld(true);
+    const meshes: THREE.Mesh[] = [];
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || (m as any).isSkinnedMesh) return;
+      if (m.userData.outlineShell || m.userData.interactableId) return;
+      meshes.push(m);
+    });
+    const info = (m: THREE.Mesh) => {
+      const b = new THREE.Box3().setFromObject(m);
+      return { c: b.getCenter(new THREE.Vector3()), s: b.getSize(new THREE.Vector3()) };
+    };
+    const chainName = (m: THREE.Object3D) => {
+      const names: string[] = [];
+      let p: THREE.Object3D | null = m;
+      while (p) { if (p.name) names.push(p.name); p = p.parent; }
+      return names.join("<");
+    };
+    const buckets: Record<string, THREE.Mesh[]> = {
+      spinning_wheel: [], peat_hearth: [], mending_bench: [], peat_stack: [], kailyard: [], sheep_brae: [], water_burn: [],
+    };
+    for (const m of meshes) {
+      const { c, s: sz } = info(m);
+      const nm = chainName(m);
+      if (nm.includes("tripo_node") && Math.hypot(c.x + 1.12, c.z - 0.55) < 0.7 && sz.y > 0.6) buckets.spinning_wheel.push(m);
+      if (nm.includes("KilmartinCutawayCroft") && Math.hypot(c.x - 0.25, c.z - 0.15) < 0.85 && c.y > 0.18 && c.y < 1.15 && sz.y > 0.12 && sz.x < 1.6) buckets.peat_hearth.push(m);
+      if (nm.includes("KilmartinCutawayCroft") && Math.hypot(c.x + 1.68, c.z - 0.66) < 0.45 && sz.y > 0.25 && sz.y < 0.7) buckets.mending_bench.push(m);
+      if (nm.includes("geometry_0") && Math.hypot(c.x - 6.4, c.z + 2.0) < 1.2) buckets.peat_stack.push(m);
+      if (Math.hypot(c.x + 5.6, c.z - 4.6) < 0.4 && sz.x > 2.5 && sz.y < 0.3) buckets.kailyard.push(m);
+      if ((m as any).isInstancedMesh && (m as any).count === 18) buckets.kailyard.push(m);
+      if (nm.includes("DioramaAnimals") && nm.includes("tripo_node_d47c071c") && c.z > 3.6 && c.x > 1.5 && sz.y > 0.7) buckets.sheep_brae.push(m);
+      if (nm.includes("floor_bucket")) buckets.water_burn.push(m);
+    }
+
+    const hullMat = () => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: "#ffd27a",
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uOutlineWidth = { value: 0.018 };
+        mat.userData.uOutlineWidth = shader.uniforms.uOutlineWidth;
+        shader.vertexShader = "uniform float uOutlineWidth;\n" + shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\ntransformed += normalize(normal) * uOutlineWidth;"
+        );
+      };
+      mat.customProgramCacheKey = () => "inverted-hull-outline";
+      return mat;
+    };
+
+    for (const [id, list] of Object.entries(buckets)) {
+      for (const src of list) {
+        if (!src.geometry.getAttribute("normal")) src.geometry.computeVertexNormals();
+        // Peat stack (~42k), bucket (~5k), and the hearth floor/handle copies push the
+        // opening view over the 450k triangle budget, so those use the fresnel rim only.
+        const srcTris = (src.geometry.index ? src.geometry.index.count : src.geometry.attributes.position.count) / 3;
+        const hearthHeavy = id === "peat_hearth" && (srcTris === 600 || srcTris === 192);
+        const useHull = id !== "peat_stack" && id !== "water_burn" && !hearthHeavy;
+        if (id === "water_burn" || id === "mending_bench") {
+          const edges = new THREE.EdgesGeometry(src.geometry, 28);
+          const lineMat = new THREE.LineBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false });
+          const lines = new THREE.LineSegments(edges, lineMat);
+          lines.userData.outlineShell = true;
+          lines.raycast = () => {};
+          lines.renderOrder = 3;
+          src.add(lines);
+          this.edgeHighlights.push({ id, mat: lineMat });
+        }
+        if (useHull) {
+        const mat = hullMat();
+        let shell: THREE.Mesh;
+        if ((src as any).isInstancedMesh) {
+          const inst = src as THREE.InstancedMesh;
+          const clone = new THREE.InstancedMesh(src.geometry, mat, inst.count);
+          clone.instanceMatrix.copy(inst.instanceMatrix);
+          shell = clone;
+        } else {
+          shell = new THREE.Mesh(src.geometry, mat);
+        }
+        shell.userData.outlineShell = true;
+        shell.raycast = () => {};
+        shell.frustumCulled = src.frustumCulled;
+        shell.renderOrder = 2;
+        src.add(shell);
+        const width = id === "kailyard" ? 0.09 : id === "mending_bench" ? 0.16 : 0.038;
+        this.outlineShells.push({ id, mat, width });
+        }
+
+        // Fresnel rim on the prop's own material (no extra draw call)
+        const mats = Array.isArray(src.material) ? src.material : [src.material];
+        for (const base of mats) {
+          if (!base || !(base as THREE.MeshStandardMaterial).isMeshStandardMaterial) continue;
+          const rim = (base as THREE.MeshStandardMaterial).clone();
+          const uRim = { value: 0.12 };
+          rim.onBeforeCompile = (shader) => {
+            shader.uniforms.uRim = uRim;
+            shader.fragmentShader = "uniform float uRim;\n" + shader.fragmentShader.replace(
+              "#include <dithering_fragment>",
+              "float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.2);\ngl_FragColor.rgb += vec3(1.0, 0.82, 0.42) * rimF * uRim;\n#include <dithering_fragment>"
+            );
+          };
+          rim.customProgramCacheKey = () => "fresnel-rim-" + (base as THREE.Material).uuid;
+          if (Array.isArray(src.material)) {
+            src.material = (src.material as THREE.Material[]).map((mm) => (mm === base ? rim : mm));
+          } else {
+            src.material = rim;
+          }
+          this.rimUniforms.push({ id, uRim });
+        }
+      }
+    }
+  }
+
+  public setQueuedInteractables(_ids: string[]): void {}
 
   public setActiveInteractable(id: string | null): void {
     this.activeInteractableId = id;
@@ -1413,19 +1530,60 @@ export class HouseholdScene {
       this.walkPathGoal.visible = false;
     }
 
-    // Subtle idle glow vs strong active/hover rim highlight on interactable stations
+    const queuedIds = new Set<string>();
+    for (const ch of this.characters) {
+      const list = ch.activeChore ? [ch.activeChore, ...ch.choreQueue] : [...ch.choreQueue];
+      for (const chore of list) {
+        const primary: Record<string, string> = {
+          annabella_spin: "spinning_wheel",
+          annabella_card: "spinning_wheel",
+          annabella_mend: "mending_bench",
+          annabella_cook: "peat_hearth",
+          annabella_warm: "peat_hearth",
+          dugald_peat: "peat_stack",
+          dugald_kail: "kailyard",
+          annabella_kail: "kailyard",
+          dugald_sheep: "sheep_brae",
+          dugald_shear: "sheep_brae",
+          dugald_water: "water_burn",
+        };
+        const hit = primary[chore.id] || INTERACTABLES.find((d) => d.choreIds.includes(chore.id))?.id;
+        if (hit) queuedIds.add(hit);
+      }
+    }
+    const queuedPulse = 0.5 + 0.5 * Math.sin(this.elapsed * 5.2);
     for (const node of this.interactableNodes) {
-      const isHot = node.def.id === this.activeInteractableId || node.def.id === this.hoveredInteractableId;
+      const hot = node.def.id === this.activeInteractableId || node.def.id === this.hoveredInteractableId;
+      const queued = queuedIds.has(node.def.id);
       const rMat = node.ring.material as THREE.MeshBasicMaterial;
-      const bMat = node.beacon.material as THREE.MeshBasicMaterial;
-      const p = 0.5 + 0.5 * Math.sin(this.elapsed * 2.6 + node.def.x);
-      rMat.opacity = isHot ? 0.92 : 0.24 + p * 0.16;
-      rMat.color.set(isHot ? "#fff0b8" : "#f0ca7a");
-      const rs = isHot ? 1.18 + Math.sin(this.elapsed * 6.0) * 0.06 : 1.0 + p * 0.04;
-      node.ring.scale.set(rs, rs, 1);
-      bMat.opacity = isHot ? 0.95 : 0.42 + p * 0.22;
-      node.beacon.rotation.y = this.elapsed * (isHot ? 3.2 : 1.2);
-      node.beacon.position.y = this.characterGroundY(node.def.x, node.def.z) + (isHot ? 1.22 : 1.04) + Math.sin(this.elapsed * 2.8 + node.def.z) * 0.06;
+      rMat.opacity = hot ? 0.42 : queued ? 0.18 + queuedPulse * 0.28 : 0.10;
+      rMat.color.set(hot ? "#fff0b8" : "#f0ca7a");
+    }
+    for (const shell of this.outlineShells) {
+      const hot = shell.id === this.activeInteractableId || shell.id === this.hoveredInteractableId;
+      const queued = queuedIds.has(shell.id);
+      shell.mat.opacity = hot ? 1.0 : queued ? 0.48 + queuedPulse * 0.48 : 0.42;
+      const u = shell.mat.userData.uOutlineWidth as { value: number } | undefined;
+      if (u) u.value = shell.width * (hot ? 1.7 : queued ? 1.25 : 1.0);
+    }
+    for (const shell of this.outlineShells) {
+      if (shell.id === "kailyard" || shell.id === "mending_bench") {
+        const hot = shell.id === this.activeInteractableId || shell.id === this.hoveredInteractableId;
+        const queued = queuedIds.has(shell.id);
+        shell.mat.opacity = hot ? 1.0 : queued ? 0.62 + queuedPulse * 0.35 : 0.62;
+        shell.mat.color.set(hot ? "#fff4c8" : "#ffd978");
+      }
+    }
+    for (const edge of this.edgeHighlights) {
+      const hot = edge.id === this.activeInteractableId || edge.id === this.hoveredInteractableId;
+      const queued = queuedIds.has(edge.id);
+      edge.mat.opacity = hot ? 1.0 : queued ? 0.55 + queuedPulse * 0.4 : 0.48;
+      edge.mat.color.set(hot ? "#fff4c8" : "#ffd978");
+    }
+    for (const rim of this.rimUniforms) {
+      const hot = rim.id === this.activeInteractableId || rim.id === this.hoveredInteractableId;
+      const queued = queuedIds.has(rim.id);
+      rim.uRim.value = hot ? 1.45 : queued ? 0.55 + queuedPulse * 0.85 : 0.28;
     }
 
     if (this.destRipple.visible) {

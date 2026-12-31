@@ -87,6 +87,7 @@
 
     <!-- SINGLE UNIFIED BOTTOM DOCK (zero overlap guaranteed by flex flow) -->
     <footer id="bottom-dock" aria-label="Household controls">
+      <div id="action-queue" class="action-queue hidden" aria-label="Action queue (tap to cancel)"></div>
       <div class="person-strip">
         <button id="strip-portrait-btn" class="strip-portrait-btn" type="button" title="Open verified records & sources" aria-label="Open person records">
           <span id="card-portrait" class="portrait-img-wrap">AM</span>
@@ -100,7 +101,6 @@
           <div id="card-activity" class="strip-activity">Spinning wool by the peat hearth</div>
         </div>
 
-        <div id="action-queue" class="action-queue" aria-label="Action queue (tap to cancel)"></div>
 
         <div class="strip-actions">
           <button id="btn-recenter" class="dock-icon-btn" type="button" title="Focus camera on selected person" aria-label="Re-center camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
