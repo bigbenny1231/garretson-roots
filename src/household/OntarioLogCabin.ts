@@ -839,6 +839,15 @@ export class OntarioLogCabin {
     void shelf;
   }
 
+  public getCutawayState(): { wallMode: WallMode; walls: Array<{ name: string; scaleY: number }>; roofSouthVisible: boolean; roofNorthVisible: boolean } {
+    return {
+      wallMode: this.wallMode,
+      walls: this.walls.map((w) => ({ name: w.group.name, scaleY: w.currentScaleY })),
+      roofSouthVisible: this.roofSouthGroup.visible,
+      roofNorthVisible: this.roofNorthGroup.visible,
+    };
+  }
+
   public update(dt: number, elapsed: number, cameraPos: THREE.Vector3): void {
     const camDir = new THREE.Vector3(cameraPos.x, 0, cameraPos.z).normalize();
     for (const w of this.walls) {

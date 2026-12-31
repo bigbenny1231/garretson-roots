@@ -1268,6 +1268,7 @@ function auditHudLayout(): {
     updatePersonStrip(householdScene.getSelectedCharacter());
   },
   getPerf: () => householdScene.getPerfStats(),
+  getStructureState: () => householdScene.getStructureState(),
   getScene: () => householdScene.scene,
   getSetting: () => activeSetting,
   setHousehold: (s: HouseholdSetting) => switchHousehold(s),

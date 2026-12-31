@@ -1,4 +1,4 @@
-const CACHE = "garretson-roots-v17-weakspots";
+const CACHE = "garretson-roots-v18-walls-fix";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

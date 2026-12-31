@@ -224,6 +224,35 @@ assert(shareUrl.includes("chapter=kilmartin-1841"));
 await evalJs("window.__HOUSEHOLD_CAPTURE__.replayChapter()");
 assert.equal((await evalJs("window.__HOUSEHOLD_CAPTURE__.getChapterState()")).season, "spring");
 
+// Wall & roof visibility from the default camera and the 4 cardinal orbit angles
+{
+  const views = [
+    { name: "default", cam: null },
+    { name: "south", cam: { target: [0, 0.9, 0], yaw: 0, pitch: 0.5, distance: 12 } },
+    { name: "east", cam: { target: [0, 0.9, 0], yaw: Math.PI / 2, pitch: 0.5, distance: 12 } },
+    { name: "north", cam: { target: [0, 0.9, 0], yaw: Math.PI, pitch: 0.5, distance: 12 } },
+    { name: "west", cam: { target: [0, 0.9, 0], yaw: -Math.PI / 2, pitch: 0.5, distance: 12 } },
+  ];
+  const checkSetting = async (setting) => {
+    for (const v of views) {
+      if (v.cam) await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate(" + JSON.stringify(v.cam) + ")");
+      else await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate({ target: [-0.2, 0.8, 0.2], yaw: 0.56, pitch: 0.46, distance: 16 })");
+      for (let i = 0; i < 40; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+      const st = await evalJs("window.__HOUSEHOLD_CAPTURE__.getStructureState()");
+      const up = st.walls.filter((w) => w.scaleY > 0.85);
+      const roof = st.roofSouthVisible || st.roofNorthVisible;
+      const cam = st.camera;
+      // The wall on the far side from the camera must stay standing.
+      const farName = Math.abs(cam[0]) > Math.abs(cam[2]) ? (cam[0] > 0 ? "WallWest" : "WallEast") : (cam[2] > 0 ? "WallNorth" : "WallSouth");
+      const far = st.walls.find((w) => w.name === farName);
+      const ok = st.wallMode === "auto" && up.length >= 2 && roof && far && far.scaleY > 0.85;
+      console.log("WALLS", setting, v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.scaleY.toFixed(2)), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, far: farName, ok }));
+      assert(ok, setting + " " + v.name + " is missing standing walls or roof");
+    }
+  };
+  await checkSetting("scotland");
+}
+
 // Menu & Ontario switch check
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setMenuOpen(true)");
 await evalJs("window.__HOUSEHOLD_CAPTURE__.setMenuOpen(false)");
@@ -232,6 +261,25 @@ for (let i = 0; i < 4; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(0.08
 const ontPerf = await evalJs("window.__HOUSEHOLD_CAPTURE__.getPerf()");
 console.log("ONTARIO PERF:", JSON.stringify(ontPerf));
 assert(ontPerf.triangles <= 450000);
+{
+  const views = [
+    { name: "default", cam: null },
+    { name: "south", cam: { target: [0, 0.9, 0], yaw: 0, pitch: 0.5, distance: 12 } },
+    { name: "east", cam: { target: [0, 0.9, 0], yaw: Math.PI / 2, pitch: 0.5, distance: 12 } },
+    { name: "north", cam: { target: [0, 0.9, 0], yaw: Math.PI, pitch: 0.5, distance: 12 } },
+    { name: "west", cam: { target: [0, 0.9, 0], yaw: -Math.PI / 2, pitch: 0.5, distance: 12 } },
+  ];
+  for (const v of views) {
+    if (v.cam) await evalJs("window.__HOUSEHOLD_CAPTURE__.setCameraImmediate(" + JSON.stringify(v.cam) + ")");
+    for (let i = 0; i < 40; i++) await evalJs("window.__HOUSEHOLD_CAPTURE__.step(1/30)");
+    const st = await evalJs("window.__HOUSEHOLD_CAPTURE__.getStructureState()");
+    const up = st.walls.filter((w) => w.scaleY > 0.85);
+    const roof = st.roofSouthVisible || st.roofNorthVisible;
+    const ok = st.setting === "ontario" && st.wallMode === "auto" && up.length >= 2 && roof;
+    console.log("WALLS ontario", v.name, JSON.stringify({ mode: st.wallMode, walls: st.walls.map((w) => w.name + ":" + w.scaleY.toFixed(2)), roofSouth: st.roofSouthVisible, roofNorth: st.roofNorthVisible, ok }));
+    assert(ok, "ontario " + v.name + " is missing standing walls or roof");
+  }
+}
 
 console.log("ERRORS:", errors.length);
 assert.equal(errors.length, 0, "Console/page errors: " + errors.join("\n"));

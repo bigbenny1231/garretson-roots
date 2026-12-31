@@ -694,6 +694,15 @@ export class CutawayCroft {
     }
   }
 
+  public getCutawayState(): { wallMode: WallMode; walls: Array<{ name: string; scaleY: number }>; roofSouthVisible: boolean; roofNorthVisible: boolean } {
+    return {
+      wallMode: this.wallMode,
+      walls: this.walls.map((w) => ({ name: w.group.name, scaleY: w.currentScaleY })),
+      roofSouthVisible: this.roofSouthGroup.visible,
+      roofNorthVisible: this.roofNorthGroup.visible,
+    };
+  }
+
   public update(dt: number, elapsed: number, cameraPos: THREE.Vector3): void {
     const toCam = new THREE.Vector3(
       cameraPos.x - this.group.position.x,

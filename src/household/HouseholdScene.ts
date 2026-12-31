@@ -18,6 +18,7 @@ import {
 
 export type HouseholdSetting = "scotland" | "ontario";
 import { DioramaCamera, type TapEvent } from "./DioramaCamera";
+import { MeshoptSimplifier } from "meshoptimizer/meshopt_simplifier.module.js";
 import type { HouseholdPerson } from "./gedcomParser";
 import { INTERACTABLES, type ChoreDef, type InteractableDef, type SeasonId } from "./ChapterEngine";
 
@@ -968,10 +969,64 @@ export class HouseholdScene {
         placeProp(fernGltf, fx, fz, fs, fr, -0.02, true, true);
       }
     }
+    await this.decimateHeavyMeshes();
     if (this.setting === "scotland") this.bindPropHighlights();
   }
 
+  /** Cut triangle cost on heavy scanned props without removing walls, roof or other structure. */
+  private async decimateHeavyMeshes(): Promise<void> {
+    try { await MeshoptSimplifier.ready; } catch { return; }
+    if (!MeshoptSimplifier.supported) return;
+    const jobs: Array<{ match: (name: string, tris: number) => boolean; ratio: number }> = [
+      // Peat stack is left intact: meshopt simplification broke its stacked turves into shards.
+      
+      { match: (n, t) => n.includes("Lantern_01<") && t > 20000, ratio: 0.28 },
+      { match: (n, t) => n.includes("wooden_bowl_01") && t > 8000, ratio: 0.36 },
+      { match: (n, t) => n.includes("jug_01") && t > 4000, ratio: 0.45 },
+      { match: (n, t) => n.includes("material<convert") && t > 10000, ratio: 0.38 },
+      { match: (n, t) => n.includes("geometry_0<world") && t > 8000 && t < 20000, ratio: 0.42 },
+    ];
+    const chainName = (m: THREE.Object3D) => {
+      const names: string[] = [];
+      let p: THREE.Object3D | null = m;
+      while (p) { if (p.name) names.push(p.name); p = p.parent; }
+      return names.join("<");
+    };
+    const done = new Set<THREE.BufferGeometry>();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || (m as any).isSkinnedMesh || !m.geometry) return;
+      const g = m.geometry;
+      if (done.has(g) || !g.index || !g.attributes.position) return;
+      const tris = g.index.count / 3;
+      const nm = chainName(m);
+      const job = jobs.find((j) => j.match(nm, tris));
+      if (!job) return;
+      const srcIdx = g.index.array;
+      const indices = srcIdx instanceof Uint32Array ? srcIdx : new Uint32Array(srcIdx);
+      const posAttr = g.attributes.position;
+      const positions = posAttr.array instanceof Float32Array ? posAttr.array : new Float32Array(posAttr.array as ArrayLike<number>);
+      const target = Math.max(3, Math.floor(indices.length * job.ratio / 3) * 3);
+      let simplified: Uint32Array = new Uint32Array(0);
+      try {
+        [simplified] = MeshoptSimplifier.simplify(indices, positions, posAttr.itemSize, target, 0.02);
+      } catch (err) {
+        console.warn("simplify failed", nm, tris, posAttr.itemSize, posAttr.array.constructor.name, indices.length, err);
+        return;
+      }
+      if (simplified.length >= 3 && simplified.length < indices.length) {
+        g.setIndex(new THREE.BufferAttribute(simplified, 1));
+        done.add(g);
+      }
+    });
+  }
+
   public setWallMode(mode: WallMode): void { this.croft.wallMode = mode; }
+  public getStructureState(): unknown {
+    const c = this.croft as CutawayCroft | OntarioLogCabin;
+    const st = c.getCutawayState();
+    return { ...st, camera: this.camera.position.toArray(), setting: this.setting };
+  }
 
   public applyTimeOfDay(t: number): void {
     this.timeOfDay = THREE.MathUtils.clamp(t, 0, 1);
@@ -1104,65 +1159,8 @@ export class HouseholdScene {
       if (nm.includes("floor_bucket")) buckets.water_burn.push(m);
     }
 
-    const hullMat = () => {
-      const mat = new THREE.MeshBasicMaterial({
-        color: "#ffd27a",
-        side: THREE.BackSide,
-        transparent: true,
-        opacity: 0.0,
-        depthWrite: false,
-        toneMapped: false,
-      });
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uOutlineWidth = { value: 0.018 };
-        mat.userData.uOutlineWidth = shader.uniforms.uOutlineWidth;
-        shader.vertexShader = "uniform float uOutlineWidth;\n" + shader.vertexShader.replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\ntransformed += normalize(normal) * uOutlineWidth;"
-        );
-      };
-      mat.customProgramCacheKey = () => "inverted-hull-outline";
-      return mat;
-    };
-
     for (const [id, list] of Object.entries(buckets)) {
       for (const src of list) {
-        if (!src.geometry.getAttribute("normal")) src.geometry.computeVertexNormals();
-        // Peat stack (~42k), bucket (~5k), and the hearth floor/handle copies push the
-        // opening view over the 450k triangle budget, so those use the fresnel rim only.
-        const srcTris = (src.geometry.index ? src.geometry.index.count : src.geometry.attributes.position.count) / 3;
-        const hearthHeavy = id === "peat_hearth" && (srcTris === 600 || srcTris === 192);
-        const useHull = id !== "peat_stack" && id !== "water_burn" && !hearthHeavy;
-        if (id === "water_burn" || id === "mending_bench") {
-          const edges = new THREE.EdgesGeometry(src.geometry, 28);
-          const lineMat = new THREE.LineBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false });
-          const lines = new THREE.LineSegments(edges, lineMat);
-          lines.userData.outlineShell = true;
-          lines.raycast = () => {};
-          lines.renderOrder = 3;
-          src.add(lines);
-          this.edgeHighlights.push({ id, mat: lineMat });
-        }
-        if (useHull) {
-        const mat = hullMat();
-        let shell: THREE.Mesh;
-        if ((src as any).isInstancedMesh) {
-          const inst = src as THREE.InstancedMesh;
-          const clone = new THREE.InstancedMesh(src.geometry, mat, inst.count);
-          clone.instanceMatrix.copy(inst.instanceMatrix);
-          shell = clone;
-        } else {
-          shell = new THREE.Mesh(src.geometry, mat);
-        }
-        shell.userData.outlineShell = true;
-        shell.raycast = () => {};
-        shell.frustumCulled = src.frustumCulled;
-        shell.renderOrder = 2;
-        src.add(shell);
-        const width = id === "kailyard" ? 0.09 : id === "mending_bench" ? 0.16 : 0.038;
-        this.outlineShells.push({ id, mat, width });
-        }
-
         // Fresnel rim on the prop's own material (no extra draw call)
         const mats = Array.isArray(src.material) ? src.material : [src.material];
         for (const base of mats) {
@@ -1210,7 +1208,7 @@ export class HouseholdScene {
   public focusOnSelected(): void {
     const sel = this.getSelectedCharacter();
     if (!sel) return;
-    this.dioramaCam.setDesired({
+    this.dioramaCam.focusTo({
       target: [sel.root.position.x, Math.max(0.85, sel.root.position.y + 0.85), sel.root.position.z],
       distance: 13.5,
       pitch: 0.44,
