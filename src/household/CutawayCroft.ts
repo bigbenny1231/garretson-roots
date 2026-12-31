@@ -5,6 +5,7 @@ import {
   applyAntiTilingAndGrime,
   makeRoofUndersideTexture,
   populateLivedInInterior,
+  placeOnSurface,
   makeFibrousThatchUndersidePBR,
   createAngularHearthStone,
   createRealisticHearthFire,
@@ -649,17 +650,47 @@ export class CutawayCroft {
     if (tableGltf) {
       const tbl = prep(tableGltf.scene, 0.78);
       tbl.rotation.y = Math.PI * 0.5;
-      this.tableAnchor.add(tbl);
+      tbl.name = "dining_table"; this.tableAnchor.add(tbl);
     }
     const clutter = await populateLivedInInterior(this.group, this.mediaBase, "scotland");
     this.candleFlame = clutter.candleFlame;
     this.candleLight = clutter.candleLight;
     this.hazeSprites = clutter.hazeSprites;
+    let lantern: THREE.Group | null = null;
     if (lanternGltf) {
       const lan = prep(lanternGltf.scene, 0.28);
       lan.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).castShadow = false; });
       lan.position.set(0.28, 0.78, -0.08);
+      lan.name = "table_lantern";
       this.tableAnchor.add(lan);
+      lantern = lan;
+    }
+    const table = this.tableAnchor.getObjectByName("dining_table");
+    if (table) {
+      placeOnSurface(table, 0.05); // croft plinth/floor walking surface
+      const tb = new THREE.Box3().setFromObject(table);
+      const cx = (tb.min.x + tb.max.x) * 0.5;
+      const cz = (tb.min.z + tb.max.z) * 0.5;
+      placeOnSurface(clutter.candle, table, { x: cx - 0.18, z: cz + 0.62 });
+      const jug = this.group.getObjectByName("table_jug");
+      if (jug) placeOnSurface(jug, table, { x: cx + 0.12, z: cz + 0.1 });
+      const bowl = this.group.getObjectByName("table_bowl");
+      if (bowl) placeOnSurface(bowl, table, { x: cx - 0.1, z: cz - 0.62 });
+      if (lantern) placeOnSurface(lantern, table, { x: cx + 0.2, z: cz - 0.1 });
+    }
+    // Floor props were placed at y=0.06, but the croft floor surface is the plinth top at 0.05.
+    for (const nm of ["floor_bucket", "floor_pot", "floor_axe"]) {
+      const o = this.group.getObjectByName(nm);
+      if (o) placeOnSurface(o, 0.05);
+    }
+    // Wall shelf was buried inside the 0.54 m stone north wall; bring its back to the inner wall face.
+    const shelf = this.group.getObjectByName("wall_shelf");
+    const north = this.group.getObjectByName("WallNorth");
+    if (shelf && north) {
+      const wallBox = new THREE.Box3().setFromObject(north);
+      const innerZ = wallBox.max.z; // room-facing face of the north wall
+      const sb = new THREE.Box3().setFromObject(shelf);
+      shelf.position.z += innerZ - 0.012 - sb.min.z; // seat the back 12 mm into the stone face
     }
   }
 

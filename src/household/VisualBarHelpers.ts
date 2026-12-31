@@ -470,7 +470,7 @@ export function createAngularHearthStone(seed: number, w = 0.28, d = 0.22, h = 0
  * 3D bundled dried herbs tied with hemp twine (replaces flat green 2D cards!).
  * Returns merged stems/foliage + twine geometries for ultra-low draw calls.
  */
-export function createDriedHerbBundle(kind: "sage" | "lavender" | "chamomile"): THREE.Group {
+export function createDriedHerbBundle(kind: "sage" | "lavender" | "chamomile", cordTop = 0.03): THREE.Group {
   const g = new THREE.Group();
   const stemMat = new THREE.MeshStandardMaterial({ color: "#5e533e", roughness: 0.94 });
   const twineMat = new THREE.MeshStandardMaterial({ color: "#8e7350", roughness: 0.92 });
@@ -500,7 +500,8 @@ export function createDriedHerbBundle(kind: "sage" | "lavender" | "chamomile"): 
   };
 
   // Hanging twine cord + 3 wrapped twine bindings around the gathered stems
-  pushGeo(twineGeos, new THREE.CylinderGeometry(0.004, 0.004, 0.14, 5), 0, -0.04, 0);
+  { const cordBottom = -0.11; const cordLen = Math.max(0.14, cordTop - cordBottom);
+  pushGeo(twineGeos, new THREE.CylinderGeometry(0.004, 0.004, cordLen, 5), 0, cordBottom + cordLen * 0.5, 0); }
   for (let t = 0; t < 3; t++) {
     pushGeo(twineGeos, new THREE.TorusGeometry(0.028 + t * 0.002, 0.006, 5, 10), 0, -0.105 - t * 0.011, 0, Math.PI / 2, 0, 0);
   }
@@ -1093,9 +1094,70 @@ export function buildGrassTuftGeometry(): THREE.BufferGeometry {
   return mergeGeometries(blades, false);
 }
 
+
+/**
+ * GROUNDING RULE (see docs/VISUAL_BAR.md checklist): every prop must be seated on its real support.
+ * placeOnSurface() measures the object's world bounding box (so GLB origins, child offsets and scale are
+ * accounted for) and moves it so its bottom rests on `surface`, which may be a world-space Y or the
+ * support object itself (its top surface, or its bottom surface when `side: "underside"` is used to hang
+ * something from a beam). Optional x/z move the object horizontally first.
+ */
+export function surfaceHeightOf(support: THREE.Object3D | number, side: "top" | "underside" = "top"): number {
+  if (typeof support === "number") return support;
+  updateFromRoot(support);
+  const b = new THREE.Box3().setFromObject(support);
+  return side === "top" ? b.max.y : b.min.y;
+}
+
+/** Refresh world matrices from the top-most ancestor (parents may not be in the scene yet / stale). */
+function updateFromRoot(obj: THREE.Object3D): void {
+  let root: THREE.Object3D = obj;
+  while (root.parent) root = root.parent;
+  root.updateMatrixWorld(true);
+}
+
+export function placeOnSurface(
+  obj: THREE.Object3D,
+  surface: THREE.Object3D | number,
+  opts: { x?: number; z?: number; sink?: number; side?: "top" | "underside"; anchor?: "bottom" | "top" } = {}
+): THREE.Object3D {
+  const parent = obj.parent;
+  if (opts.x !== undefined || opts.z !== undefined) {
+    // x/z position the object's footprint CENTRE (GLB roots often have offset origins)
+    obj.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(obj);
+    const c = bb.getCenter(new THREE.Vector3());
+    const wp = new THREE.Vector3();
+    obj.getWorldPosition(wp);
+    if (opts.x !== undefined) wp.x += opts.x - c.x;
+    if (opts.z !== undefined) wp.z += opts.z - c.z;
+    if (parent) parent.worldToLocal(wp);
+    obj.position.x = wp.x;
+    obj.position.z = wp.z;
+  }
+  updateFromRoot(obj);
+  const box = new THREE.Box3().setFromObject(obj);
+  const target = surfaceHeightOf(surface, opts.side ?? "top");
+  const anchor = opts.anchor ?? "bottom";
+  const current = anchor === "bottom" ? box.min.y : box.max.y;
+  const delta = target - (opts.sink ?? 0.001) * (anchor === "bottom" ? 1 : -1) - current;
+  const wp = new THREE.Vector3();
+  obj.getWorldPosition(wp);
+  wp.y += delta;
+  if (parent) parent.worldToLocal(wp);
+  obj.position.y = wp.y;
+  updateFromRoot(obj);
+  return obj;
+}
+
+/** World-space top of a support (e.g. tabletop) — use instead of hardcoding surface heights. */
+export function topOf(support: THREE.Object3D): number {
+  return surfaceHeightOf(support, "top");
+}
+
 export async function populateLivedInInterior(
   parent: THREE.Group, mediaBase: string, setting: "scotland" | "ontario"
-): Promise<{ candleFlame: THREE.Mesh; candleLight: THREE.PointLight; hazeSprites: THREE.Sprite[] }> {
+): Promise<{ candleFlame: THREE.Mesh; candleLight: THREE.PointLight; hazeSprites: THREE.Sprite[]; candle: THREE.Group; shelf: THREE.Group }> {
   const woodMat = new THREE.MeshStandardMaterial({ color: "#5e4128", roughness: 0.88, envMapIntensity: 0.72 });
   const darkWoodMat = new THREE.MeshStandardMaterial({ color: "#3d2919", roughness: 0.9, envMapIntensity: 0.65 });
   const linenMat = new THREE.MeshStandardMaterial({ color: "#cfc4ae", roughness: 0.92 });
@@ -1111,7 +1173,7 @@ export async function populateLivedInInterior(
   const northEdge = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 0.58), edgeMat); northEdge.rotation.x = -Math.PI / 2; northEdge.position.set(0, 0.066, -2.25); parent.add(northEdge);
   const westEdge = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 4.8), edgeMat); westEdge.rotation.x = -Math.PI / 2; westEdge.position.set(-3.35, 0.066, 0); parent.add(westEdge);
   const shelfX = setting === "ontario" ? -1.85 : 1.35;
-  const shelf = new THREE.Group(); shelf.position.set(shelfX, 1.62, -2.28);
+  const shelf = new THREE.Group(); shelf.name = "wall_shelf"; shelf.position.set(shelfX, 1.62, -2.28);
   const plank = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.06, 0.28), woodMat); plank.castShadow = false; shelf.add(plank);
   for (const bx of [-0.58, 0.58]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.22), darkWoodMat); br.position.set(bx, -0.11, -0.02); shelf.add(br); }
   const crockMat = new THREE.MeshStandardMaterial({ color: "#a8987c", roughness: 0.68 });
@@ -1144,7 +1206,7 @@ export async function populateLivedInInterior(
   const herbKinds: Array<"sage" | "lavender" | "chamomile"> = ["sage", "lavender", "chamomile"];
   const herbRoot = new THREE.Group();
   for (let i = 0; i < 3; i++) {
-    const bundle = createDriedHerbBundle(herbKinds[i]);
+    const bundle = createDriedHerbBundle(herbKinds[i], setting === "scotland" ? 1.28 : 0.95);
     bundle.position.set(herbAnchorX + i * 0.52, 2.52, -1.78 + (i % 2) * 0.2);
     bundle.rotation.y = i * 1.15;
     herbRoot.add(bundle);
@@ -1184,11 +1246,11 @@ export async function populateLivedInInterior(
   });
   parent.add(woodLogs);
   const cX = setting === "ontario" ? 0.15 : 1.55; const cZ = setting === "ontario" ? -0.45 : 0.25; const cY = 0.85;
-  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 6), pewterMat); holder.position.set(cX, cY, cZ);
+  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 6), pewterMat); holder.name = "candle_holder"; holder.position.set(cX, cY, cZ);
   const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.14, 5), linenMat); wax.position.set(cX, cY + 0.08, cZ);
   const candleFlame = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), new THREE.MeshBasicMaterial({ color: "#ffd875" })); candleFlame.position.set(cX, cY + 0.17, cZ);
   const candleLight = new THREE.PointLight("#ffbe6b", 2.0, 4.4, 1.8); candleLight.position.set(cX, cY + 0.24, cZ);
-  parent.add(holder, wax, candleFlame, candleLight);
+  const candleGroup = new THREE.Group(); candleGroup.name = "table_candle"; candleGroup.add(holder, wax, candleFlame, candleLight); parent.add(candleGroup);
   const hazeCanvas = document.createElement("canvas"); hazeCanvas.width = 96; hazeCanvas.height = 96;
   const hctx = hazeCanvas.getContext("2d")!; const hg = hctx.createRadialGradient(48, 48, 4, 48, 48, 46);
   hg.addColorStop(0, "rgba(255, 224, 178, 0.20)"); hg.addColorStop(0.55, "rgba(225, 200, 170, 0.09)"); hg.addColorStop(1, "rgba(210, 195, 180, 0.0)");
@@ -1214,14 +1276,15 @@ export async function populateLivedInInterior(
     r.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = true; (o as THREE.Mesh).receiveShadow = true; } });
     parent.add(r);
   };
+  const tag = (name: string) => { const o = parent.children[parent.children.length - 1]; if (o) o.name = name; };
   if (setting === "ontario") {
-    place(bucketG, 1.92, 0.06, 1.72, 1.15, 0.4); place(potG, -2.55, 0.06, -0.78, 1.25, 0.8);
-    place(jugG, 0.55, 0.85, -0.18, 1.05, -0.5); place(bowlG, 0.85, 0.85, -0.45, 1.15, 0.3); place(axeG, -2.42, 0.06, 1.62, 1.1, 0.7);
+    place(bucketG, 1.92, 0.06, 1.72, 1.15, 0.4); tag("floor_bucket"); place(potG, -2.55, 0.06, -0.78, 1.25, 0.8); tag("floor_pot");
+    place(jugG, 0.55, 0.85, -0.18, 1.05, -0.5); tag("table_jug"); place(bowlG, 0.85, 0.85, -0.45, 1.15, 0.3); tag("churn_bowl"); place(axeG, -2.42, 0.06, 1.62, 1.1, 0.7); tag("floor_axe");
   } else {
-    place(bucketG, 2.35, 0.06, 1.55, 1.1, -0.3); place(potG, -0.55, 0.06, -0.95, 1.2, 0.5);
-    place(jugG, 1.82, 0.84, 0.12, 1.0, 0.4); place(bowlG, 1.62, 0.84, 0.48, 1.1, -0.2); place(axeG, -1.55, 0.06, -1.62, 1.05, 1.1);
+    place(bucketG, 2.35, 0.06, 1.55, 1.1, -0.3); tag("floor_bucket"); place(potG, -0.55, 0.06, -0.95, 1.2, 0.5); tag("floor_pot");
+    place(jugG, 1.82, 0.84, 0.12, 1.0, 0.4); tag("table_jug"); place(bowlG, 1.62, 0.84, 0.48, 1.1, -0.2); tag("table_bowl"); place(axeG, -1.55, 0.06, -1.62, 1.05, 1.1); tag("floor_axe");
   }
-  return { candleFlame, candleLight, hazeSprites };
+  return { candleFlame, candleLight, hazeSprites, candle: candleGroup, shelf };
 }
 
 

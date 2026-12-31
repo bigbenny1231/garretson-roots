@@ -355,6 +355,17 @@ export class HouseholdScene {
 
   public ready(): Promise<void> { return this.loadPromise; }
 
+
+  /** Walking surface under a character: terrain outside, the cabin floorboards / croft floor inside. */
+  private characterGroundY(x: number, z: number): number {
+    const ontario = !!this.ontarioHomestead;
+    const inside = ontario
+      ? Math.abs(x) < 3.5 && Math.abs(z) < 2.4
+      : Math.abs(x) < 3.5 && Math.abs(z) < 2.3;
+    if (inside) return ontario ? 0.071 : 0.05;
+    return this.getGroundY(x, z);
+  }
+
   public getGroundY(x: number, z: number): number {
     const distCroft = Math.hypot(x * 0.85, z * 0.95);
     const flatBlend = THREE.MathUtils.smoothstep(distCroft, 5.2, 12.5);
@@ -718,7 +729,7 @@ export class HouseholdScene {
 
     for (const d of defs) {
       const root = new THREE.Group();
-      root.position.set(d.startPos[0], this.getGroundY(d.startPos[0], d.startPos[1]), d.startPos[1]);
+      root.position.set(d.startPos[0], this.characterGroundY(d.startPos[0], d.startPos[1]), d.startPos[1]);
       const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 10), new THREE.MeshBasicMaterial({ visible: false }));
       hitbox.position.y = 1.1;
       hitbox.userData.charId = d.person.id;
@@ -1027,7 +1038,7 @@ export class HouseholdScene {
           const move = Math.min(dist, 1.72 * safeDt);
           ch.root.position.x += (dx / dist) * move;
           ch.root.position.z += (dz / dist) * move;
-          ch.root.position.y = this.getGroundY(ch.root.position.x, ch.root.position.z);
+          ch.root.position.y = this.characterGroundY(ch.root.position.x, ch.root.position.z);
           let diff = Math.atan2(dx, dz) - ch.facingYaw;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;

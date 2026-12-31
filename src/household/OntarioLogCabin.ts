@@ -8,6 +8,7 @@ import {
   makeRoofUndersideTexture,
   makeSplitCedarShakeTextures,
   populateLivedInInterior,
+  placeOnSurface,
   createRealisticHearthFire,
   createCastIronCauldron,
   createCastIronDutchOven,
@@ -691,19 +692,21 @@ export class OntarioLogCabin {
     this.group.add(this.tableAnchor);
     for (const bz of [-1.72, -0.56]) {
       const bench = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.09, 0.28), woodMat);
+      bench.name = "bench_seat";
       bench.position.set(-0.2, 0.46, bz);
       bench.castShadow = true;
       this.group.add(bench);
       for (const lx of [-0.52, 0.52]) {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.44, 6), darkWoodMat);
-        leg.position.set(-0.2 + lx, 0.22, bz);
+        leg.name = "bench_leg";
+        leg.position.set(-0.2 + lx, 0.28, bz);
         this.group.add(leg);
       }
     }
 
     // Stave Wooden Butter Churn with dasher pole (beside table x=0.95, z=-1.05)
     const churn = new THREE.Group();
-    churn.position.set(0.95, 0.06, -1.05);
+    churn.name = "butter_churn"; churn.position.set(0.95, 0.06, -1.05);
     const churnBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.74, 12), woodMat);
     churnBody.position.y = 0.37;
     churnBody.castShadow = true;
@@ -791,18 +794,49 @@ export class OntarioLogCabin {
           (o as THREE.Mesh).receiveShadow = true;
         }
       });
-      this.tableAnchor.add(t);
+      t.name = "dining_table"; this.tableAnchor.add(t);
     }
     const clutter = await populateLivedInInterior(this.group, this.mediaBase, "ontario");
     this.candleFlame = clutter.candleFlame;
     this.candleLight = clutter.candleLight;
     this.hazeSprites = clutter.hazeSprites;
+    let lantern: THREE.Group | null = null;
     if (lanternGltf) { lanternGltf.scene.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = false; });
       const l = lanternGltf.scene as THREE.Group;
       l.scale.setScalar(0.9);
+      l.name = "table_lantern";
       l.position.set(0.85, 0.86, -0.25);
       this.tableAnchor.add(l);
+      lantern = l;
     }
+    this.seatInteriorProps(clutter.candle, lantern, clutter.shelf);
+  }
+
+  /** Seat furniture on the floor and tabletop/churn-top props on their real support surfaces. */
+  private seatInteriorProps(candle: THREE.Group, lantern: THREE.Group | null, shelf: THREE.Group): void {
+    const floorY = 0.06;
+    const table = this.tableAnchor.getObjectByName("dining_table");
+    if (table) {
+      placeOnSurface(table, floorY);
+      const tb = new THREE.Box3().setFromObject(table);
+      const cx = (tb.min.x + tb.max.x) * 0.5;
+      const cz = (tb.min.z + tb.max.z) * 0.5;
+      placeOnSurface(candle, table, { x: cx - 0.55, z: cz + 0.12 });
+      const jug = this.group.getObjectByName("table_jug");
+      if (jug) placeOnSurface(jug, table, { x: cx + 0.05, z: cz - 0.12 });
+      if (lantern) placeOnSurface(lantern, table, { x: cx + 0.62, z: cz + 0.1 });
+    }
+    // Wooden bowl: was meant for the churn top, but the churn's dasher pole sticks up through its centre,
+    // so seat the bowl on the tabletop beside the jug instead (measured table top).
+    const bowl = this.group.getObjectByName("churn_bowl");
+    if (table && bowl) {
+      const tb = new THREE.Box3().setFromObject(table);
+      const cx = (tb.min.x + tb.max.x) * 0.5;
+      const cz = (tb.min.z + tb.max.z) * 0.5;
+      bowl.name = "table_bowl";
+      placeOnSurface(bowl, table, { x: cx + 0.78, z: cz - 0.22 });
+    }
+    void shelf;
   }
 
   public update(dt: number, elapsed: number, cameraPos: THREE.Vector3): void {

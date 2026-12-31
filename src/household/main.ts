@@ -545,6 +545,7 @@ document.getElementById("btn-reset-tree")!.addEventListener("click", () => {
     updatePortraitCard(householdScene.getSelectedCharacter());
   },
   getPerf: () => householdScene.getPerfStats(),
+  getScene: () => householdScene.scene,
   getSetting: () => activeSetting,
   setHousehold: (s: HouseholdSetting) => switchHousehold(s),
   setCameraDesired: (s: any) => householdScene.dioramaCam.setDesired(s),

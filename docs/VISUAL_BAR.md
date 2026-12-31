@@ -85,6 +85,7 @@ Measured in headless Chromium at `720x1280` (mobile viewport, `dpr: 1`, **0 cons
 - [ ] **Paths & Kerbs:** `createIrregularFlagstone()` sunk into turf; stacked fieldstone/timber kerbs (no spheres or flat discs).
 - [ ] **Animals:** Rigged CC0 GLB with `upgradeAnimalShading(root, kind)`, natural dark eyes, and species-appropriate coat variation.
 - [ ] **Portraits & HUD:** Every featured ancestor has a rendered `portraitUrl` (no initials placeholder).
+- [ ] **Grounding / Attachment:** Every prop, furniture item, animal, character, flagstone, fence, tree and kerb is seated on its real support with `placeOnSurface()` from `VisualBarHelpers.ts` (measures the world bounding box, so GLB origins, child offsets and scale are handled; pass the support object so the surface height comes from its geometry, never a hardcoded Y). Tabletop/shelf/barrel-top items rest on the measured top; hanging cords/chains reach their beam, hook or tripod; wall shelves and shutters touch the wall. Run the headless grounding audit (`/workspace/household-capture/grounding_audit.mjs`) for exterior and interior of every setting and fix any gap over 5 mm or unintended sink before shipping.
 - [ ] **Verification:** Capture exterior & interior side-by-sides, 8-panel close-up sheet, and ~25s gameplay video (`720x1280`, H.264 Main, `yuv420p`, `+faststart`); bump `public/sw.js` cache; confirm live HTTP 200 and 0 console errors.
 
 ---
