@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Roots — Step Inside Your Family Tree</title>
+  <meta name="description" content="Upload your family tree (GEDCOM) and play your real ancestors' lives in five-minute 3D household chapters grounded in primary records." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23110f0d'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d87a35'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="./frames/scotland_00.webp" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail__fill" id="scroll-rail-fill"></div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <a class="wordmark" href="#top">Roots</a>
+    <div class="ledger-status" aria-live="polite">
+      <span class="ledger-dot" aria-hidden="true"></span>
+      <span id="ledger-status-text">1840 · KILMARTIN, ARGYLL</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- DIRECTION A: THE HOUSE IS THE WEBSITE -->
+    <section class="stage-track" id="stage-track" aria-label="Interactive 3D diorama scroll journey from 1840 Kilmartin to 1852 Ontario">
+      <div class="stage-sticky">
+        <canvas id="diorama-canvas" aria-label="3D household diorama of the 1840 Kilmartin stone croft and 1852 Aldborough log cabin"></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <!-- Beat 0: Opening Hero over the live stone croft -->
+        <div class="beat" id="beat-0">
+          <div class="beat__inner">
+            <p class="beat__kicker">Torranmore Croft · Argyllshire · 1840</p>
+            <h1 class="hero-title">Your family tree,<br /><em>lived inside the house.</em></h1>
+            <p class="hero-lead">Upload a GEDCOM file and step into your real ancestors' daily lives—five-minute chapters built from actual places, years, and records.</p>
+            <div class="scroll-cue">
+              <span class="scroll-cue__line" aria-hidden="true"></span>
+              <span>Scroll to enter the hearth</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 1: Inside the Kilmartin Hearth -->
+        <div class="beat" id="beat-1">
+          <div class="beat__inner">
+            <p class="beat__kicker">Inside the Croft · Spring 1840</p>
+            <h2 class="beat__headline">Annabella spins wool.<br /><em>The peat fire holds the room.</em></h2>
+            <p class="beat__body">Cut turf on the moss, cook broth over the cauldron, and gather shillings before Autumn rent day. Hardship stings, never kills—history carries on.</p>
+            <p class="beat__meta">5–10 MIN CHAPTERS · REAL PLACES &amp; YEARS · MOBILE FIRST</p>
+          </div>
+        </div>
+
+        <!-- Beat 2: Diegetic Ink Census Intrusion -->
+        <div class="beat" id="beat-2">
+          <div class="ink-strip">
+            <div class="ink-strip__head">
+              <span>1841 Scotland Census · Piece 521 · P. 5</span>
+              <span class="stamp stamp--likely">LIKELY</span>
+            </div>
+            <p class="ink-strip__quote">“Dugald 50, Anabella 50, John 16, Jane 14”</p>
+            <p class="ink-strip__foot">Torranmore, Civil Parish of Kilmartin · FreeCEN transcription</p>
+          </div>
+        </div>
+
+        <!-- Act II: Atlantic Crossing Interlude -->
+        <div class="crossing-layer" id="crossing-layer" aria-hidden="true">
+          <svg class="crossing-svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+            <g stroke="rgba(245,239,228,0.14)" stroke-width="1" fill="none">
+              <line x1="0" y1="220" x2="800" y2="220" />
+              <line x1="0" y1="420" x2="800" y2="420" />
+              <line x1="0" y1="620" x2="800" y2="620" />
+              <line x1="0" y1="820" x2="800" y2="820" />
+              <line x1="180" y1="0" x2="180" y2="1000" />
+              <line x1="400" y1="0" x2="400" y2="1000" />
+              <line x1="620" y1="0" x2="620" y2="1000" />
+            </g>
+            <path
+              id="crossing-arc"
+              d="M 650 280 Q 400 180 150 690"
+              fill="none"
+              stroke="#d87a35"
+              stroke-width="1.5"
+              stroke-dasharray="620"
+              stroke-dashoffset="620"
+            />
+            <circle cx="650" cy="280" r="3.5" fill="#f5efe4" />
+            <circle cx="150" cy="690" r="3.5" fill="#d87a35" />
+          </svg>
+          <div class="crossing-inner">
+            <p class="crossing-eyebrow">A Generation Crosses the Water</p>
+            <p class="crossing-year" id="crossing-year">1841</p>
+            <p class="crossing-coords" id="crossing-coords">56.13°N · 5.48°W · ARGYLLSHIRE</p>
+            <p class="crossing-line">From stone walls on the Argyll coast to cleared timber in Elgin County.</p>
+          </div>
+        </div>
+
+        <!-- Beat 4: Aldborough Log Cabin, Ontario 1852 -->
+        <div class="beat" id="beat-4">
+          <div class="beat__inner">
+            <p class="beat__kicker">Aldborough Township · Ontario · 1852</p>
+            <h2 class="beat__headline">New land, round logs,<br /><em>the same spinning wheel.</em></h2>
+            <p class="beat__body">Ten years later, daughter Nancy and John Kennedy build a timber homestead across the ocean—every chapter anchored to the next surviving census.</p>
+            <p class="beat__meta">CHAPTER 02 · ELGIN COUNTY, CANADA WEST · 1851/52 CENSUS</p>
+          </div>
+        </div>
+
+        <!-- Beat 5: Transition into the Primary Record -->
+        <div class="beat" id="beat-5">
+          <div class="beat__inner">
+            <p class="beat__kicker">Every Chapter Ends with the Source</p>
+            <h2 class="beat__headline">Daily life you play.<br /><em>History the archive kept.</em></h2>
+            <p class="beat__body">When the final season closes, the house opens onto the real census sheet and what actually happened to your family next.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVAL PARCHMENT FINALE: REAL RECORD + REVEAL + UPLOAD YOUR TREE -->
+    <section class="archive-section" id="archive-section">
+      <div class="archive-container">
+        <p class="section-label">Chapter 1 Closing Sheet · Real Primary Source</p>
+        <h2 class="section-title">1841 Scotland Census — Torranmore</h2>
+
+        <div class="ledger-sheet">
+          <div class="ledger-sheet__top">
+            <span class="ledger-sheet__ref">Piece 521 · Enumeration District 1 · Page 5 · Kilmartin, Argyllshire</span>
+            <span class="stamp stamp--likely">LIKELY</span>
+          </div>
+
+          <table class="ledger-table" aria-label="1841 Census Household Transcription">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Sex</th>
+                <th>Age</th>
+                <th>Born</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>MCLEAN, Dugald</td>
+                <td>M</td>
+                <td>50</td>
+                <td>Argyllshire</td>
+              </tr>
+              <tr>
+                <td>MCLEAN, Anabella</td>
+                <td>F</td>
+                <td>50</td>
+                <td>Argyllshire</td>
+              </tr>
+              <tr>
+                <td>MCLEAN, John</td>
+                <td>M</td>
+                <td>16</td>
+                <td>Argyllshire</td>
+              </tr>
+              <tr>
+                <td>MCLEAN, Jane</td>
+                <td>F</td>
+                <td>14</td>
+                <td>Argyllshire</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="ledger-quote">“Dugald 50, Anabella 50, John 16, Jane 14”</p>
+          <p class="ledger-provenance">Source: FreeCEN typed volunteer transcription · Original NRS image not yet viewed.</p>
+          <p class="ledger-caveat">Why marked <strong>Likely</strong>: 1841 adult ages were rounded down to multiples of five (“50” means 50–54), and older children Malcolm, Mary, and Ann (Nancy) were already living outside this croft.</p>
+        </div>
+
+        <p class="section-label">After the Chapter Closes</p>
+        <h2 class="section-title">What really happened next</h2>
+
+        <ol class="timeline">
+          <li class="timeline__item">
+            <div class="timeline__head">
+              <span class="timeline__year">Before May 1849</span>
+              <span class="stamp stamp--likely">LIKELY</span>
+            </div>
+            <p class="timeline__text">Dugald and Annabella crossed from Argyll to Aldborough Township, Elgin County, Ontario—absent from the 1842 index, settled by spring 1849.</p>
+          </li>
+          <li class="timeline__item">
+            <div class="timeline__head">
+              <span class="timeline__year">1851 / 52</span>
+              <span class="stamp stamp--likely">LIKELY</span>
+            </div>
+            <p class="timeline__text">Daughter Ann (Nancy) and John Kennedy appear on the Aldborough census (LAC original image e002346914, p. 4) with young children Donald, Dougal, and Margret.</p>
+          </li>
+          <li class="timeline__item">
+            <div class="timeline__head">
+              <span class="timeline__year">18 May 1861</span>
+              <span class="stamp stamp--proven">PROVEN</span>
+            </div>
+            <p class="timeline__text">Annabella McPherson died aged 70 in Aldborough. Purcell Cemetery stone #113 reads: <em>“wife of Dugald McLEAN … native of Argyleshire, Kilmartin Parish, Scotland.”</em></p>
+          </li>
+          <li class="timeline__item">
+            <div class="timeline__head">
+              <span class="timeline__year">30 Sept 1877</span>
+              <span class="stamp stamp--proven">PROVEN</span>
+            </div>
+            <p class="timeline__text">Dugald McLean died aged 80 in Aldborough (stone #112). Elgin County Estate File 711 names surviving children Ann, John, Jane, Dougald, and deceased son Malcolm.</p>
+          </li>
+        </ol>
+
+        <!-- UPLOAD YOUR TREE & PLAY DEMO -->
+        <div class="finale" id="upload">
+          <p class="section-label">Begin With Your Own Line</p>
+          <h2 class="section-title">Upload your tree.</h2>
+          <p class="finale__lead">Drop a standard GEDCOM file exported from Ancestry, FamilySearch, or MyHeritage to preview which ancestors and eras become playable chapters—or step straight into the 1841 Kilmartin demo.</p>
+
+          <div class="gedcom-drop" id="gedcom-drop">
+            <h3 class="gedcom-drop__title">Choose a .ged file</h3>
+            <p class="gedcom-drop__sub">Parsed locally in your browser. Nothing is uploaded until you create a chapter.</p>
+            <div class="gedcom-drop__controls">
+              <input class="file-input" type="file" id="gedcom-file" accept=".ged,.gedcom,text/plain" />
+              <label class="btn btn--secondary" for="gedcom-file">Select GEDCOM File</label>
+              <button class="text-action" type="button" id="gedcom-sample-btn">Preview with 1841 sample</button>
+            </div>
+            <div class="gedcom-preview" id="gedcom-preview">
+              <p class="gedcom-preview__summary" id="gedcom-preview-summary"></p>
+              <ul class="gedcom-preview__list" id="gedcom-preview-list"></ul>
+            </div>
+          </div>
+
+          <a class="btn btn--primary" href="https://bigbenny1231.github.io/garretson-roots/household/">Play the 1841 demo &rarr;</a>
+
+          <p class="privacy-note">Living people are automatically hidden from chapters and links · Share any chapter with relatives by link · Plays in Chrome on your phone.</p>
+        </div>
+
+        <footer class="colophon">
+          <span>Roots (working title)</span>
+          <span>Kilmartin 1840–41 &middot; Aldborough 1852</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

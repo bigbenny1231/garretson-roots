@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roots — one line in a register</title>
+<meta name="description" content="Upload your family tree and play your ancestors' lives. Every chapter ends on the record it came from.">
+<link rel="preload" href="assets/fonts/fell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/courier.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="mast">
+  <a class="wordmark" href="#top">Roots</a>
+  <nav class="mast-nav" aria-label="Sections">
+    <a href="#alive">The record</a>
+    <a href="#life">The game</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#yours">Your tree</a>
+  </nav>
+  <a class="mast-play" href="https://bigbenny1231.github.io/garretson-roots/household/">Play the demo</a>
+</header>
+
+<!-- ============ 1. THE LEDGER COMES ALIVE ============ -->
+<section class="alive" id="alive">
+  <div class="stage" id="top">
+    <div class="sheet">
+      <div class="run">
+        <span>Census of Scotland, 1841</span>
+        <span class="run-mid">Piece 521 · ED 1 · Page 5</span>
+        <span>Parish of Kilmartin</span>
+      </div>
+
+      <div class="phead">
+        <div class="phead-kicker">Enumeration schedule · County of Argyll</div>
+        <h1 class="phead-title">Torranmore</h1>
+        <div class="phead-sub">the night of 6 June 1841</div>
+      </div>
+
+      <div class="cols" aria-hidden="true">
+        <span class="c-no">No.</span>
+        <span class="c-name">Name and surname</span>
+        <span class="c-age">Age</span>
+        <span class="c-occ">Profession</span>
+      </div>
+
+      <div class="rows" id="rows">
+        <div class="plate" id="plate">
+          <div class="slit"><img class="pv" alt="" draggable="false" decoding="async"></div><div class="slit"><img class="pv" alt="" draggable="false" decoding="async"></div><div class="slit"><img class="pv" alt="" draggable="false" decoding="async"></div><div class="slit"><img class="pv" alt="" draggable="false" decoding="async"></div>
+          <div class="plate-cap"><span>Torranmore, Kilmartin</span><span>Spring 1840</span></div>
+        </div>
+
+        <div class="rw" data-i="0">
+          <span class="no">1</span>
+          <span class="nm">Dugald <span class="sur">McLean</span></span>
+          <span class="ag">50</span>
+          <span class="oc">Farmer</span>
+          <span class="tag">Dugald · 50</span>
+        </div>
+        <div class="rw" data-i="1">
+          <span class="no"></span>
+          <span class="nm">Anabella <span class="sur">McLean</span></span>
+          <span class="ag">50</span>
+          <span class="oc"></span>
+          <span class="tag">Anabella · 50</span>
+        </div>
+        <div class="rw" data-i="2">
+          <span class="no"></span>
+          <span class="nm">John <span class="sur">McLean</span></span>
+          <span class="ag">16</span>
+          <span class="oc"></span>
+          <span class="tag">John · 16</span>
+        </div>
+        <div class="rw" data-i="3">
+          <span class="no"></span>
+          <span class="nm">Jane <span class="sur">McLean</span></span>
+          <span class="ag">14</span>
+          <span class="oc"></span>
+          <span class="tag">Jane · 14</span>
+        </div>
+      </div>
+
+      <div class="foot">
+        <p class="foot-q">“MCLEAN Dugald 50 Married M 50 Farmer Agriculturalist … MCLEAN Anabella F 50 Argyllshire | MCLEAN John M 16 Argyllshire | MCLEAN Jane F 14 Argyllshire”</p>
+        <p class="foot-src">FreeCEN transcription · typed volunteer transcription, original image not yet viewed</p>
+        <div class="stamp stamp-likely" aria-label="Evidence grade: likely">Likely</div>
+      </div>
+
+      <div class="margin-note" aria-hidden="true">
+        <span>four names,</span><span>one household,</span><span>one night in June.</span>
+      </div>
+    </div>
+
+    <div class="hint" id="hint"><span class="hint-line"></span>Scroll. The names are people.</div>
+
+    <div class="reveal" id="reveal">
+      <p class="reveal-kicker">Kilmartin, Argyll · 1840–41</p>
+      <h2 class="reveal-title">Four names.<br>One year you can play.</h2>
+      <p class="reveal-body">Chapters of five to ten minutes, set in the real place and the real year.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. A LIFE YOU CAN PLAY ============ -->
+<section class="life" id="life">
+  <div class="life-head">
+    <p class="sec-kicker">From a line in a register</p>
+    <h2 class="sec-title">to a life you can play</h2>
+  </div>
+
+  <div class="chapters">
+    <figure class="chap">
+      <div class="chap-media">
+        <video muted loop playsinline preload="metadata" poster="assets/media/scotland.jpg" data-autoplay src="assets/media/scotland.mp4"></video>
+      </div>
+      <figcaption>
+        <span class="chap-no">Chapter 1</span>
+        <span class="chap-place">Torranmore, Kilmartin</span>
+        <span class="chap-year">1840–41</span>
+        <span class="chap-note">A small Highland croft. Four seasons, from spring 1840 to the June 1841 census.</span>
+      </figcaption>
+    </figure>
+    <figure class="chap chap-b">
+      <div class="chap-media">
+        <video muted loop playsinline preload="metadata" poster="assets/media/ontario.jpg" data-autoplay src="assets/media/ontario.mp4"></video>
+      </div>
+      <figcaption>
+        <span class="chap-no">Later chapter</span>
+        <span class="chap-place">Aldborough, Ontario</span>
+        <span class="chap-year">1850s</span>
+        <span class="chap-note">A log cabin across the Atlantic. The same family line, a different country.</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <ol class="beats">
+    <li><span class="beat-n">01</span><span class="beat-t">Live the season</span><span class="beat-d">Spin, cook, mend, tend the kail. Choose what each person does; history sets the year.</span></li>
+    <li><span class="beat-n">02</span><span class="beat-t">Reach the record</span><span class="beat-d">Each chapter ends on the real document that places the family there.</span></li>
+    <li><span class="beat-n">03</span><span class="beat-t">See what really happened next</span><span class="beat-d">The reveal after the record: what the sources say came after.</span></li>
+  </ol>
+  <p class="hardship">Hardship can lower spirits and money. History always carries on.</p>
+</section>
+
+<!-- ============ 3. EVIDENCE ============ -->
+<section class="evidence" id="evidence">
+  <div class="life-head">
+    <p class="sec-kicker">Every chapter ends here</p>
+    <h2 class="sec-title">on the record</h2>
+  </div>
+
+  <article class="card">
+    <header class="card-h">
+      <span>June 1841 · Enumerator's sheet</span>
+      <span class="stamp stamp-likely stamp-sm">Likely</span>
+    </header>
+    <h3 class="card-t">1841 Scotland Census — Torranmore, Kilmartin</h3>
+    <p class="card-sub">Typed volunteer transcription (FreeCEN). Original NRS image not yet viewed.</p>
+    <blockquote class="card-q">“Census: 1841 County: Argyllshire (ARL) District: Kilmartin Civil Parish: Kilmartin Place: 521 Enumeration District: 1 Page: 5 … House or Street Name: Torranmore … MCLEAN Dugald 50 Married M 50 Farmer Agriculturalist MCLEAN Anabella F 50 Argyllshire | MCLEAN John M 16 Argyllshire | MCLEAN Jane F 14 Argyllshire”</blockquote>
+    <p class="card-src">Piece 521 · Enumeration District 1 · Page 5 · Civil Parish: Kilmartin, Argyllshire<br>Source: FreeCEN Kilmartin 1841 transcript</p>
+    <p class="card-why"><b>Why Likely (not yet Proven):</b> 1841 adult ages were rounded down to multiples of 5 ('50' means 50–54, whereas Dugald's 1877 stone suggests birth ~1796–97). Older children Malcolm (~20), Mary (~18), and Ann/Nancy (~17–21) are not listed in this household.</p>
+    <div class="card-next">What really happened next <span aria-hidden="true">→</span></div>
+  </article>
+
+  <div class="grades">
+    <div class="grade">
+      <div class="stamp stamp-proven">Proven</div>
+      <p>The original record image has been seen and it agrees.</p>
+    </div>
+    <div class="grade">
+      <div class="stamp stamp-likely">Likely</div>
+      <p>A transcription agrees, but the original image has not been checked yet.</p>
+    </div>
+    <div class="grade">
+      <div class="stamp stamp-lead">Lead</div>
+      <p>Only an online tree says so. A lead to follow, not a fact.</p>
+    </div>
+  </div>
+  <p class="grades-foot">Every link between people carries one of these three marks, and what argues against it.</p>
+</section>
+
+<!-- ============ 4. YOUR OWN TREE ============ -->
+<section class="yours" id="yours">
+  <div class="life-head">
+    <p class="sec-kicker">Then</p>
+    <h2 class="sec-title">your own tree</h2>
+  </div>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop your GEDCOM here, or try a sample tree">
+    <div class="drop-inner">
+      <p class="drop-file">.ged</p>
+      <p class="drop-t">Drop your GEDCOM here</p>
+      <p class="drop-s">The file most family-tree sites let you export.</p>
+      <button class="drop-btn" id="sample" type="button">Try a sample tree</button>
+    </div>
+  </div>
+
+  <div class="family" id="family" aria-live="polite">
+    <div class="run">
+      <span>Family register</span>
+      <span class="run-mid">sample.ged</span>
+      <span>Living hidden</span>
+    </div>
+    <div class="cols cols-fam" aria-hidden="true">
+      <span class="c-name">Name</span>
+      <span class="c-age">Born</span>
+      <span class="c-occ">Grade</span>
+    </div>
+    <div class="frows" id="frows"></div>
+    <p class="family-note">Living people are hidden, here and in anything you share. Send relatives a link; they see the ancestors, never the living.</p>
+  </div>
+</section>
+
+<!-- ============ 5. PLAY ============ -->
+<section class="play" id="play">
+  <p class="play-line">Start where this page started.</p>
+  <p class="play-names">Dugald 50 · Anabella 50 · John 16 · Jane 14</p>
+  <a class="play-btn" href="https://bigbenny1231.github.io/garretson-roots/household/">Play the 1841 demo</a>
+  <p class="play-small">Torranmore, Kilmartin · Spring 1840 to June 1841 · runs in your phone's browser</p>
+  <footer class="end"><span class="wordmark">Roots</span><span>Family history, playable</span></footer>
+</section>
+
+<script src="main.js"></script>
+</body>
+</html>

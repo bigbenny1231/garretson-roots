@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roots — your bloodline is a journey</title>
+<meta name="description" content="Upload your family tree and play your ancestors' lives in a cozy 3D household, chapter by chapter, place by place.">
+<link rel="preload" href="assets/fonts/IMFellFrenchCanon-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/chart.svg" as="image">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" seed="4"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <filter id="fibre" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="turbulence" baseFrequency="0.012 0.6" numOctaves="2" seed="9"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+</svg>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="wordmark" href="#top" aria-label="Roots home">Roots</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#journey">The thread</a>
+    <a href="#upload">Upload your tree</a>
+    <a class="topnav-play" href="https://bigbenny1231.github.io/garretson-roots/household/">Play the demo</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-q">
+    <div class="hero-map" aria-hidden="true">
+      <div class="chart-layer" id="heroChart"></div>
+      <svg class="hero-thread" viewBox="0 0 1000 1900" preserveAspectRatio="xMidYMid slice">
+        <path id="heroThreadShadow" class="thread-shadow" d=""/>
+        <path id="heroThread" class="thread" d=""/>
+        <circle id="heroPin" class="pin" r="11"/>
+      </svg>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">A family-history game, played in your ancestors' own houses</p>
+      <h1 id="hero-q" class="hero-q">Whose thread<br>do you follow?</h1>
+      <form class="surname" id="surnameForm" autocomplete="off">
+        <label class="surname-label" for="surname">Surname</label>
+        <div class="surname-row">
+          <input id="surname" name="surname" value="McLean" spellcheck="false" maxlength="28" aria-describedby="surnameHint">
+        </div>
+        <p class="surname-hint" id="surnameHint">Try the demo family, or type your own.</p>
+        <button class="surname-go" type="submit">Follow it <span aria-hidden="true">↓</span></button>
+      </form>
+    </div>
+    <p class="hero-foot"><span>Kilmartin, Argyll</span><span class="hero-foot-line" aria-hidden="true"></span><span>1840</span></p>
+  </section>
+
+  <!-- JOURNEY -->
+  <section class="journey" id="journey" aria-label="The McLean thread from Kilmartin to Aldborough">
+    <div class="stage" id="stage">
+      <div class="chart-viewport" id="chartViewport">
+        <div class="chart-world" id="chartWorld">
+          <div class="chart-layer" id="mainChart"></div>
+          <svg class="overlay" id="overlay" viewBox="0 0 1000 1900" aria-hidden="true">
+            <g class="sea-names" id="seaNames"></g>
+            <g class="place-names" id="placeNames"></g>
+            <g class="compass" id="compass"></g>
+            <path id="threadGhost" class="thread-ghost" d=""/>
+            <path id="threadShadow" class="thread-shadow" d=""/>
+            <path id="threadMain" class="thread" d=""/>
+            <path id="threadTwist" class="thread-twist" d=""/>
+            <g id="stopsG"></g>
+            <g id="headG" class="head">
+              <circle class="head-shadow" r="15" cx="3" cy="5"/>
+              <circle class="head-knot" r="13"/>
+              <circle class="head-core" r="6"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- chapter window: a real view into the game -->
+      <figure class="window" id="window" aria-live="polite">
+        <div class="window-tape" aria-hidden="true"></div>
+        <div class="window-media" id="windowMedia"></div>
+        <figcaption class="window-cap">
+          <span class="window-year" id="windowYear"></span>
+          <span class="window-place" id="windowPlace"></span>
+        </figcaption>
+      </figure>
+
+      <!-- record slip -->
+      <aside class="slip" id="slip" aria-live="polite"></aside>
+
+      <div class="hud">
+        <div class="hud-year"><span id="hudYear">1840</span></div>
+        <div class="hud-surname" id="hudSurname">McLean</div>
+      </div>
+
+      <div class="pull" id="pullHint" aria-hidden="true">
+        <span class="pull-thread"></span>
+        <span class="pull-text">Pull up to follow</span>
+      </div>
+
+      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    </div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section class="upload" id="upload" aria-labelledby="upload-h">
+    <div class="upload-inner">
+      <p class="eyebrow">Your tree draws its own threads</p>
+      <h2 id="upload-h" class="section-h">Every family<br><em>crossed something.</em></h2>
+      <p class="lede">Upload a GEDCOM file from Ancestry, FamilySearch or any tree program. Each ancestor's moves become a thread on the chart, and each thread becomes chapters of 5–10 minutes in the houses and years they lived.</p>
+
+      <div class="ged" id="ged">
+        <svg class="ged-chart" viewBox="0 0 640 520" role="img" aria-label="Example: threads drawn from an uploaded family tree">
+          <g class="ged-grat" aria-hidden="true">
+            <path d="M0 90H640M0 200H640M0 310H640M0 420H640M110 0V520M250 0V520M390 0V520M530 0V520"/>
+          </g>
+          <g id="gedThreads" class="ged-threads"></g>
+          <g id="gedNodes" class="ged-nodes"></g>
+        </svg>
+        <label class="ged-drop" id="gedDrop">
+          <input type="file" id="gedFile" accept=".ged,.gedcom">
+          <span class="ged-drop-title">Drop your .ged file here</span>
+          <span class="ged-drop-sub">or tap to choose it</span>
+        </label>
+        <p class="ged-status" id="gedStatus">Example threads shown. Add your file to draw yours.</p>
+      </div>
+
+      <ul class="promises">
+        <li><span class="promise-k">Real records</span> Each chapter ends on the record card it came from, quoted, with what really happened next.</li>
+        <li><span class="promise-k">Living people hidden</span> Anyone still living is left out of the game and of shared links.</li>
+        <li><span class="promise-k">Share by link</span> Send relatives a link and they can walk the same houses.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo" id="demo" aria-labelledby="demo-h">
+    <div class="demo-media">
+      <video src="assets/scot_hearth.mp4" poster="assets/scot_hearth.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Gameplay: the Torranmore croft, spring 1840"></video>
+    </div>
+    <div class="demo-copy">
+      <p class="eyebrow">Chapter 1 · Torranmore, Kilmartin · 1840–41</p>
+      <h2 id="demo-h" class="section-h">Play the 1841<br>demo</h2>
+      <p class="lede">Step into Dugald and Annabella McLean's croft for a year of seasons, then read the census entry that put them there.</p>
+      <a class="btn-thread" href="https://bigbenny1231.github.io/garretson-roots/household/">Play the 1841 demo</a>
+      <p class="demo-note">Runs in your phone's browser. Nothing to install.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="wordmark">Roots</span>
+  <span>Coastlines: Natural Earth 1:50m. Game images are real captures from the demo.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
